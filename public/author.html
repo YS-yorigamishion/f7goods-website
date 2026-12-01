@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="/css/style.css?v=20261118h">
-  <link rel="stylesheet" href="/css/author.css?v=20261025u">
+  <link rel="stylesheet" href="/css/style.css?v=20261118i">
+  <link rel="stylesheet" href="/css/author.css?v=20261202a">
   <style>
     /* ONLY 摊位编辑：分段卡片 */
     .ab-sec {
@@ -693,11 +693,17 @@
       <!-- Work Edit Modal -->
       <div id="workModalOverlay" class="work-modal-overlay" onclick="if(event.target===this)closeWorkModal()">
         <div class="work-modal">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
-            <h3 id="workModalTitle" style="margin:0;">编辑作品</h3>
-            <button onclick="closeWorkModal()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--haze);">&times;</button>
+          <div class="work-modal-head">
+            <div><h3 id="workModalTitle">编辑作品</h3><p id="workModalSubtitle">补充作品信息与展示图片。</p></div>
+            <button class="work-modal-close" onclick="closeWorkModal()" aria-label="关闭">&times;</button>
           </div>
           <div id="workModalBody"></div>
+          <div class="work-editor-foot" id="workEditorFoot">
+            <div class="work-editor-foot-note">封面与标题为必填</div>
+            <button class="btn btn-sm" onclick="closeWorkModal()">取消</button>
+            <button class="btn btn-sm" onclick="saveWorkDraft()">保存草稿</button>
+            <button class="btn btn-sm btn-primary" onclick="saveAuthorWorkForm(document.getElementById('wfWorkId')?.value || '')">保存作品</button>
+          </div>
         </div>
       </div>
 
@@ -850,9 +856,9 @@
     </div>
   </div>
 
-  <script src="/js/api.js?v=20261118h"></script>
-  <script src="/js/i18n.js?v=20261118h"></script>
-  <script src="/js/main.js?v=20261118h"></script>
+  <script src="/js/api.js?v=20261118i"></script>
+  <script src="/js/i18n.js?v=20261118i"></script>
+  <script src="/js/main.js?v=20261118i"></script>
   <script>
     // Apply theme immediately
     if (typeof applyTheme === 'function') applyTheme();
@@ -2962,16 +2968,22 @@
     function closeWorkModal() {
       const overlay = document.getElementById('workModalOverlay');
       if (overlay && overlay._previewCleanup) overlay._previewCleanup();
-      overlay.classList.remove('open', 'booth-editor-mode', 'author-form-mode');
+      overlay.classList.remove('open', 'booth-editor-mode', 'author-form-mode', 'work-editor-mode');
+    }
+    function saveWorkDraft() {
+      FormDraft.save();
+      showToast('草稿已保存', 'success');
     }
 
     async function openWorkEditModal(workId) {
       const overlay = document.getElementById('workModalOverlay');
       const body = document.getElementById('workModalBody');
       const title = document.getElementById('workModalTitle');
+      const subtitle = document.getElementById('workModalSubtitle');
       title.textContent = '编辑作品';
+      subtitle.textContent = '补充作品信息与展示图片。';
       body.innerHTML = '<p style="color:var(--haze);text-align:center;padding:2rem;">加载中...</p>';
-      overlay.classList.add('open');
+      overlay.classList.add('open', 'work-editor-mode');
 
       const works = await authorAPI('GET', '/api/author/works');
       const work = works.find(w => w.id === workId);
@@ -2989,15 +3001,18 @@
       body.innerHTML = await buildWorkFormHTML(work, works);
       initTagChipBoxes(body);
       markAddedCommonTags(body);
+      initWorkEditorUI(body);
     }
 
     async function openAuthorWorkForm() {
       const overlay = document.getElementById('workModalOverlay');
       const body = document.getElementById('workModalBody');
       const title = document.getElementById('workModalTitle');
+      const subtitle = document.getElementById('workModalSubtitle');
       title.textContent = '新增作品';
+      subtitle.textContent = '先放封面和基础信息，其他设置可以在下方继续补充。';
       body.innerHTML = '<p style="color:var(--haze);text-align:center;padding:2rem;">加载中...</p>';
-      overlay.classList.add('open');
+      overlay.classList.add('open', 'work-editor-mode');
       if (!authorWorksData || authorWorksData.length === 0) {
         try {
           const works = await authorAPI('GET', '/api/author/works');
@@ -3007,6 +3022,7 @@
       body.innerHTML = await buildWorkFormHTML({}, authorWorksData);
       initTagChipBoxes(body);
       markAddedCommonTags(body);
+      initWorkEditorUI(body);
 
       // Check for saved draft
       const draft = FormDraft.load('work');
@@ -3033,69 +3049,203 @@
       ]);
       const relatedEventIds = w._relatedEvents || [];
       const relatedProjectIds = w._relatedProjects || [];
+      const sl = w.socialLinks || {};
+      const catEntries = Object.entries(CATEGORIES);
+      const statusEntries = Object.entries(STATUS_LABELS);
+      const selectedCategory = catEntries.some(([k]) => k === w.category) ? w.category : (catEntries[0]?.[0] || '');
+      const selectedStatus = statusEntries.some(([k]) => k === w.status) ? w.status : (statusEntries[0]?.[0] || '');
+      const contactKeys = ['qq', 'qqGroup', 'wechat', 'weibo', 'bilibili', 'custom'];
+      const selectedContactType = contactKeys.find(k => sl[k]) || '';
+      const selectedContactValue = selectedContactType ? (sl[selectedContactType] || '') : '';
+      const priceValue = w.price || '';
+      const isFree = priceValue === '无料' || priceValue === '免费';
+      const images = Array.isArray(w.images) ? w.images : [];
+      const moreImages = Array.isArray(w.moreImages) ? w.moreImages : [];
+      const imageCard = (src, extraClass = '') => `<div class="wf-img-card ${extraClass}"><img src="${escapeHtml(src)}" alt=""><button type="button" aria-label="移除图片" onclick="this.parentElement.remove()">&times;</button></div>`;
+      const catLabel = (CATEGORIES[selectedCategory] || selectedCategory || '');
+      const statusLabel = (STATUS_LABELS[selectedStatus] || selectedStatus || '');
+      const contactOptions = [
+        `<option value="" ${!selectedContactType ? 'selected' : ''}>无</option>`,
+        `<option value="qq" ${selectedContactType === 'qq' ? 'selected' : ''}>QQ</option>`,
+        `<option value="qqGroup" ${selectedContactType === 'qqGroup' ? 'selected' : ''}>QQ群</option>`,
+        `<option value="wechat" ${selectedContactType === 'wechat' ? 'selected' : ''}>微信</option>`,
+        `<option value="weibo" ${selectedContactType === 'weibo' ? 'selected' : ''}>微博</option>`,
+        `<option value="bilibili" ${selectedContactType === 'bilibili' ? 'selected' : ''}>B站</option>`
+      ];
+      if (sl.custom) contactOptions.push(`<option value="custom" selected>自定义链接（原内容）</option>`);
+      const selectedCatChips = catEntries.map(([k, v]) =>
+        `<button type="button" class="wf-chip${k === selectedCategory ? ' on' : ''}" data-value="${escapeHtml(k)}">${escapeHtml(v)}</button>`
+      ).join('');
+      const selectedStatusChips = statusEntries.map(([k, v]) =>
+        `<button type="button" class="wf-chip${k === selectedStatus ? ' on' : ''}" data-value="${escapeHtml(k)}">${escapeHtml(v)}</button>`
+      ).join('');
+      const coverSrc = images[0] || '';
       return `
-        <div class="form-group"><label>标题 <span style="color:var(--accent)">*</span></label><input class="form-input" id="wfTitle" value="${escapeHtml(w.title || '')}"></div>
-        <div class="form-row">
-          <div class="form-group"><label>分类</label><select class="form-input" id="wfCategory">${Object.entries(CATEGORIES).map(([k,v]) => '<option value="'+k+'"'+(w.category===k?' selected':'')+'>'+v+'</option>').join('')}</select></div>
-          <div class="form-group"><label>状态</label><select class="form-input" id="wfStatus">${Object.entries(STATUS_LABELS).map(([k,v]) => '<option value="'+k+'"'+(w.status===k?' selected':'')+'>'+v+'</option>').join('')}</select></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label>价格</label><input class="form-input" id="wfPrice" value="${escapeHtml(w.price || '')}" placeholder="¥0"></div>
-          <div class="form-group"><label>发售日</label><input type="date" class="form-input" id="wfReleaseDate" value="${w.releaseDate || ''}"></div>
-          <div class="form-group"><label>截止日</label><input type="date" class="form-input" id="wfEndDate" value="${w.endDate || ''}"></div>
-        </div>
-        <div class="form-group">
-          <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;">
-            <input type="checkbox" id="wfIsCommissioned" ${w.isCommissioned ? 'checked' : ''} onchange="document.getElementById('commissionedByGroup').style.display=this.checked?'block':'none'" style="width:16px;height:16px;accent-color:var(--accent);">
-            约稿作品
-          </label>
-        </div>
-        <div class="form-group" id="commissionedByGroup" style="display:${w.isCommissioned ? 'block' : 'none'};">
-          <label>约稿作者</label>
-          <input class="form-input" id="wfCommissionedBy" value="${escapeHtml(w.commissionedBy || '')}" placeholder="请输入约稿作者名字">
-        </div>
-        <div class="form-group"><label>标签</label><div class="tag-chip-box" id="wfTagsBox" data-for="wfTags"></div><input type="hidden" id="wfTags" value="${(w.tags||[]).map(t => String(t).replace(/"/g,'&quot;')).join(', ')}"><div class="tag-chip-hint">输入后回车或逗号添加，退格删除上一个；中英文逗号、顿号均可</div>${renderCommonTagsHtml(worksForTagCount, 'wfTagsBox')}</div>
-        ${!(w.images || []).length ? '<div style="margin-bottom:0.75rem;font-size:0.78rem;color:#C48A2A;background:rgba(196,138,42,0.1);padding:0.45rem 0.65rem;border-radius:6px;line-height:1.5;">当前作品缺少展示图，不会出现在前台列表与详情中。请在下方「展示图片」中上传封面。</div>' : ''}
-        <div class="form-group"><label>描述</label><textarea class="form-input" id="wfDesc" style="min-height:80px;">${w.description || ''}</textarea></div>
-        <div class="form-row">
-          <div class="form-group"><label>联系方式类型</label><select class="form-input" id="wfContactType"><option value="" ${!w.socialLinks?.qq && !w.socialLinks?.qqGroup && !w.socialLinks?.wechat && !w.socialLinks?.weibo && !w.socialLinks?.bilibili && !w.socialLinks?.custom ? 'selected' : ''}>无</option><option value="qq" ${w.socialLinks?.qq ? 'selected' : ''}>QQ</option><option value="qqGroup" ${w.socialLinks?.qqGroup ? 'selected' : ''}>QQ群</option><option value="wechat" ${w.socialLinks?.wechat ? 'selected' : ''}>微信</option><option value="weibo" ${w.socialLinks?.weibo ? 'selected' : ''}>微博</option><option value="bilibili" ${w.socialLinks?.bilibili ? 'selected' : ''}>B站</option><option value="custom" ${w.socialLinks?.custom ? 'selected' : ''}>自定义链接</option></select></div>
-          <div class="form-group"><label>联系方式</label><input class="form-input" id="wfContactValue" value="${w.socialLinks?.qq || w.socialLinks?.qqGroup || w.socialLinks?.wechat || w.socialLinks?.weibo || w.socialLinks?.bilibili || w.socialLinks?.custom || ''}" placeholder="账号、群号或链接"></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label>联系显示名</label><input class="form-input" id="wfContactLabel" value="${w.socialLinks?.contactLabel || ''}"></div>
-          <div class="form-group"><label>网站链接</label><input class="form-input" id="wfWebsite" value="${w.socialLinks?.website || ''}" placeholder="https://..."></div>
-        </div>
-        <div class="form-group"><label>网站显示名</label><input class="form-input" id="wfWebsiteLabel" value="${w.socialLinks?.websiteLabel || ''}"></div>
-        <div class="form-group">
-          <label>展示图片</label>
-          <div id="wfImagesPreview" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem;">
-            ${(w.images||[]).map(img => '<div style="position:relative;"><img src="'+img+'" style="width:80px;height:80px;object-fit:cover;border-radius:6px;"><button onclick="this.parentElement.remove()" style="position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:white;border:none;font-size:10px;cursor:pointer;line-height:1;">&times;</button></div>').join('')}
-          </div>
-          <button type="button" class="btn-sm" style="background:var(--accent-alt);color:white;" onclick="openAuthorImageLib('wfImagesPreview')">从图片库选择</button>
-        </div>
-        <div class="form-group">
-          <label>更多图片</label>
-          <div id="wfMoreImagesPreview" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem;">
-            ${(w.moreImages||[]).map(img => '<div style="position:relative;"><img src="'+img+'" style="width:80px;height:80px;object-fit:cover;border-radius:6px;"><button onclick="this.parentElement.remove()" style="position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:white;border:none;font-size:10px;cursor:pointer;line-height:1;">&times;</button></div>').join('')}
-          </div>
-          <button type="button" class="btn-sm" style="background:var(--accent-alt);color:white;" onclick="openAuthorImageLib('wfMoreImagesPreview')">从图片库选择</button>
-        </div>
-        <div class="form-group">
-          <label>关联活动</label>
-          <div style="max-height:150px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.5rem;">
-            ${(allEvents||[]).map(e => '<label style="display:flex;align-items:center;gap:0.5rem;padding:0.3rem;cursor:pointer;font-size:0.85rem;"><input type="checkbox" class="wf-event-cb" value="'+e.id+'"'+(relatedEventIds.includes(e.id)?' checked':'')+' style="width:14px;height:14px;accent-color:var(--accent);">'+escapeHtml(e.title)+'</label>').join('') || '<p style="color:var(--haze);font-size:0.85rem;">暂无活动</p>'}
-          </div>
-        </div>
-        <div class="form-group">
-          <label>关联企划</label>
-          <div style="max-height:150px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.5rem;">
-            ${(allProjects||[]).map(p => '<label style="display:flex;align-items:center;gap:0.5rem;padding:0.3rem;cursor:pointer;font-size:0.85rem;"><input type="checkbox" class="wf-project-cb" value="'+p.id+'"'+(relatedProjectIds.includes(p.id)?' checked':'')+' style="width:14px;height:14px;accent-color:var(--accent);">'+escapeHtml(p.title)+'</label>').join('') || '<p style="color:var(--haze);font-size:0.85rem;">暂无企划</p>'}
-          </div>
-        </div>
-        <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
-          <button class="btn btn-primary" onclick="saveAuthorWorkForm('${w.id || ''}')">保存</button>
-          <button class="btn" style="background:var(--border);color:var(--ink);" onclick="closeWorkModal()">取消</button>
+        <div class="wf-shell">
+          <input type="hidden" id="wfWorkId" value="${escapeHtml(w.id || '')}">
+          <aside class="wf-visual">
+            <div class="wf-pane-label">封面 / COVER <em>必填</em></div>
+            <div id="wfImagesPreview" class="wf-image-list">${images.map((img, i) => imageCard(img, i === 0 ? 'is-cover' : '')).join('')}</div>
+            <div id="wfImagesEmpty" class="wf-image-empty" style="${images.length ? 'display:none;' : ''}"><span>＋</span><b>从图片库选择封面</b><small>首张图会作为前台封面</small></div>
+            <div class="wf-image-actions"><button type="button" class="wf-small-btn" onclick="openAuthorImageLib('wfImagesPreview')">从图片库选择</button><span>可多选，首张为封面</span></div>
+            <div class="wf-pane-label">更多图片 <em>选填</em></div>
+            <div id="wfMoreImagesPreview" class="wf-more-list">${moreImages.map(img => imageCard(img)).join('')}</div>
+            <button type="button" class="wf-add-more" onclick="openAuthorImageLib('wfMoreImagesPreview')">＋ 添加更多图片</button>
+            <div class="wf-pane-label">前台预览</div>
+            <div class="wf-live-card">
+              <div class="wf-live-cover">${coverSrc ? `<img id="wfLiveCover" src="${escapeHtml(coverSrc)}" alt="">` : '<div id="wfLiveCover" class="wf-live-placeholder">封面</div>'}<span class="wf-live-state" id="wfLiveState">${escapeHtml(statusLabel)}</span></div>
+              <div class="wf-live-body"><div class="wf-live-kind" id="wfLiveCat">${escapeHtml(catLabel)}</div><b id="wfLiveTitle">${escapeHtml(w.title || '未命名作品')}</b><div class="wf-live-price" id="wfLivePrice">${escapeHtml(priceValue || '价格待定')}</div></div>
+            </div>
+            ${images.length ? '' : '<div class="wf-image-warning">当前作品缺少展示图，不会出现在前台列表与详情中。</div>'}
+          </aside>
+
+          <main class="wf-form">
+            <section class="wf-section">
+              <div class="wf-section-head"><span>01</span><h2>作品是什么</h2></div>
+              <div class="wf-field"><label>标题 <b>*</b><small id="wfTitleCount">${(w.title || '').length} / 40</small></label><input class="form-input wf-title-input" id="wfTitle" maxlength="40" value="${escapeHtml(w.title || '')}" placeholder="例如：九周年限定色纸"></div>
+              <div class="wf-field"><label>分类</label><div class="wf-chips" id="wfCategoryChips">${selectedCatChips}</div><select class="wf-hidden" id="wfCategory">${catEntries.map(([k,v]) => `<option value="${escapeHtml(k)}"${k===selectedCategory?' selected':''}>${escapeHtml(v)}</option>`).join('')}</select></div>
+              <div class="wf-field"><label>标签</label><div class="tag-chip-box" id="wfTagsBox" data-for="wfTags"></div><input type="hidden" id="wfTags" value="${(w.tags||[]).map(t => String(t).replace(/"/g,'&quot;')).join(', ')}"><div class="wf-tag-hint">输入后回车或逗号添加；中英文逗号、顿号均可</div>${renderCommonTagsHtml(worksForTagCount, 'wfTagsBox')}</div>
+            </section>
+
+            <section class="wf-section">
+              <div class="wf-section-head"><span>02</span><h2>怎么发售</h2></div>
+              <div class="wf-row-3">
+                <div class="wf-field"><label>价格</label><input class="form-input" id="wfPrice" value="${escapeHtml(priceValue)}" placeholder="¥0"><label class="wf-check"><input type="checkbox" id="wfFree" ${isFree?'checked':''}> 无料</label></div>
+                <div class="wf-field"><label>发售日</label><input type="date" class="form-input" id="wfReleaseDate" value="${w.releaseDate || ''}"></div>
+                <div class="wf-field"><label>截止日</label><input type="date" class="form-input" id="wfEndDate" value="${w.endDate || ''}"></div>
+              </div>
+              <div class="wf-field"><label>状态</label><div class="wf-chips wf-status-chips" id="wfStatusChips">${selectedStatusChips}</div><select class="wf-hidden" id="wfStatus">${statusEntries.map(([k,v]) => `<option value="${escapeHtml(k)}"${k===selectedStatus?' selected':''}>${escapeHtml(v)}</option>`).join('')}</select></div>
+            </section>
+
+            <section class="wf-section">
+              <div class="wf-section-head"><span>03</span><h2>补充说明</h2></div>
+              <div class="wf-field"><label>描述</label><textarea class="form-input" id="wfDesc" style="min-height:82px;">${escapeHtml(w.description || '')}</textarea></div>
+            </section>
+
+            <section class="wf-section wf-more">
+              <div class="wf-more-head"><b>更多设置</b><span>联系方式 · 关联活动 / 企划 · 约稿信息</span></div>
+              <div class="wf-field"><label>联系方式类型</label><select class="form-input" id="wfContactType">${contactOptions.join('')}</select></div>
+              <div class="wf-field"><label>联系方式</label><input class="form-input" id="wfContactValue" value="${escapeHtml(selectedContactValue)}" placeholder="账号、群号或链接"></div>
+              <div class="wf-field wf-contact-fallback" id="wfContactFallback"><label>联系显示名 <small>备用</small></label><input class="form-input" id="wfContactLabel" value="${escapeHtml(sl.contactLabel || '')}"><div class="wf-help" id="wfContactFallbackHelp"></div></div>
+              <div class="wf-row-2">
+                <div class="wf-field"><label>网站链接</label><input class="form-input" id="wfWebsite" value="${escapeHtml(sl.website || '')}" placeholder="https://..."></div>
+                <div class="wf-field"><label>网站显示名</label><input class="form-input" id="wfWebsiteLabel" value="${escapeHtml(sl.websiteLabel || '')}" placeholder="例如：个人主页"></div>
+              </div>
+              <div class="wf-help">不填网站链接就不会显示网站入口；显示名留空时使用「作品主页」。</div>
+              <div class="wf-field"><label class="wf-check"><input type="checkbox" id="wfIsCommissioned" ${w.isCommissioned ? 'checked' : ''}> 约稿作品</label></div>
+              <div class="wf-field" id="commissionedByGroup" style="${w.isCommissioned ? '' : 'display:none;'}"><label>约稿作者</label><input class="form-input" id="wfCommissionedBy" value="${escapeHtml(w.commissionedBy || '')}" placeholder="请输入约稿作者名字"></div>
+              <div class="wf-field"><label>关联活动</label><div class="wf-pick-box">${(allEvents||[]).map(e => `<label><input type="checkbox" class="wf-event-cb" value="${escapeHtml(e.id)}"${relatedEventIds.includes(e.id)?' checked':''}>${escapeHtml(e.title)}</label>`).join('') || '<p class="wf-help">暂无活动</p>'}</div></div>
+              <div class="wf-field"><label>关联企划</label><div class="wf-pick-box">${(allProjects||[]).map(p => `<label><input type="checkbox" class="wf-project-cb" value="${escapeHtml(p.id)}"${relatedProjectIds.includes(p.id)?' checked':''}>${escapeHtml(p.title)}</label>`).join('') || '<p class="wf-help">暂无企划</p>'}</div></div>
+            </section>
+          </main>
         </div>`;
+    }
+
+    function initWorkEditorUI(body) {
+      const $ = (sel) => body.querySelector(sel);
+      const $$ = (sel) => [...body.querySelectorAll(sel)];
+      const title = $('#wfTitle');
+      const titleCount = $('#wfTitleCount');
+      const categorySelect = $('#wfCategory');
+      const statusSelect = $('#wfStatus');
+      const price = $('#wfPrice');
+      const free = $('#wfFree');
+      const liveTitle = $('#wfLiveTitle');
+      const liveCat = $('#wfLiveCat');
+      const livePrice = $('#wfLivePrice');
+      const liveState = $('#wfLiveState');
+      const imagesPreview = $('#wfImagesPreview');
+      const imagesEmpty = $('#wfImagesEmpty');
+      const imageWarning = body.querySelector('.wf-image-warning');
+
+      function selectedText(select, chipsId) {
+        const on = $(`#${chipsId} .on`);
+        return on ? on.textContent.trim() : (select.selectedOptions[0]?.textContent || '');
+      }
+      function updateLive() {
+        if (liveTitle) liveTitle.textContent = title.value.trim() || '未命名作品';
+        if (titleCount) titleCount.textContent = `${title.value.length} / 40`;
+        if (liveCat) liveCat.textContent = selectedText(categorySelect, 'wfCategoryChips');
+        if (livePrice) livePrice.textContent = free.checked ? '无料' : (price.value.trim() ? (Number(price.value) ? `¥${price.value}` : price.value) : '价格待定');
+        if (liveState) {
+          const label = selectedText(statusSelect, 'wfStatusChips') || '未设置';
+          liveState.textContent = label;
+          liveState.className = 'wf-live-state' + (label === '预售中' ? ' pre' : (label === '已售空' ? ' sold' : ''));
+        }
+        const firstImg = imagesPreview?.querySelector('img');
+        const liveCover = $('#wfLiveCover');
+        if (imagesEmpty) imagesEmpty.style.display = firstImg ? 'none' : '';
+        if (imageWarning) imageWarning.style.display = firstImg ? 'none' : '';
+        if (liveCover && firstImg) {
+          if (liveCover.tagName === 'IMG') liveCover.src = firstImg.src;
+          else {
+            const img = document.createElement('img');
+            img.id = 'wfLiveCover'; img.src = firstImg.src; img.alt = '';
+            liveCover.replaceWith(img);
+          }
+        }
+      }
+      $$('#wfCategoryChips .wf-chip').forEach(btn => btn.addEventListener('click', () => {
+        categorySelect.value = btn.dataset.value;
+        $$('#wfCategoryChips .wf-chip').forEach(b => b.classList.toggle('on', b === btn));
+        categorySelect.dispatchEvent(new Event('change', { bubbles: true }));
+        updateLive();
+      }));
+      $$('#wfStatusChips .wf-chip').forEach(btn => btn.addEventListener('click', () => {
+        statusSelect.value = btn.dataset.value;
+        $$('#wfStatusChips .wf-chip').forEach(b => b.classList.toggle('on', b === btn));
+        statusSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        updateLive();
+      }));
+      [title, price].forEach(el => el?.addEventListener('input', updateLive));
+      free?.addEventListener('change', () => {
+        price.readOnly = free.checked;
+        if (free.checked) price.value = '无料';
+        else if (price.value === '无料' || price.value === '免费') price.value = '';
+        updateLive();
+      });
+      if (free) {
+        price.readOnly = free.checked;
+        if (free.checked) price.value = '无料';
+      }
+      const commission = $('#wfIsCommissioned');
+      const commissionedGroup = $('#commissionedByGroup');
+      commission?.addEventListener('change', () => {
+        if (commissionedGroup) commissionedGroup.style.display = commission.checked ? '' : 'none';
+      });
+
+      const contactType = $('#wfContactType');
+      const contactValue = $('#wfContactValue');
+      const contactLabel = $('#wfContactLabel');
+      const contactFallback = $('#wfContactFallback');
+      const contactHelp = $('#wfContactFallbackHelp');
+      const contactPlaceholders = {
+        '': '账号、群号或链接', qq: '输入 QQ 号', qqGroup: '输入 QQ 群号',
+        wechat: '输入微信号', weibo: '微博用户名或主页链接', bilibili: 'B 站 UID 或空间链接', custom: '自定义链接'
+      };
+      function syncContactFallback() {
+        const hasContact = !!contactType.value && !!contactValue.value.trim();
+        if (contactValue) contactValue.disabled = !contactType.value;
+        if (contactLabel) contactLabel.disabled = hasContact;
+        if (contactFallback) contactFallback.classList.toggle('is-disabled', hasContact);
+        if (contactHelp) {
+          contactHelp.textContent = hasContact
+            ? '已填写联系方式，这条不会使用。'
+            : (contactType.value ? '没有填写联系方式时，会用这个名字作为联系入口。' : '未选择联系方式，联系按钮会使用这个显示名。');
+        }
+      }
+      contactType?.addEventListener('change', () => {
+        contactValue.placeholder = contactPlaceholders[contactType.value] || '账号、群号或链接';
+        syncContactFallback();
+      });
+      contactValue?.addEventListener('input', syncContactFallback);
+      if (contactType) contactValue.placeholder = contactPlaceholders[contactType.value] || contactValue.placeholder;
+      syncContactFallback();
+
+      if (imagesPreview && 'MutationObserver' in window) {
+        new MutationObserver(updateLive).observe(imagesPreview, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+      }
+      updateLive();
     }
 
     // Image library picker for authors
