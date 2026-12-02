@@ -15,6 +15,27 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css?v=20261118n">
+  <style>
+    #updatesGrid{display:flex;flex-direction:column;gap:10px}
+    #updatesGrid::before{display:none!important}
+    .upd-social-card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:stretch;text-decoration:none;transition:.16s;cursor:pointer}
+    .upd-social-card:hover{border-color:var(--line-strong);box-shadow:0 8px 24px rgba(58,48,39,.05)}
+    .upd-social-card.no-cover{grid-template-columns:1fr}
+    .upd-social-main{min-width:0;display:flex;flex-direction:column}
+    .upd-social-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+    .upd-social-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:rgba(217,79,92,.09);color:var(--accent);display:grid;place-items:center;font:600 12px 'Noto Serif SC',Georgia,serif;flex:0 0 34px}
+    .upd-social-who{min-width:0}
+    .upd-social-who b{display:block;font:600 12.5px 'Noto Serif SC',Georgia,serif;line-height:1.4;color:var(--ink)}
+    .upd-social-who span{display:block;font-size:9px;color:var(--haze);margin-top:1px}
+    .upd-social-card h2{font-family:'Noto Serif SC',Georgia,serif;font-size:20px;font-weight:600;line-height:1.55;letter-spacing:-.01em;margin:0 0 5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .upd-social-excerpt{font-size:12.5px;line-height:1.8;color:#3e3833;margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+    .upd-social-cover{width:190px;height:130px;align-self:center;border-radius:8px;overflow:hidden;background:#e9e1d5}
+    .upd-social-cover img{width:100%;height:100%;object-fit:cover;display:block}
+    .upd-social-foot{display:flex;align-items:center;gap:8px;margin-top:auto;color:var(--haze);font-size:9px}
+    .upd-social-cat{color:var(--accent);border:1px solid rgba(217,79,92,.22);border-radius:999px;padding:1px 7px;font-size:9px}
+    @media(max-width:980px){.upd-social-card{grid-template-columns:minmax(0,1fr) 150px}.upd-social-cover{width:150px;height:110px}}
+    @media(max-width:700px){.upd-social-card{grid-template-columns:minmax(0,1fr) 96px;gap:10px;padding:13px 12px;border-radius:9px}.upd-social-head{gap:7px;margin-bottom:7px}.upd-social-avatar{width:29px;height:29px;flex-basis:29px;font-size:11px}.upd-social-who b{font-size:11px}.upd-social-who span{font-size:8px}.upd-social-card h2{font-size:16px;line-height:1.5}.upd-social-excerpt{font-size:11px;line-height:1.7;margin-bottom:7px}.upd-social-cover{width:96px;height:86px;border-radius:6px}.upd-social-foot{font-size:8px}.upd-social-cat{font-size:8px;padding:1px 5px}}
+  </style>
 <link rel="canonical" href="https://f7goods.com/updates.html">
 <meta property="og:url" content="https://f7goods.com/updates.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -175,26 +196,19 @@ function updateRowHtml(u) {
   const authorName = (authorCid ? circlesMap[authorCid] : '') || u.authorName || (authorCid ? '未知作者' : 'f7goods');
   const authorLogo = (authorCid ? circleLogosMap[authorCid] : '') || u.authorLogo || '';
   const catLabel = updateCatLabels[u.category] || '';
-  const stLabel = updateStLabels[u.status] || '';
-  const d = updateDateParts(u);
   const content = String(u.content || '').replace(/\s+/g, ' ').trim();
-  const readTime = content.length > 400 ? '阅读约 ' + Math.max(2, Math.round(content.length / 400)) + ' 分钟' : '短动态';
-  return `<div class="upd-row">
-    <div class="upd-row-date"><b>${d.day || '—'}</b><span>${d.month ? d.month + ' 月' : '日期待定'}</span></div>
-    <a class="upd-card${cover ? '' : ' no-image'}" href="/update-detail.html?id=${encodeURIComponent(u.id)}">
-      <div class="upd-card-body">
-        <div class="upd-card-head">
-          ${authorLogo ? `<img src="${escapeHtml(imgUrl(authorLogo, 80))}" alt="" loading="lazy">` : `<span class="upd-avatar-fallback">${escapeHtml(authorName.charAt(0))}</span>`}
-          <b>${escapeHtml(authorName)}</b><small>${escapeHtml(u.publishDate || '')}</small>
-          <div class="upd-tags">${catLabel ? `<span class="upd-tag cat">${escapeHtml(catLabel)}</span>` : ''}${stLabel ? `<span class="upd-tag">${escapeHtml(stLabel)}</span>` : ''}</div>
-        </div>
-        <h2>${escapeHtml(u.title)}</h2>
-        ${content ? `<p class="upd-excerpt">${escapeHtml(content)}</p>` : ''}
-        <div class="upd-card-foot"><span>${readTime}</span><span class="go">阅读全文 →</span></div>
+  return `<a class="upd-social-card${cover ? '' : ' no-cover'}" href="/update-detail.html?id=${encodeURIComponent(u.id)}">
+    <div class="upd-social-main">
+      <div class="upd-social-head">
+        ${authorLogo ? `<img class="upd-social-avatar" src="${escapeHtml(imgUrl(authorLogo, 80))}" alt="" loading="lazy">` : `<span class="upd-social-avatar">${escapeHtml(authorName.charAt(0))}</span>`}
+        <div class="upd-social-who"><b>${escapeHtml(authorName)}</b><span>${escapeHtml(u.publishDate || '')}</span></div>
       </div>
-      ${cover ? `<div class="upd-cover"><img src="${escapeHtml(imgUrl(cover, 480))}" alt="${escapeHtml(u.title)}" loading="lazy"></div>` : ''}
-    </a>
-  </div>`;
+      <h2>${escapeHtml(u.title)}</h2>
+      ${content ? `<p class="upd-social-excerpt">${escapeHtml(content)}</p>` : ''}
+      <div class="upd-social-foot">${catLabel ? `<span class="upd-social-cat">${escapeHtml(catLabel)}</span>` : ''}</div>
+    </div>
+    ${cover ? `<div class="upd-social-cover"><img src="${escapeHtml(imgUrl(cover, 480))}" alt="${escapeHtml(u.title)}" loading="lazy"></div>` : ''}
+  </a>`;
 }
 
 function renderUpdates() {
@@ -245,24 +259,7 @@ function renderUpdates() {
     return;
   }
 
-  let html = '';
-  let lastMonth = null;
-  filtered.forEach(u => {
-    const mk = monthKeyOf(u.publishDate);
-    if (mk !== lastMonth) {
-      const label = monthLabelOf(mk);
-      let en = '';
-      const parts = mk.split('-');
-      if (parts.length === 2) {
-        const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
-        if (!isNaN(dt.getTime())) en = dt.toLocaleString('en', { month: 'long' }).toUpperCase() + ' ' + parts[0];
-      }
-      html += `<div class="upd-month"><b>${escapeHtml(label)}</b><span>${escapeHtml(en)}</span><div class="rule"></div></div>`;
-      lastMonth = mk;
-    }
-    html += updateRowHtml(u);
-  });
-  grid.innerHTML = html;
+  grid.innerHTML = filtered.map(updateRowHtml).join('');
 }
     loadUpdates();
     if (typeof onLangChange === 'function') onLangChange(() => { try { renderUpdates(); } catch {} });
