@@ -15,7 +15,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css?v=20261118r">
-  <link rel="stylesheet" href="/css/filter-card.css?v=20261202c">
   <style>
     /* ===== 心愿单：卡片价格旁的加减控件 ===== */
     .cl-w-foot-l { display:inline-flex; align-items:center; gap:0.5rem; min-width:0; flex:1; }
@@ -307,41 +306,32 @@
 
     <!-- CATALOG VIEW -->
     <div class="home-catalog hidden" id="homeCatalog">
-      <div class="cl-toolbar-card filter-card">
-        <div class="filter-card-top">
-          <div class="filter-card-scroll multi">
-            <div id="statusFilters" class="filter-group"></div>
-            <span class="cl-toolbar-sep filter-card-sep" aria-hidden="true"></span>
-            <div id="categoryFilters" class="filter-group"></div>
-          </div>
-          <button type="button" class="filter-btn filter-follow" id="followFilterBtn" onclick="toggleFollowFilter()"><span data-i18n="common.follow">关注</span></button>
+      <div class="cl-toolbar-card">
+        <div class="cl-toolbar-row">
+          <div id="statusFilters" style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;"></div>
+          <span class="cl-toolbar-sep" aria-hidden="true"></span>
+          <div id="categoryFilters" style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;"></div>
         </div>
-        <div class="filter-actions">
-          <div class="quick-wrap">
-            <div id="userFilters" class="quick-filters">
-              <button type="button" class="filter-btn" data-user-filter="liked" onclick="toggleUserFilter('liked')"><span data-i18n="common.like">点赞</span></button>
-              <button type="button" class="filter-btn" data-user-filter="wanted" onclick="toggleUserFilter('wanted')"><span data-i18n="common.want">想要</span></button>
-              <button type="button" class="filter-btn" id="deadlineFilterBtn" onclick="toggleDeadlineFilter()"><span data-i18n="common.deadlineSoon">即将截止</span></button>
-              <button type="button" class="filter-btn" id="wishlistToggleBtn" onclick="activateWishlist()" data-i18n="home.wishlist">心愿单</button>
-            </div>
-            <span class="cl-show-count filter-count">显示 <b id="worksShowCount">0</b></span>
+        <div class="cl-toolbar-row">
+          <div id="userFilters" style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;">
+            <button type="button" class="filter-btn" id="followFilterBtn" onclick="toggleFollowFilter()"><span data-i18n="common.follow">关注</span></button>
+            <button type="button" class="filter-btn" data-user-filter="liked" onclick="toggleUserFilter('liked')"><span data-i18n="common.like">喜爱</span></button>
+            <button type="button" class="filter-btn" data-user-filter="wanted" onclick="toggleUserFilter('wanted')"><span data-i18n="common.want">想要</span></button>
+            <button type="button" class="filter-btn" id="deadlineFilterBtn" onclick="toggleDeadlineFilter()"><span data-i18n="common.deadlineSoon">即将截止</span></button>
           </div>
-          <div class="filter-search-row">
-            <label class="filter-search">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-              <input type="text" class="search-input" data-i18n-placeholder="common.searchPlaceholder" placeholder="搜索作品..." id="searchInput">
-            </label>
-            <select id="sortSelect" class="form-input filter-select">
-              <option value="random" selected data-i18n="common.sortRandom">随机排序</option>
-              <option value="default" data-i18n="common.sortDefault">最新上传</option>
-              <option value="date-asc" data-i18n="common.sortDateAsc">发售时间 ↑</option>
-              <option value="date-desc" data-i18n="common.sortDateDesc">发售时间 ↓</option>
-              <option value="likes-desc" data-i18n="common.sortLikesDesc">喜爱数 ↓</option>
-              <option value="likes-asc" data-i18n="common.sortLikesAsc">喜爱数 ↑</option>
-              <option value="wants-desc" data-i18n="common.sortWantsDesc">想要数 ↓</option>
-              <option value="wants-asc" data-i18n="common.sortWantsAsc">想要数 ↑</option>
-            </select>
-          </div>
+          <select id="sortSelect" class="form-input">
+            <option value="random" selected data-i18n="common.sortRandom">随机排序</option>
+            <option value="default" data-i18n="common.sortDefault">最新上传</option>
+            <option value="date-asc" data-i18n="common.sortDateAsc">发售时间 ↑</option>
+            <option value="date-desc" data-i18n="common.sortDateDesc">发售时间 ↓</option>
+            <option value="likes-desc" data-i18n="common.sortLikesDesc">喜爱数 ↓</option>
+            <option value="likes-asc" data-i18n="common.sortLikesAsc">喜爱数 ↑</option>
+            <option value="wants-desc" data-i18n="common.sortWantsDesc">想要数 ↓</option>
+            <option value="wants-asc" data-i18n="common.sortWantsAsc">想要数 ↑</option>
+          </select>
+          <input type="text" class="search-input" data-i18n-placeholder="common.searchPlaceholder" placeholder="搜索作品..." id="searchInput">
+          <button type="button" class="filter-btn" id="wishlistToggleBtn" onclick="activateWishlist()" data-i18n="home.wishlist">心愿单</button>
+          <span class="cl-show-count">显示 <b id="worksShowCount">0</b></span>
         </div>
       </div>
 
