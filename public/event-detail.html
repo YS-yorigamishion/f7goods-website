@@ -119,7 +119,17 @@
       openLightbox(images, index);
     }
 
-    async function loadEvent() {
+    function cleanEventDescription(text) {
+    var drop = /^\s*[◇◆]?\s*(活动时间|活动地点|游客群|QQ群|qq群|群号)\s*[:：]/;
+    return String(text || '')
+      .split(/\r?\n/)
+      .filter(function (line) { return !drop.test(line); })
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  async function loadEvent() {
       const params = new URLSearchParams(location.search);
       const id = params.get('id');
       if (!id) { location.href = '/events.html'; return; }
@@ -176,6 +186,8 @@
         const statusLabel = event.status ? (EVENT_STATUS_LABELS[event.status] || '') : '';
         const cover = event.coverImage || '';
         const isOnly = event.type === 'only';
+        const typeLabel = isOnly ? 'ONLY 专场' : '综合展会';
+        const cleanedDescription = cleanEventDescription(event.description);
         const dObj = new Date(event.date + 'T00:00:00');
         const validDate = !isNaN(dObj.getTime());
         const monthDay = validDate ? String(dObj.getMonth() + 1).padStart(2, '0') + '.' + String(dObj.getDate()).padStart(2, '0') : formatDate(event.date);
@@ -194,18 +206,16 @@
           <section class="evd-masthead">
             <div class="evd-poster">
               ${cover ? `<img src="${escapeHtml(imgUrl(cover, 1600))}" alt="${escapeHtml(event.title)}">` : ''}
-              ${statusLabel ? `<span class="evd-poster-tag">当前活动 · ${escapeHtml(statusLabel)}</span>` : ''}
             </div>
             <div class="evd-identity">
-              <div class="evd-kicker">EVENT DOSSIER</div>
-              <div class="evd-date"><b>${escapeHtml(monthDay)}</b><div class="evd-ym"><strong>${escapeHtml(String(yearLabel))}${weekday ? ' / ' + weekday : ''}</strong><span>${escapeHtml(city || '地点待公布')}</span></div></div>
+              <div class="evd-kicker">活动档案</div>
+              <div class="evd-date"><b>${escapeHtml(monthDay)}</b><div class="evd-ym"><strong>${escapeHtml(String(yearLabel))}${weekday ? ' / ' + weekday : ''}</strong></div></div>
               <h1>${escapeHtml(event.title)}</h1>
               <div class="evd-chips">
                 ${statusLabel ? `<span class="evd-chip">${escapeHtml(statusLabel)}</span>` : ''}
-                ${isOnly ? `<span class="evd-chip pink">ONLY 专场</span>` : ''}
-                ${relatedWorks.length ? `<span class="evd-chip">${relatedWorks.length} 件关联周边</span>` : ''}
+                <span class="evd-chip">${escapeHtml(typeLabel)}</span>
+                ${event.booth ? `<span class="evd-chip">展位 ${escapeHtml(event.booth)}</span>` : ''}
               </div>
-              ${event.description ? `<div class="evd-desc">${nl2br(event.description)}</div>` : ''}
               ${event.location ? `<div class="evd-loc">📍 ${escapeHtml(event.location)}</div>` : ''}
               <div class="evd-actions">
                 ${isOnly ? `<a class="evd-btn evd-btn-pink" href="/only.html?id=${encodeURIComponent(event.id)}">进入 ONLY 专场 →</a>` : ''}
@@ -218,8 +228,8 @@
           <div class="evd-layout">
             <main class="evd-main">
               <section class="evd-block">
-                <div class="evd-block-head"><h2>${t('events.description')} <span>ABOUT</span></h2></div>
-                <div class="evd-body">${event.description ? nl2br(event.description) : '暂无活动简介'}</div>
+                <div class="evd-block-head"><h2>活动介绍</h2></div>
+                <div class="evd-body">${cleanedDescription ? nl2br(cleanedDescription) : '暂无活动简介'}</div>
                 ${event.booth ? `<div class="evd-booth">${t('events.booth')}：<b>${escapeHtml(event.booth)}</b></div>` : ''}
                 ${event.images && event.images.length > 0 ? `
                   <div class="evd-imgs">
@@ -272,14 +282,6 @@
             </main>
 
             <aside class="evd-side">
-              <div class="evd-card">
-                <h3>${t('events.eventInfo')}</h3>
-                <div class="evd-side-row"><span>${t('events.startDate')}</span><b>${formatDate(event.date)}</b></div>
-                ${event.endDate ? `<div class="evd-side-row"><span>${t('events.endDate')}</span><b>${formatDate(event.endDate)}</b></div>` : ''}
-                ${event.location ? `<div class="evd-side-row"><span>${t('events.location')}</span><b>${escapeHtml(event.location)}</b></div>` : ''}
-                ${event.booth ? `<div class="evd-side-row"><span>${t('events.booth')}</span><b style="color:var(--accent)">${escapeHtml(event.booth)}</b></div>` : ''}
-              </div>
-
               ${contactEntries.length ? `<div class="evd-card"><h3>${t('events.contactInfo')}</h3>
                 ${contactEntries.map(([key, url]) => {
                   const isUrl = String(url).startsWith('http');
