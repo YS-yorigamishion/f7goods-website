@@ -21,7 +21,7 @@
     .udr-breadcrumb a:hover{color:var(--accent)}.udr-breadcrumb i{font-style:normal;color:var(--line-strong)}.udr-breadcrumb span:last-child{color:var(--haze)}
     .udr-hero{display:block;margin-bottom:30px}
     .udr-hero.no-cover{display:block}
-    .udr-hero-copy{min-width:0;max-width:780px}.udr-eyebrow{font-size:9px;letter-spacing:.16em;color:var(--accent);font-weight:600;margin-bottom:9px}
+    .udr-hero-copy{min-width:0;max-width:780px}
     .udr-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:11px}
     .udr-tag{border:1px solid rgba(217,79,92,.22);background:rgba(217,79,92,.055);color:var(--accent);border-radius:999px;padding:2px 8px;font-size:10px;line-height:1.4}
     .udr-tag.pin{border-color:var(--line);background:var(--paper);color:var(--muted)}.udr-date{font-size:10px;color:var(--haze)}
@@ -155,7 +155,6 @@
 
             <section class="udr-hero${cover ? '' : ' no-cover'}">
               <div class="udr-hero-copy">
-                <div class="udr-eyebrow">同人动态</div>
                 <div class="udr-tags">
                   ${update.pinned ? '<span class="udr-tag pin">置顶</span>' : ''}
                   ${catLabel ? `<span class="udr-tag">${escapeHtml(catLabel)}</span>` : ''}
