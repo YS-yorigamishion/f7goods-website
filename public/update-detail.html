@@ -124,7 +124,7 @@
           .map(c => `<a class="au" href="/circle-detail.html?id=${encodeURIComponent(c.id)}">${escapeHtml(c.name)}</a>`)
           .join('、');
 
-        const cover = update.coverImage || images[0] || '';
+        const cover = update.coverImage || '';
         const galleryImages = images.filter(img => img !== cover);
         const primaryAuthor = relatedCircles[0] || null;
         const otherAuthors = relatedCircles.slice(1);
@@ -160,10 +160,6 @@
                   <button type="button" class="udr-share" ${shareAttrs}>分享</button>
                 </div>
               </div>
-              ${cover ? `<div class="udr-cover" role="button" tabindex="0" aria-label="查看封面图" onclick="openLightbox([${jsArg(cover)}], 0)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-                <img src="${escapeHtml(imgUrl(cover, 900))}" alt="${escapeHtml(update.title)}">
-                ${images.length ? `<span class="udr-media-count">${images.length} 张</span>` : ''}
-              </div>` : ''}
             </section>
 
             <div class="udr-layout">

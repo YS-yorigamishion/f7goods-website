@@ -6999,6 +6999,7 @@ function openUpdateModal(update = null) {
           <button type="button" class="btn-sm btn-edit" onclick="uploadUpdateCover()">上传首图</button>
           <button type="button" class="btn-sm" style="background:var(--accent-alt);color:white;" onclick="pickImageFromLibrary('update-cover')">从图片库选择</button>
         </div>
+        <div class="tag-chip-hint">封面只用于动态列表卡片，不会显示在详情页顶部；不填时自动使用正文配图第一张。</div>
       </div>
       <div class="form-group">
         <label>更多图片</label>
