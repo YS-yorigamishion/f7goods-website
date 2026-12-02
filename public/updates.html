@@ -18,7 +18,7 @@
   <style>
     #updatesGrid{display:flex;flex-direction:column;gap:10px}
     #updatesGrid::before{display:none!important}
-    .upd-social-card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:stretch;text-decoration:none;transition:.16s;cursor:pointer}
+    .upd-social-card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:stretch;text-decoration:none;transition:.16s;cursor:pointer;min-height:156px}
     .upd-social-card:hover{border-color:var(--line-strong);box-shadow:0 8px 24px rgba(58,48,39,.05)}
     .upd-social-card.no-cover{grid-template-columns:1fr}
     .upd-social-main{min-width:0;display:flex;flex-direction:column}
@@ -28,13 +28,13 @@
     .upd-social-who b{display:block;font:600 12.5px 'Noto Serif SC',Georgia,serif;line-height:1.4;color:var(--ink)}
     .upd-social-who span{display:block;font-size:9px;color:var(--haze);margin-top:1px}
     .upd-social-card h2{font-family:'Noto Serif SC',Georgia,serif;font-size:20px;font-weight:600;line-height:1.55;letter-spacing:-.01em;margin:0 0 5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .upd-social-excerpt{font-size:12.5px;line-height:1.8;color:#3e3833;margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+    .upd-social-excerpt{font-size:12.5px;line-height:1.8;color:#3e3833;margin:0 0 10px;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;white-space:normal!important}
     .upd-social-cover{width:190px;height:130px;align-self:center;border-radius:8px;overflow:hidden;background:#e9e1d5}
     .upd-social-cover img{width:100%;height:100%;object-fit:cover;display:block}
     .upd-social-foot{display:flex;align-items:center;gap:8px;margin-top:auto;color:var(--haze);font-size:9px}
     .upd-social-cat{color:var(--accent);border:1px solid rgba(217,79,92,.22);border-radius:999px;padding:1px 7px;font-size:9px}
     @media(max-width:980px){.upd-social-card{grid-template-columns:minmax(0,1fr) 150px}.upd-social-cover{width:150px;height:110px}}
-    @media(max-width:700px){.upd-social-card{grid-template-columns:minmax(0,1fr) 96px;gap:10px;padding:13px 12px;border-radius:9px}.upd-social-head{gap:7px;margin-bottom:7px}.upd-social-avatar{width:29px;height:29px;flex-basis:29px;font-size:11px}.upd-social-who b{font-size:11px}.upd-social-who span{font-size:8px}.upd-social-card h2{font-size:16px;line-height:1.5}.upd-social-excerpt{font-size:11px;line-height:1.7;margin-bottom:7px}.upd-social-cover{width:96px;height:86px;border-radius:6px}.upd-social-foot{font-size:8px}.upd-social-cat{font-size:8px;padding:1px 5px}}
+    @media(max-width:700px){.upd-social-card{grid-template-columns:minmax(0,1fr) 96px;gap:10px;padding:13px 12px;border-radius:9px;min-height:0}.upd-social-head{gap:7px;margin-bottom:7px}.upd-social-avatar{width:29px;height:29px;flex-basis:29px;font-size:11px}.upd-social-who b{font-size:11px}.upd-social-who span{font-size:8px}.upd-social-card h2{font-size:16px;line-height:1.5}.upd-social-excerpt{font-size:11px;line-height:1.7;margin-bottom:7px}.upd-social-cover{width:96px;height:86px;border-radius:6px}.upd-social-foot{font-size:8px}.upd-social-cat{font-size:8px;padding:1px 5px}}
   </style>
 <link rel="canonical" href="https://f7goods.com/updates.html">
 <meta property="og:url" content="https://f7goods.com/updates.html">
