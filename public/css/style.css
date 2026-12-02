@@ -4882,6 +4882,8 @@ a.cl-series-card:hover { border-color: var(--accent); }
 .wd-main,.wd-side{display:flex;flex-direction:column;gap:16px;min-width:0}
 .wd-main:empty{display:none}
 .wd-section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:19px 21px}
+.wd-desc-section{padding-bottom:20px}
+.wd-description{font-size:12px;line-height:1.95;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
 .wd-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:12px}
 .wd-section-head h2{font-family:'Noto Serif SC',Georgia,serif;font-size:16px;margin:0;letter-spacing:.03em}
 .wd-section-head a{font-size:11px;color:var(--accent);text-decoration:none}

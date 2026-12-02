@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="/css/style.css?v=20261118q">
+  <link rel="stylesheet" href="/css/style.css?v=20261202a">
 </head>
 <body>
   <nav class="navbar" id="navbar"></nav>
@@ -196,6 +196,11 @@
 
             <div class="wd-content-grid">
               <div class="wd-main">
+                ${work.description ? `
+                <section class="wd-section wd-desc-section">
+                  <div class="wd-section-head"><div><h2>作品描述</h2></div></div>
+                  <div class="wd-description">${escapeHtml(work.description).replace(/\n/g, '<br>')}</div>
+                </section>` : ''}
                 ${otherWorks.length ? `
                 <section class="wd-section">
                   <div class="wd-section-head">
