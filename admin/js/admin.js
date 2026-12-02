@@ -2209,7 +2209,6 @@ async function loadAdminTags() {
     document.getElementById('taggedWorkCount').textContent = allWorks.length - adminUntaggedWorks.length;
     document.getElementById('untaggedWorkCount').textContent = adminUntaggedWorks.length;
     renderAdminTagList(adminTagData);
-    renderAdminUntagged(adminUntaggedWorks);
   } catch (e) {
     if (tagList) tagList.innerHTML = `<div class="tag-empty">标签加载失败：${escText(e.message || '请稍后重试')}</div>`;
   }
@@ -2220,64 +2219,23 @@ function renderAdminTagList(tags) {
   const hint = document.getElementById('adminTagCountHint');
   if (!el) return;
   if (hint) hint.textContent = tags.length === adminTagData.length
-    ? '按作品数排序'
+    ? `共 ${tags.length} 个标签`
     : `${tags.length} / ${adminTagData.length} 个标签`;
   if (!tags.length) {
     el.innerHTML = '<div class="tag-empty">没有匹配的标签</div>';
     return;
   }
-  el.innerHTML = tags.map(({ tag, works }) => {
-    const preview = works.slice(0, 3).map(w =>
-      `<button type="button" class="tag-work-link" onclick="editWork('${escAttr(w.id)}')" title="${escAttr(w.title || '')}">${escText(w.title || w.id)}</button>`
-    ).join('');
-    return `<div class="tag-manage-row">
-      <div class="tag-manage-main">
-        <span class="admin-tag-pill">#${escText(tag.replace(/^#/, ''))}</span>
-        <span class="tag-manage-count">${works.length} 件作品</span>
-      </div>
-      <div class="tag-manage-works">${preview}${works.length > 3 ? `<span class="tag-more-works">+${works.length - 3}</span>` : ''}</div>
-    </div>`;
-  }).join('');
-}
-
-function renderAdminUntagged(works) {
-  const el = document.getElementById('adminUntaggedList');
-  const hint = document.getElementById('adminUntaggedHint');
-  if (!el) return;
-  if (hint) hint.textContent = `${works.length} 件`;
-  if (!works.length) {
-    el.innerHTML = '<div class="tag-empty success">所有作品都填写了标签</div>';
-    return;
-  }
-  el.innerHTML = works.map(w => {
-    const meta = [CATEGORIES[w.category], STATUS_LABELS[w.status]].filter(Boolean).join(' · ');
-    return `<div class="untagged-row">
-      <div class="untagged-work-info">
-        <button type="button" class="untagged-work-title" onclick="editWork('${escAttr(w.id)}')">${escText(w.title || '未命名作品')}</button>
-        <span>${escText(meta || w.id)}</span>
-      </div>
-      <button type="button" class="btn-sm btn-edit" onclick="editWork('${escAttr(w.id)}')">补标签</button>
-    </div>`;
-  }).join('');
+  el.innerHTML = tags.map(({ tag, works }) =>
+    `<span class="tag-cloud-pill" title="${works.length} 件作品">#${escText(tag.replace(/^#/, ''))}<em>${works.length}</em></span>`
+  ).join('');
 }
 
 function filterAdminTags() {
   const q = document.getElementById('adminTagSearch').value.trim().toLowerCase();
-  if (!q) {
-    renderAdminTagList(adminTagData);
-    renderAdminUntagged(adminUntaggedWorks);
-    return;
-  }
-  const tags = adminTagData.filter(({ tag, works }) =>
-    tag.toLowerCase().includes(q) ||
-    works.some(w => String(w.title || '').toLowerCase().includes(q))
-  );
-  const untagged = adminUntaggedWorks.filter(w =>
-    [w.title, w.id, CATEGORIES[w.category], STATUS_LABELS[w.status]]
-      .filter(Boolean).join(' ').toLowerCase().includes(q)
-  );
+  const tags = q
+    ? adminTagData.filter(({ tag }) => tag.toLowerCase().includes(q))
+    : adminTagData;
   renderAdminTagList(tags);
-  renderAdminUntagged(untagged);
 }
 
 // Export works to Excel

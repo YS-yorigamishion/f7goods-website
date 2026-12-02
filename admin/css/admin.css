@@ -1205,3 +1205,12 @@
 .tag-empty.success{color:var(--admin-success)}
 @media(max-width:900px){.tag-stat-grid{grid-template-columns:1fr 1fr}.tag-manage-grid{grid-template-columns:1fr}.tag-manage-list,.untagged-list{max-height:400px}}
 @media(max-width:520px){.tag-stat-grid{grid-template-columns:1fr}.tag-work-link{max-width:160px}}
+
+/* Tag cloud */
+.tag-cloud{display:flex;flex-wrap:wrap;align-content:flex-start;gap:.55rem;padding:1rem;min-height:120px}
+.tag-cloud-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(217,79,92,.24);border-radius:999px;background:rgba(217,79,92,.06);color:var(--accent);font-size:.82rem;line-height:1.4;padding:4px 10px;white-space:nowrap;transition:background .16s,border-color .16s,color .16s}
+.tag-cloud-pill em{font-style:normal;font-size:.7rem;color:var(--accent);opacity:.65;padding-left:1px}
+.tag-cloud-pill:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.tag-cloud-pill:hover em{color:#fff;opacity:.8}
+.tag-cloud .tag-empty{width:100%}
+@media(max-width:520px){.tag-cloud{gap:.45rem;padding:.8rem}.tag-cloud-pill{font-size:.78rem;padding:4px 8px}}
