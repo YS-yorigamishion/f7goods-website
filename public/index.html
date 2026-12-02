@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css?v=20261118r">
-  <link rel="stylesheet" href="/css/filter-card.css?v=20261202c">
+  <link rel="stylesheet" href="/css/filter-card.css?v=20261202d">
   <style>
     /* ===== 心愿单：卡片价格旁的加减控件 ===== */
     .cl-w-foot-l { display:inline-flex; align-items:center; gap:0.5rem; min-width:0; flex:1; }
@@ -307,43 +307,39 @@
 
     <!-- CATALOG VIEW -->
     <div class="home-catalog hidden" id="homeCatalog">
-      <div class="cl-toolbar-card filter-card">
-        <div class="filter-card-top">
-          <div class="filter-card-scroll multi">
-            <div id="statusFilters" class="filter-group"></div>
-            <span class="cl-toolbar-sep filter-card-sep" aria-hidden="true"></span>
-            <div id="categoryFilters" class="filter-group"></div>
-          </div>
-          <button type="button" class="filter-btn filter-follow" id="followFilterBtn" onclick="toggleFollowFilter()"><span data-i18n="common.follow">关注</span></button>
-        </div>
-        <div class="filter-actions">
-          <div class="quick-wrap">
-            <div id="userFilters" class="quick-filters">
-              <button type="button" class="filter-btn" data-user-filter="liked" onclick="toggleUserFilter('liked')"><span data-i18n="common.like">点赞</span></button>
-              <button type="button" class="filter-btn" data-user-filter="wanted" onclick="toggleUserFilter('wanted')"><span data-i18n="common.want">想要</span></button>
-              <button type="button" class="filter-btn" id="deadlineFilterBtn" onclick="toggleDeadlineFilter()"><span data-i18n="common.deadlineSoon">即将截止</span></button>
-              <button type="button" class="filter-btn" id="wishlistToggleBtn" onclick="activateWishlist()" data-i18n="home.wishlist">心愿单</button>
-            </div>
-            <span class="cl-show-count filter-count">显示 <b id="worksShowCount">0</b></span>
-          </div>
-          <div class="filter-search-row">
-            <label class="filter-search">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-              <input type="text" class="search-input" data-i18n-placeholder="common.searchPlaceholder" placeholder="搜索作品..." id="searchInput">
-            </label>
-            <select id="sortSelect" class="form-input filter-select">
-              <option value="random" selected data-i18n="common.sortRandom">随机排序</option>
-              <option value="default" data-i18n="common.sortDefault">最新上传</option>
-              <option value="date-asc" data-i18n="common.sortDateAsc">发售时间 ↑</option>
-              <option value="date-desc" data-i18n="common.sortDateDesc">发售时间 ↓</option>
-              <option value="likes-desc" data-i18n="common.sortLikesDesc">喜爱数 ↓</option>
-              <option value="likes-asc" data-i18n="common.sortLikesAsc">喜爱数 ↑</option>
-              <option value="wants-desc" data-i18n="common.sortWantsDesc">想要数 ↓</option>
-              <option value="wants-asc" data-i18n="common.sortWantsAsc">想要数 ↑</option>
-            </select>
-          </div>
-        </div>
+      <div class="catalog-tools">
+        <label class="catalog-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input type="text" class="search-input" data-i18n-placeholder="common.searchPlaceholder" placeholder="搜索作品..." id="searchInput">
+        </label>
+        <select id="sortSelect" class="form-input catalog-sort">
+          <option value="random" selected data-i18n="common.sortRandom">随机排序</option>
+          <option value="default" data-i18n="common.sortDefault">最新上传</option>
+          <option value="date-asc" data-i18n="common.sortDateAsc">发售时间 ↑</option>
+          <option value="date-desc" data-i18n="common.sortDateDesc">发售时间 ↓</option>
+          <option value="likes-desc" data-i18n="common.sortLikesDesc">喜爱数 ↓</option>
+          <option value="likes-asc" data-i18n="common.sortLikesAsc">喜爱数 ↑</option>
+          <option value="wants-desc" data-i18n="common.sortWantsDesc">想要数 ↓</option>
+          <option value="wants-asc" data-i18n="common.sortWantsAsc">想要数 ↑</option>
+        </select>
+        <button type="button" class="filter-toggle" id="filterToggle" onclick="toggleWorkFilterSheet()" aria-expanded="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>筛选 <span class="badge" id="filterToggleBadge" hidden>0</span>
+        </button>
       </div>
+      <div class="filter-summary">当前：<b id="filterSummaryStatus">全部状态</b><span class="dot">·</span><b id="filterSummaryCategory">全部分类</b><span class="dot">·</span><b id="filterSummaryCount">显示 0 件</b></div>
+      <section class="filter-sheet" id="filterSheet">
+        <div class="filter-sheet-head"><div><h2>筛选</h2><p>选择状态、分类和快捷条件</p></div><div class="actions"><button type="button" class="sheet-action" onclick="clearFilters()">重置</button><button type="button" class="sheet-action primary" onclick="toggleWorkFilterSheet(true)">完成</button></div></div>
+        <div class="filter-section"><div class="filter-label">状态</div><div class="chips" id="statusFilters"></div></div>
+        <div class="filter-section"><div class="filter-label">分类</div><div class="chips" id="categoryFilters"></div></div>
+        <div class="filter-section"><div class="filter-label">快捷</div><div class="chips" id="userFilters">
+          <button type="button" class="filter-btn action-chip" id="followFilterBtn" onclick="toggleFollowFilter()"><span data-i18n="common.follow">关注</span></button>
+          <button type="button" class="filter-btn action-chip" data-user-filter="liked" onclick="toggleUserFilter('liked')"><span data-i18n="common.like">点赞</span></button>
+          <button type="button" class="filter-btn action-chip" data-user-filter="wanted" onclick="toggleUserFilter('wanted')"><span data-i18n="common.want">想要</span></button>
+          <button type="button" class="filter-btn action-chip" id="deadlineFilterBtn" onclick="toggleDeadlineFilter()"><span data-i18n="common.deadlineSoon">即将截止</span></button>
+          <button type="button" class="filter-btn action-chip" id="wishlistToggleBtn" onclick="activateWishlist()" data-i18n="home.wishlist">心愿单</button>
+        </div></div>
+        <div class="filter-sheet-foot"><span>显示 <b id="worksShowCount">0</b> 件周边</span><span class="hint">筛选条件可叠加</span></div>
+      </section>
 
       <div class="cl-w-grid" id="worksGrid">
         <div class="skeleton-grid" id="worksSkeleton">
@@ -1636,6 +1632,39 @@
       }
     }
 
+    function toggleWorkFilterSheet(forceClose) {
+      const sheet = document.getElementById('filterSheet');
+      if (!sheet) return;
+      const willOpen = forceClose === true ? false : sheet.hasAttribute('hidden');
+      if (willOpen) sheet.removeAttribute('hidden');
+      else sheet.setAttribute('hidden', '');
+      const btn = document.getElementById('filterToggle');
+      if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    }
+
+    function updateWorkFilterSummary(count) {
+      const statusBtn = document.querySelector('#statusFilters .filter-btn.active');
+      const categoryBtn = document.querySelector('#categoryFilters .filter-btn.active');
+      const statusText = statusBtn ? statusBtn.textContent.trim() : '全部状态';
+      const categoryText = categoryBtn ? categoryBtn.textContent.trim() : '全部分类';
+      const statusEl = document.getElementById('filterSummaryStatus');
+      const categoryEl = document.getElementById('filterSummaryCategory');
+      const countEl = document.getElementById('filterSummaryCount');
+      if (statusEl) statusEl.textContent = statusText;
+      if (categoryEl) categoryEl.textContent = categoryText;
+      if (countEl) countEl.textContent = '显示 ' + count + ' 件';
+      const activeCount = (currentStatus !== 'all' ? 1 : 0) +
+        (currentCategory !== 'all' ? 1 : 0) +
+        (currentUserFilter !== 'none' ? 1 : 0) +
+        (currentFollowFilter ? 1 : 0) +
+        (currentDeadlineFilter ? 1 : 0);
+      const badge = document.getElementById('filterToggleBadge');
+      if (badge) {
+        badge.textContent = String(activeCount);
+        badge.hidden = activeCount === 0;
+      }
+    }
+
     function clearFilters() {
       currentCategory = 'all';
       currentStatus = 'all';
@@ -1797,6 +1826,8 @@
 
       // Remove skeleton
       document.getElementById('worksSkeleton')?.remove();
+
+      updateWorkFilterSummary(filtered.length);
 
       if (filtered.length === 0) {
         grid.innerHTML = `<div class="empty-state"><div class="icon">🔍</div><p>${t('common.noResults')}</p><button class="btn" style="margin-top:1rem;" onclick="clearFilters()">${t('common.clearFilter')}</button></div>`;
