@@ -5759,7 +5759,7 @@ app.delete('/api/admin/projects/:id', authMiddleware, async (req, res) => {
 // ===== Updates (同人动态) =====
 // Public: get published updates
 function updateWithAuthor(update, circles) {
-  const ids = [...new Set([...(update.relatedCircles || []), update.submittedBy].filter(Boolean))];
+  const ids = [...new Set([update.submittedBy, ...(update.relatedCircles || [])].filter(Boolean))];
   const author = ids.map(id => circles.find(c => c.id === id)).find(Boolean);
   return {
     ...update,
