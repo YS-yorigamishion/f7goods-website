@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
@@ -238,7 +238,6 @@
     const featuredIsPast = featured.status === 'yijiesu' || (featured.date && featured.date < today);
     const featuredLabel = featuredIsPast ? '最近活动' : '当前活动';
     const typeText = featured.type === 'only' ? 'ONLY 专场' : '综合展会';
-    const desc = String(featured.description || '').replace(/\s+/g, ' ').trim();
 
     let html = `
       <a class="ev-featured" href="/event-detail.html?id=${encodeURIComponent(featured.id)}">
@@ -255,7 +254,6 @@
           <h2>${escapeHtml(featured.title)}</h2>
           <div class="ev-featured-loc">📍 ${escapeHtml(featured.location || '地点待公布')}</div>
           <div class="ev-featured-type">${escapeHtml(typeText)}${featured.booth ? ' · 展位 ' + escapeHtml(featured.booth) : ''}</div>
-          ${desc ? `<p class="ev-featured-desc">${escapeHtml(desc)}</p>` : ''}
           <div class="ev-featured-foot">
             <div class="ev-featured-works"><b>${featuredWorkN}</b> 件关联周边</div>
             <span class="ev-featured-cta">查看活动 →</span>
