@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="/css/style.css?v=20261118p">
+  <link rel="stylesheet" href="/css/style.css?v=20261118q">
   <link rel="stylesheet" href="/css/author.css?v=20261202a">
   <style>
     /* ONLY 摊位编辑：分段卡片 */
@@ -856,9 +856,9 @@
     </div>
   </div>
 
-  <script src="/js/api.js?v=20261118p"></script>
-  <script src="/js/i18n.js?v=20261118p"></script>
-  <script src="/js/main.js?v=20261118p"></script>
+  <script src="/js/api.js?v=20261202a"></script>
+  <script src="/js/i18n.js?v=20261118q"></script>
+  <script src="/js/main.js?v=20261118q"></script>
   <script>
     // Apply theme immediately
     if (typeof applyTheme === 'function') applyTheme();
@@ -1656,7 +1656,7 @@
       if (categoryStats) {
         const categories = {};
         authorWorksData.forEach(w => {
-          const cat = CATEGORIES[w.category] || w.category || '未分类';
+          const cat = workCategoryLabel(w) || '未分类';
           categories[cat] = (categories[cat] || 0) + 1;
         });
         categoryStats.innerHTML = Object.entries(categories)
@@ -1854,7 +1854,7 @@
 
     const FORMAT_FIELDS = [
       { key: 'title', label: '标题', getValue: w => w.title || '' },
-      { key: 'category', label: '分类', getValue: w => CATEGORIES[w.category] || w.category || '' },
+      { key: 'category', label: '分类', getValue: w => workCategoryLabel(w) },
       { key: 'status', label: '状态', getValue: w => STATUS_LABELS[w.status] || w.status || '' },
       { key: 'price', label: '价格', getValue: w => w.price || '' },
       { key: 'releaseDate', label: '发售日', getValue: w => w.releaseDate || '' },
@@ -2603,7 +2603,7 @@
         '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0.5rem;overflow-y:auto;flex:1;" id="workPickerGrid">' +
         works.map(w => {
           const img = (w.images && w.images[0]) || '';
-          const catName = CATEGORIES[w.category] || w.category || '';
+          const catName = workCategoryLabel(w);
           return '<div class="work-pick-card" data-title="' + escapeHtml(w.title) + '" data-id="' + w.id + '" onclick="selectTemplateWork(\'' + w.id + '\',\'' + source + '\')" style="border-radius:6px;overflow:hidden;border:1px solid var(--border);cursor:pointer;transition:border-color 0.2s;" onmouseenter="this.style.borderColor=\'var(--accent)\'" onmouseleave="this.style.borderColor=\'var(--border)\'">' +
             (img ? '<img src="' + img + '" style="width:100%;height:90px;object-fit:cover;display:block;">' : '<div style="width:100%;height:90px;background:var(--border);display:flex;align-items:center;justify-content:center;color:var(--haze);font-size:0.8rem;">无图片</div>') +
             '<div style="padding:0.4rem;"><div style="font-size:0.75rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + escapeHtml(w.title) + '">' + escapeHtml(w.title) + '</div>' +
@@ -2664,7 +2664,7 @@
 
       overlay.innerHTML = '<div style="background:var(--card-bg);border-radius:var(--radius);padding:1.5rem;max-width:480px;width:100%;max-height:80vh;display:flex;flex-direction:column;">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;"><h3 style="margin:0;">选择要应用的字段</h3><button onclick="document.getElementById(\'useFormatFieldOverlay\').remove()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--haze);">×</button></div>' +
-        '<div style="font-size:0.8rem;color:var(--haze);margin-bottom:0.8rem;">模板: ' + escapeHtml(templateWork.title) + ' · ' + escapeHtml(CATEGORIES[templateWork.category] || templateWork.category || '') + ' · ' + escapeHtml(STATUS_LABELS[templateWork.status] || templateWork.status || '') + '</div>' +
+        '<div style="font-size:0.8rem;color:var(--haze);margin-bottom:0.8rem;">模板: ' + escapeHtml(templateWork.title) + ' · ' + escapeHtml(workCategoryLabel(templateWork)) + ' · ' + escapeHtml(STATUS_LABELS[templateWork.status] || templateWork.status || '') + '</div>' +
         '<div style="overflow-y:auto;flex:1;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:1rem;">' + fieldsHTML + '</div>' +
         '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;">' +
         '<button class="btn" style="background:var(--border);color:var(--ink);font-size:0.85rem;flex:1;" onclick="toggleAllFormatFields(true)">全选</button>' +
@@ -5896,7 +5896,7 @@
         const chosen = _awpChosen.has(String(w.id));
         if (_awpHideMarked && markedLabel && !chosen) return false;
         if (!q) return true;
-        const cat = (typeof CATEGORIES !== 'undefined' && CATEGORIES[w.category]) || w.category || '';
+        const cat = workCategoryLabel(w);
         return [w.title, ...(w.tags || []), cat, w.id].join(' ').toLowerCase().includes(q);
       });
       if (!works.length) {
@@ -5908,7 +5908,7 @@
         const blockedLabel = _awpBlocked.get(String(w.id));
         const blocked = !!blockedLabel && !chosen;
         const markedLabel = _awpMarked.get(String(w.id));
-        const cat = (typeof CATEGORIES !== 'undefined' && CATEGORIES[w.category]) || w.category || '';
+        const cat = workCategoryLabel(w);
         return `<button type="button" class="awp-item${chosen ? ' selected' : ''}${blocked ? ' blocked' : ''}${markedLabel ? ' marked' : ''}" data-work-id="${w.id}" onclick="toggleAuthorWorkPick('${w.id}')">
           <div class="awp-cover">${w.images?.[0] ? `<img src="${escapeHtml(imgUrl(w.images[0], 240))}" alt="">` : '<span>作品</span>'}<i>✓</i>${blocked ? `<em class="awp-blocked">已在「${escapeHtml(blockedLabel)}」</em>` : (markedLabel ? `<em class="awp-marked">${escapeHtml(markedLabel)}</em>` : '')}</div>
           <div class="awp-body"><b>${escapeHtml(w.title || '未命名')}</b><small>${escapeHtml(STATUS_LABELS?.[w.status] || '')}${cat ? ' · ' + escapeHtml(cat) : ''}${(!w.approvalStatus || w.approvalStatus === 'approved') ? '' : ' · 待审核'}</small></div>

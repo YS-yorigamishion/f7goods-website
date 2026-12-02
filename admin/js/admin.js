@@ -73,6 +73,12 @@ async function loadCategoriesFromAPI() {
 }
 
 let token = localStorage.getItem('f7admin_token');
+
+function workCategoryLabel(work) {
+  const custom = String(work?.customCategory || '').trim();
+  if (work?.category === 'qita' && custom) return custom;
+  return CATEGORIES[work?.category] || work?.category || '';
+}
 let currentPage = 'dashboard';
 let adminDirty = false;
 let modalDirty = false;
@@ -1626,6 +1632,9 @@ async function loadWorks(page = 1) {
   // Render pagination
   const paginationEl = document.getElementById('worksPagination');
   if (paginationEl) paginationEl.innerHTML = renderPagination('works', 'loadWorks');
+  // Re-apply an active search after a reload/save so the result set does not jump back to all works.
+  const searchEl = document.getElementById('worksSearch');
+  if (searchEl && searchEl.value.trim()) filterWorks();
 }
 
 // Reorder function
@@ -1680,7 +1689,7 @@ function renderWorksTable(works) {
     const wid = escAttr(w.id);
     const wtitle = escText(w.title);
     const wprice = escText(w.price);
-    const wcat = escText(CATEGORIES[w.category] || w.category || '');
+    const wcat = escText(workCategoryLabel(w));
     const wstatus = escText(STATUS_LABELS[w.status] || w.status || '');
     const wstatusCls = escAttr(String(w.status || '').replace(/[^A-Za-z0-9_-]/g, ''));
     const wimg = safeImgUrl(hasImg ? w.images[0] : '');
@@ -2168,7 +2177,7 @@ function filterWorks() {
       w.description,
       w.price,
       w.category,
-      CATEGORIES[w.category],
+      workCategoryLabel(w),
       ...(Array.isArray(w.tags) ? w.tags : []),
       ...(w.circles || []).map(cid => adminCirclesMap[cid] || cid)
     ].filter(Boolean).join(' ').toLowerCase();
@@ -2246,7 +2255,7 @@ async function exportAdminWorks() {  showToast('正在获取全部数据...', 'i
   const rows = allWorks.map(w => [
     w.title,
     (w.circles || []).map(cid => adminCirclesMap[cid] || cid).join(', '),
-    CATEGORIES[w.category] || w.category || '',
+    workCategoryLabel(w),
     STATUS_LABELS[w.status] || w.status || '',
     w.price || '',
     w.releaseDate || '',
@@ -4595,7 +4604,7 @@ async function manageCircleWorks(circleId) {
               <tr>
                 <td><input type="checkbox" class="circle-work-checkbox" value="${w.id}" onchange="updateCircleBatchBtn()" style="width:16px;height:16px;accent-color:var(--accent);"></td>
                 <td class="truncate">${escText(w.title)}<span style="color:var(--haze);font-size:0.7rem;margin-left:0.3rem;">活${allEvents.filter(e => (e.relatedWorks || []).includes(w.id)).length} / 企${allProjects.filter(p => (p.works || []).includes(w.id)).length}</span></td>
-                <td>${CATEGORIES[w.category] || w.category}</td>
+                <td>${workCategoryLabel(w)}</td>
                 <td>${escText(w.price)}</td>
                 <td><span class="card-tag ${escText(w.status)}">${STATUS_LABELS[w.status] || w.status}</span></td>
                 <td>
@@ -4619,7 +4628,7 @@ async function manageCircleWorks(circleId) {
                      onmouseover="this.style.background='rgba(233,69,96,0.03)'" onmouseout="this.style.background='transparent'">
                 <input type="checkbox" class="add-work-checkbox" value="${w.id}" style="width:14px;height:14px;accent-color:var(--accent);">
                 <span style="flex:1;">${escText(w.title)}</span>
-                <span style="color:var(--haze);">${CATEGORIES[w.category] || w.category}</span>
+                <span style="color:var(--haze);">${workCategoryLabel(w)}</span>
               </label>
             `).join('')}
           </div>

@@ -99,3 +99,10 @@ const F7API = {
   getCategories: () => apiGet('/api/categories'),
   submitContact: (data) => apiPost('/api/contact', data),
 };
+
+// Display label for a work category; qita uses its custom category when present.
+function workCategoryLabel(work) {
+  const custom = String(work?.customCategory || '').trim();
+  if (work?.category === 'qita' && custom) return custom;
+  return (typeof CATEGORIES !== 'undefined' && CATEGORIES[work?.category]) || work?.category || '';
+}
