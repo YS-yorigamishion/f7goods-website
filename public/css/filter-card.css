@@ -1,0 +1,23 @@
+/* Shared compact filter card for list pages */
+.filter-card{display:block!important;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px 11px;margin-bottom:20px;box-shadow:0 5px 18px rgba(58,48,39,.035);flex-wrap:nowrap!important;align-items:stretch!important;gap:0!important}
+.filter-card-top{display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--line);padding-bottom:8px;flex-wrap:nowrap!important}
+.filter-card-scroll{display:flex;align-items:center;gap:4px;min-width:0;overflow-x:auto;flex:1;flex-wrap:nowrap;scrollbar-width:none}
+.filter-card-scroll::-webkit-scrollbar{display:none}
+.filter-card-scroll > .filter-group,.filter-card-scroll > .prj-filters,.filter-card-scroll > .cir-filters,.filter-card-scroll > .ev-filters{display:flex;align-items:center;gap:3px;flex-wrap:nowrap!important;flex:0 0 auto}
+.filter-card .filter-btn{flex:0 0 auto;border:1px solid transparent;background:transparent;border-radius:999px;padding:5px 11px;font:inherit;font-size:10.5px;color:var(--muted);white-space:nowrap;cursor:pointer;min-height:0!important;line-height:1.5}
+.filter-card .filter-btn:hover{background:var(--paper);color:var(--ink)}
+.filter-card .filter-btn.active{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important;font-weight:600;box-shadow:0 2px 8px rgba(217,79,92,.18)}
+.filter-card-sep{width:1px;height:16px;background:var(--line);margin:0 3px;flex:0 0 1px}
+.filter-card .filter-follow{flex:0 0 auto;margin-left:auto;border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 10px;color:var(--haze);font-size:10px;min-height:0!important;line-height:1.5}
+.filter-card .filter-follow:hover{border-color:rgba(217,79,92,.3);color:var(--accent)}
+.filter-card .filter-follow.active{background:rgba(217,79,92,.08)!important;border-color:rgba(217,79,92,.28)!important;color:var(--accent)!important;font-weight:600}
+.filter-card #followFilterBtn{flex:0 0 auto;margin-left:auto;border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 10px;color:var(--haze);font-size:10px;min-height:0!important;line-height:1.5}
+.filter-card #followFilterBtn:hover{border-color:rgba(217,79,92,.3);color:var(--accent)}
+.filter-card #followFilterBtn.active{background:rgba(217,79,92,.08)!important;border-color:rgba(217,79,92,.28)!important;color:var(--accent)!important;font-weight:600}
+.filter-card-bottom{display:flex;align-items:center;gap:8px;padding-top:8px}
+.filter-search{display:flex;align-items:center;gap:7px;flex:1;min-width:0;height:32px;border:1px solid var(--line);border-radius:999px;background:var(--paper);padding:0 11px;color:var(--haze)}
+.filter-search svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;flex:0 0 13px}
+.filter-search input{border:0!important;background:transparent!important;outline:0;width:100%;min-width:0;padding:0!important;height:auto!important;border-radius:0!important;box-shadow:none!important;font-size:10.5px;color:var(--ink)}
+.filter-search input::placeholder{color:var(--haze)}
+.filter-card .filter-select{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;height:32px;padding:0 10px;font-size:10px;color:var(--muted);min-width:0}
+@media(max-width:700px){.filter-card{padding:8px 8px 9px;border-radius:10px;margin-bottom:16px}.filter-card-top{gap:0;padding-bottom:7px}.filter-card-scroll{gap:2px}.filter-card .filter-btn{padding:5px 9px;font-size:10px}.filter-card .filter-follow,.filter-card #followFilterBtn{font-size:9px;padding:4px 8px}.filter-card-bottom{gap:6px;padding-top:7px}.filter-search{height:30px}.filter-card .filter-select{height:30px;padding:0 8px;font-size:9px}}
