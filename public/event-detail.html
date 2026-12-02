@@ -331,7 +331,7 @@
                 <p class="rel-upd-note">仅展示关联到本活动的同人动态 · 按发布时间倒序</p>
               </section>` : ''}
 
-              ${relatedWorks.length ? (() => {
+              ${!isOnly && relatedWorks.length ? (() => {
                 const usedCats = [...new Set(relatedWorks.map(w => w.category).filter(Boolean))];
                 const catBtns = CATEGORIES_ORDERED.filter(c => usedCats.includes(c.id));
                 return `<section class="evd-block">
