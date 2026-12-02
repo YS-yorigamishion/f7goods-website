@@ -13,7 +13,34 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="/css/style.css?v=20261118n">
+  <link rel="stylesheet" href="/css/style.css?v=20261118r">
+  <style>
+    .udr-page{max-width:1180px;padding-top:24px}
+    .udr-breadcrumb{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--haze);margin-bottom:20px}
+    .udr-breadcrumb a:hover{color:var(--accent)}.udr-breadcrumb i{font-style:normal;color:var(--line-strong)}.udr-breadcrumb span:last-child{color:var(--haze)}
+    .udr-hero{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(380px,.96fr);gap:40px;align-items:center;margin-bottom:36px}
+    .udr-hero-copy{min-width:0}.udr-eyebrow{font-size:9px;letter-spacing:.16em;color:var(--accent);font-weight:600;margin-bottom:9px}
+    .udr-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:11px}
+    .udr-tag{border:1px solid rgba(217,79,92,.22);background:rgba(217,79,92,.055);color:var(--accent);border-radius:999px;padding:2px 8px;font-size:10px;line-height:1.4}
+    .udr-tag.pin{border-color:var(--line);background:var(--paper);color:var(--muted)}.udr-date{font-size:10px;color:var(--haze)}
+    .udr-title{font:600 clamp(32px,3.6vw,47px)/1.38 var(--serif);letter-spacing:-.035em;margin:0 0 13px;overflow-wrap:anywhere}
+    .udr-lede{font-family:var(--serif);font-size:15px;line-height:1.9;color:var(--muted);margin:0 0 19px;max-width:510px;white-space:pre-wrap}
+    .udr-author{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.udr-avatar{width:29px;height:29px;border-radius:50%;object-fit:cover;background:var(--paper);flex:0 0 29px}.udr-avatar-fallback{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:rgba(217,79,92,.11);color:var(--accent);font:600 11px var(--serif);flex:0 0 29px}
+    .udr-author-name{font-size:11px;font-weight:500;color:var(--accent);border-bottom:1px dashed rgba(217,79,92,.5);padding-bottom:1px}.udr-author-meta{font-size:10px;color:var(--haze)}.udr-share{margin-left:auto;border:1px solid var(--line);background:transparent;border-radius:999px;color:var(--haze);font-size:10px;padding:3px 9px}.udr-share:hover{color:var(--accent);border-color:rgba(217,79,92,.3)}
+    .udr-cover{position:relative;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#e8dfd2;aspect-ratio:1.18/1;box-shadow:0 14px 38px rgba(58,48,39,.08);cursor:zoom-in}.udr-cover img{width:100%;height:100%;object-fit:cover;display:block}.udr-media-count{position:absolute;right:11px;top:11px;background:rgba(255,252,247,.92);border:1px solid rgba(229,221,209,.8);border-radius:999px;padding:2px 8px;font-size:10px;color:var(--muted);backdrop-filter:blur(4px)}
+    .udr-layout{display:grid;grid-template-columns:minmax(0,1fr) 286px;gap:24px;align-items:start}.udr-article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:34px 38px 36px;min-width:0}
+    .udr-article-top{display:flex;align-items:center;gap:9px;padding-bottom:15px;border-bottom:1px solid var(--line);margin-bottom:21px;color:var(--haze);font-size:10px}.udr-article-top b{font:600 13px var(--serif);color:var(--ink);letter-spacing:.01em}.udr-article-top span{margin-left:auto}
+    .udr-content{font-size:14px;line-height:2.02;color:#3e3833;overflow-wrap:anywhere}.udr-content p{margin:0 0 1.35em;white-space:pre-wrap}.udr-content p:first-child{font:400 15px/1.95 var(--serif);color:var(--ink)}.udr-content p:last-child{margin-bottom:0}
+    .udr-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:24px}.udr-gallery button{border:1px solid var(--line);border-radius:7px;overflow:hidden;padding:0;background:var(--paper)}.udr-gallery img{width:100%;height:150px;object-fit:cover;display:block;transition:.18s}.udr-gallery button:hover img{transform:scale(1.02)}
+    .udr-article-foot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:26px;padding-top:16px}.udr-article-foot .label{font-size:10px;color:var(--haze)}.udr-article-foot .back{margin-left:auto;color:var(--haze);font-size:10px}.udr-article-foot .back:hover{color:var(--accent)}
+    .udr-side{display:flex;flex-direction:column;gap:12px;position:sticky;top:76px}.udr-side-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}.udr-side-title{font:600 12px var(--serif);margin:0 0 11px;color:var(--ink)}
+    .udr-author-card{display:flex;align-items:center;gap:9px}.udr-author-card img,.udr-author-card .udr-avatar-fallback{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:0 0 38px}.udr-author-card .name{font:600 13px var(--serif);line-height:1.4}.udr-author-card .sub{font-size:9px;color:var(--haze);margin-top:2px}.udr-author-card .arrow{margin-left:auto;color:var(--accent);font-size:13px}.udr-author-card a{display:flex;align-items:center;gap:9px;width:100%}
+    .udr-info{border-top:1px solid var(--line);margin-top:13px;padding-top:2px}.udr-info-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:7px 0;font-size:10px}.udr-info-row:last-child{border-bottom:0;padding-bottom:0}.udr-info-row span{color:var(--haze)}.udr-info-row b{font-weight:500;color:var(--muted);text-align:right}
+    .udr-related{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line)}.udr-related:last-child{border-bottom:0;padding-bottom:0}.udr-related img,.udr-related .udr-thumb{width:24px;height:24px;border-radius:5px;object-fit:cover;background:var(--paper);display:grid;place-items:center;color:var(--haze);font-size:9px;flex:0 0 24px}.udr-related .t{min-width:0}.udr-related b{display:block;font-size:10px;font-weight:500;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.udr-related small{display:block;font-size:9px;color:var(--haze);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.udr-related .go{margin-left:auto;color:var(--haze);font-size:12px}.udr-related:hover b{color:var(--accent)}
+    .udr-share-card{display:flex;align-items:center;justify-content:space-between;gap:10px}.udr-share-card .text{font:600 12px var(--serif)}.udr-share-card button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 9px;color:var(--muted);font-size:10px}.udr-share-card button:hover{border-color:rgba(217,79,92,.3);color:var(--accent)}
+    @media(max-width:980px){.udr-hero{grid-template-columns:1fr;gap:22px}.udr-cover{order:-1;aspect-ratio:1.55/1;max-height:420px}.udr-title{font-size:38px}.udr-layout{grid-template-columns:1fr}.udr-side{position:static;display:grid;grid-template-columns:1fr 1fr;gap:10px}.udr-share-card{display:none}}
+    @media(max-width:700px){.udr-page{padding-top:16px}.udr-breadcrumb{margin-bottom:14px}.udr-hero{gap:16px;margin-bottom:23px}.udr-cover{aspect-ratio:1.45/1;border-radius:9px}.udr-title{font-size:31px;line-height:1.42;margin-bottom:10px}.udr-lede{font-size:13px;line-height:1.8;margin-bottom:14px}.udr-share{display:none}.udr-article{padding:21px 18px 23px;border-radius:9px}.udr-article-top{font-size:9px;margin-bottom:16px}.udr-content{font-size:13px;line-height:1.95}.udr-content p:first-child{font-size:14px}.udr-article-foot{flex-wrap:wrap}.udr-side{grid-template-columns:1fr}.udr-side-card{padding:14px}.udr-gallery{grid-template-columns:1fr}.udr-gallery img{height:210px}}
+  </style>
 </head>
 <body>
   <nav class="navbar" id="navbar"></nav>
@@ -98,115 +125,103 @@
           .map(c => `<a class="au" href="/circle-detail.html?id=${encodeURIComponent(c.id)}">${escapeHtml(c.name)}</a>`)
           .join('、');
 
+        const cover = update.coverImage || images[0] || '';
+        const galleryImages = images.filter(img => img !== cover);
+        const primaryAuthor = relatedCircles[0] || null;
+        const otherAuthors = relatedCircles.slice(1);
+        const displayDate = formatDate(update.publishDate);
+        const dateText = update.publishDate ? String(update.publishDate).slice(0, 7).replace('-', ' 年 ') + ' 月' : '日期待定';
+        const contentParas = String(update.content || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+        const textLength = String(update.content || '').replace(/\s/g, '').length;
+        const readMinutes = Math.max(1, Math.ceil(textLength / 350));
+        const authorName = primaryAuthor?.name || update.authorName || 'f7goods';
+        const authorLogo = primaryAuthor?.logo || update.authorLogo || '';
+        const authorHref = primaryAuthor?.id ? `/circle-detail.html?id=${encodeURIComponent(primaryAuthor.id)}` : '';
+        const authorLabel = authorHref
+          ? `<a class="udr-author-name" href="${authorHref}">${escapeHtml(authorName)}</a>`
+          : `<span class="udr-author-name">${escapeHtml(authorName)}</span>`;
+        const authorAvatar = authorLogo
+          ? `<img class="udr-avatar" src="${escapeHtml(imgUrl(authorLogo, 80))}" alt="">`
+          : `<span class="udr-avatar-fallback">${escapeHtml((authorName || '?').charAt(0))}</span>`;
+        const shareAttrs = `data-share-title="${encodeURIComponent(update.title)}" data-share-url="${encodeURIComponent(location.href)}" onclick="sharePage(decodeURIComponent(this.dataset.shareTitle),decodeURIComponent(this.dataset.shareUrl))"`;
+
         container.innerHTML = `
-          <div class="detail-breadcrumb">
-            <a href="/updates.html">${t('nav.updates')}</a>
-            <span>›</span>
-            <span>${escapeHtml(update.title)}</span>
-          </div>
-          ${update.coverImage ? `
-          <div class="cl-u-cover" onclick="openLightbox([${jsArg(update.coverImage)}], 0)" role="button" tabindex="0">
-            <img src="${escapeHtml(imgUrl(update.coverImage, 800))}" alt="${escapeHtml(update.title)}">
-          </div>` : ''}
-          <div class="cl-u-head">
-            <div class="cl-u-date">
-              <span class="m">${d.slice(5, 7) ? Number(d.slice(5, 7)) + ' 月' : ''}</span>
-              <span class="d">${d.slice(8, 10) || '—'}</span>
-            </div>
-            <div class="cl-u-main">
-              <div class="cl-u-chips">
-                ${update.pinned ? `<span class="cl-u-chip pin">${t('updates.pinned')}</span>` : ''}
-                ${catLabel ? `<span class="cl-u-chip cat">${escapeHtml(catLabel)}</span>` : ''}
-                ${stLabel ? `<span class="${stCls}">${escapeHtml(stLabel)}</span>` : ''}
-              </div>
-              <h1 class="cl-u-title">${escapeHtml(update.title)}</h1>
-              <div class="cl-u-meta">
-                <span>${formatDate(update.publishDate)}</span>
-                ${authors ? `<span class="sep">/</span><span>${t('works.author')} ${authorLinks}</span>` : ''}
-                ${images.length ? `<span class="sep">/</span><span>${images.length} ${t('common.images')}</span>` : ''}
-                <button type="button" class="share"
-                  data-share-title="${encodeURIComponent(update.title)}"
-                  data-share-url="${encodeURIComponent(location.href)}"
-                  onclick="sharePage(decodeURIComponent(this.dataset.shareTitle),decodeURIComponent(this.dataset.shareUrl))">${t('common.share')}</button>
-              </div>
-            </div>
-          </div>
-          <div class="detail-content">
-            <div class="detail-main">
-              <div class="cl-u-body">
-                <p>${nl2br(update.content)}</p>
-              </div>
-              ${images.length ? `
-                <div class="cl-u-gallery">
-                  ${images.map((img, i) => `<button type="button" onclick="openLightbox(${JSON.stringify(images).replace(/"/g, '&quot;')}, ${i})"><img src="${escapeHtml(imgUrl(img, 800))}" alt="" loading="lazy"></button>`).join('')}
+          <div class="udr-page">
+            <nav class="udr-breadcrumb">
+              <a href="/updates.html">同人动态</a><i>/</i><span>${escapeHtml(dateText)}</span>
+            </nav>
+
+            <section class="udr-hero${cover ? '' : ' no-cover'}">
+              <div class="udr-hero-copy">
+                <div class="udr-eyebrow">同人动态</div>
+                <div class="udr-tags">
+                  ${update.pinned ? '<span class="udr-tag pin">置顶</span>' : ''}
+                  ${catLabel ? `<span class="udr-tag">${escapeHtml(catLabel)}</span>` : ''}
+                  ${stLabel ? `<span class="udr-tag">${escapeHtml(stLabel)}</span>` : ''}
+                  <span class="udr-date">${escapeHtml(displayDate)}</span>
                 </div>
-              ` : ''}
-            </div>
-            <div class="detail-sidebar">
-              <div class="sidebar-card">
-                <h3>${t('updates.updateInfo')}</h3>
-                <div class="info-row">
-                  <span class="info-label">${t('updates.publishDate')}</span>
-                  <span class="info-value">${formatDate(update.publishDate)}</span>
+                <h1 class="udr-title">${escapeHtml(update.title)}</h1>
+                ${contentParas[0] ? `<p class="udr-lede">${escapeHtml(contentParas[0].slice(0, 140))}${contentParas[0].length > 140 ? '…' : ''}</p>` : ''}
+                <div class="udr-author">
+                  ${authorAvatar}
+                  ${authorLabel}
+                  <span class="udr-author-meta">${escapeHtml(displayDate)} · 阅读约 ${readMinutes} 分钟</span>
+                  <button type="button" class="udr-share" ${shareAttrs}>分享</button>
                 </div>
-                <div class="info-row">
-                  <span class="info-label">${t('works.author')}</span>
-                  <span class="info-value">${relatedCircles.length ? relatedCircles.map(c => `<a class="au" href="/circle-detail.html?id=${encodeURIComponent(c.id)}">${escapeHtml(c.name)}</a>`).join('、') : '-'}</span>
+              </div>
+              ${cover ? `<div class="udr-cover" role="button" tabindex="0" aria-label="查看封面图" onclick="openLightbox([${jsArg(cover)}], 0)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+                <img src="${escapeHtml(imgUrl(cover, 900))}" alt="${escapeHtml(update.title)}">
+                ${images.length ? `<span class="udr-media-count">${images.length} 张</span>` : ''}
+              </div>` : ''}
+            </section>
+
+            <div class="udr-layout">
+              <article class="udr-article">
+                <div class="udr-article-top"><b>正文</b><span>共 ${contentParas.length || 0} 段 · 约 ${textLength} 字</span></div>
+                <div class="udr-content">${contentParas.length ? contentParas.map(p => `<p>${escapeHtml(p)}</p>`).join('') : '<p>暂无正文</p>'}</div>
+                ${galleryImages.length ? `<div class="udr-gallery">${galleryImages.map((img, i) => `<button type="button" onclick="openLightbox(${JSON.stringify(galleryImages).replace(/"/g, '&quot;')}, ${i})"><img src="${escapeHtml(imgUrl(img, 800))}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+                <div class="udr-article-foot"><span class="label">分类</span><span class="udr-tag">${escapeHtml(catLabel || '未分类')}</span><a class="back" href="/updates.html">返回同人动态 →</a></div>
+              </article>
+
+              <aside class="udr-side">
+                <div class="udr-side-card">
+                  <h3 class="udr-side-title">作者</h3>
+                  <div class="udr-author-card">
+                    ${authorHref ? `<a href="${authorHref}">
+                      ${authorLogo ? `<img src="${escapeHtml(imgUrl(authorLogo, 96))}" alt="">` : `<span class="udr-avatar-fallback">${escapeHtml((authorName || '?').charAt(0))}</span>`}
+                      <span><span class="name">${escapeHtml(authorName)}</span><span class="sub">查看作者主页</span></span><span class="arrow">↗</span>
+                    </a>` : `<span class="udr-avatar-fallback">${escapeHtml((authorName || '?').charAt(0))}</span><span class="name">${escapeHtml(authorName)}</span>`}
+                  </div>
                 </div>
-                ${catLabel ? `
-                <div class="info-row">
-                  <span class="info-label">分类</span>
-                  <span class="info-value">${escapeHtml(catLabel)}</span>
+
+                <div class="udr-side-card">
+                  <h3 class="udr-side-title">动态信息</h3>
+                  <div class="udr-info">
+                    <div class="udr-info-row"><span>发布日期</span><b>${escapeHtml(displayDate)}</b></div>
+                    ${catLabel ? `<div class="udr-info-row"><span>分类</span><b>${escapeHtml(catLabel)}</b></div>` : ''}
+                    ${stLabel ? `<div class="udr-info-row"><span>状态</span><b>${escapeHtml(stLabel)}</b></div>` : ''}
+                    <div class="udr-info-row"><span>图片</span><b>${images.length} 张</b></div>
+                    <div class="udr-info-row"><span>阅读时间</span><b>约 ${readMinutes} 分钟</b></div>
+                  </div>
+                </div>
+
+                ${otherAuthors.length > 0 ? `<div class="udr-side-card">
+                  <h3 class="udr-side-title">其他作者</h3>
+                  ${otherAuthors.map(c => `<a class="udr-related" href="${c.id ? `/circle-detail.html?id=${encodeURIComponent(c.id)}` : '#'}">${c.logo ? `<img src="${escapeHtml(imgUrl(c.logo, 64))}" alt="">` : `<span class="udr-thumb">${escapeHtml((c.name || '?').charAt(0))}</span>`}<span class="t"><b>${escapeHtml(c.name || '')}</b><small>查看作者主页</small></span><span class="go">→</span></a>`).join('')}
                 </div>` : ''}
-                ${stLabel ? `
-                <div class="info-row">
-                  <span class="info-label">状态</span>
-                  <span class="info-value">${escapeHtml(stLabel)}</span>
+
+                ${relatedEvents.length > 0 ? `<div class="udr-side-card">
+                  <h3 class="udr-side-title">相关活动</h3>
+                  ${relatedEvents.map(e => `<a class="udr-related" href="/event-detail.html?id=${encodeURIComponent(e.id)}">${e.coverImage ? `<img src="${escapeHtml(imgUrl(e.coverImage, 64))}" alt="">` : '<span class="udr-thumb">活</span>'}<span class="t"><b>${escapeHtml(e.title)}</b><small>${escapeHtml(formatDate(e.date))}${e.location ? ' · ' + escapeHtml(e.location) : ''}</small></span><span class="go">→</span></a>`).join('')}
                 </div>` : ''}
-                <div class="info-row">
-                  <span class="info-label">${t('common.imageCount')}</span>
-                  <span class="info-value">${images.length} ${t('common.images')}</span>
-                </div>
-              </div>
-              ${relatedCircles.length > 0 ? `
-              <div class="sidebar-card">
-                <h3>${t('updates.relatedAuthors')}</h3>
-                ${relatedCircles.map(c => `
-                  <a class="cl-u-row" href="/circle-detail.html?id=${encodeURIComponent(c.id)}">
-                    <div class="th round">${c.logo ? `<img src="${escapeHtml(imgUrl(c.logo, 96))}" alt="">` : escapeHtml((c.name || '?').charAt(0))}</div>
-                    <div class="t"><b>${escapeHtml(c.name)}</b></div>
-                  </a>
-                `).join('')}
-              </div>
-              ` : ''}
-              ${relatedEvents.length > 0 ? `
-              <div class="sidebar-card">
-                <h3>${t('updates.relatedEvents')}</h3>
-                ${relatedEvents.map(e => `
-                  <a class="cl-u-row" href="/event-detail.html?id=${encodeURIComponent(e.id)}">
-                    <div class="th">${e.coverImage ? `<img src="${escapeHtml(imgUrl(e.coverImage, 96))}" alt="">` : 'A'}</div>
-                    <div class="t">
-                      <b>${escapeHtml(e.title)}</b>
-                      <small>${formatDate(e.date)}${e.location ? ' · ' + escapeHtml(e.location) : ''}</small>
-                    </div>
-                  </a>
-                `).join('')}
-              </div>
-              ` : ''}
-              ${relatedProjects.length > 0 ? `
-              <div class="sidebar-card">
-                <h3>${t('updates.relatedProjects')}</h3>
-                ${relatedProjects.map(p => `
-                  <a class="cl-u-row" href="/project-detail.html?id=${encodeURIComponent(p.id)}">
-                    <div class="th">${p.coverImage ? `<img src="${escapeHtml(imgUrl(p.coverImage, 96))}" alt="">` : 'P'}</div>
-                    <div class="t">
-                      <b>${escapeHtml(p.title)}</b>
-                      ${PROJECT_STATUS_LABELS[p.status] ? `<small>${escapeHtml(PROJECT_STATUS_LABELS[p.status])}</small>` : ''}
-                    </div>
-                  </a>
-                `).join('')}
-              </div>
-              ` : ''}
+
+                ${relatedProjects.length > 0 ? `<div class="udr-side-card">
+                  <h3 class="udr-side-title">相关企划</h3>
+                  ${relatedProjects.map(p => `<a class="udr-related" href="/project-detail.html?id=${encodeURIComponent(p.id)}">${p.coverImage ? `<img src="${escapeHtml(imgUrl(p.coverImage, 64))}" alt="">` : '<span class="udr-thumb">企</span>'}<span class="t"><b>${escapeHtml(p.title)}</b>${typeof PROJECT_STATUS_LABELS !== 'undefined' && PROJECT_STATUS_LABELS[p.status] ? `<small>${escapeHtml(PROJECT_STATUS_LABELS[p.status])}</small>` : ''}</span><span class="go">→</span></a>`).join('')}
+                </div>` : ''}
+
+                <div class="udr-side-card udr-share-card"><span class="text">把这篇动态分享出去</span><button type="button" ${shareAttrs}>分享 →</button></div>
+              </aside>
             </div>
           </div>
         `;
