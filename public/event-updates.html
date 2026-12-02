@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
@@ -6,6 +6,14 @@
 <title>活动动态 — f7goods</title>
 <meta name="description" content="查看活动关联的全部同人动态。">
 <link rel="stylesheet" href="/css/style.css?v=20261118n">
+<style>
+  .evu-shell{max-width:1080px;margin:0 auto;padding:24px 26px 55px}
+  .evu-crumb{font-size:10px;color:var(--haze);display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:15px}.evu-crumb span{color:var(--line-strong)}.evu-crumb a:last-of-type{color:var(--muted)}
+  .evu-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:17px}.evu-head h1{font:600 44px/1.25 'Noto Serif SC',Georgia,serif;letter-spacing:-.04em;margin:0}.evu-head p{font-size:11px;color:var(--haze);margin:4px 0 0}.evu-back{flex:0 0 auto;height:32px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-size:10px;display:inline-flex;align-items:center;padding:0 12px}.evu-back:hover{border-color:var(--line-strong);color:var(--ink)}
+  .evu-filters{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px 11px;margin-bottom:16px;box-shadow:0 5px 18px rgba(58,48,39,.035)}.evu-filter-top{display:flex;align-items:center;gap:3px;overflow-x:auto;border-bottom:1px solid var(--line);padding-bottom:8px;scrollbar-width:none}.evu-filter-top::-webkit-scrollbar{display:none}.evu-chipbtn{flex:0 0 auto;border:1px solid transparent;background:transparent;border-radius:999px;padding:5px 10px;color:var(--muted);font-size:10px;white-space:nowrap}.evu-chipbtn:hover{background:var(--paper);color:var(--ink)}.evu-chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}.evu-filter-bottom{display:flex;align-items:center;gap:8px;padding-top:8px}.evu-search-wrap{display:flex;align-items:center;gap:7px;flex:1;min-width:0;height:32px;border:1px solid var(--line);border-radius:999px;background:var(--paper);padding:0 11px;color:var(--haze)}.evu-search-wrap svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;flex:0 0 13px}.evu-search{width:100%;min-width:0;border:0;background:transparent;outline:0;font-size:10.5px;color:var(--ink);padding:0}.evu-select{flex:0 0 auto;height:32px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 10px;font-size:10px;color:var(--muted)}.evu-result{font-size:9px;color:var(--haze);margin:0 2px 9px}
+  .evu-feed{display:flex;flex-direction:column;gap:10px}.evu-social-card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:stretch;transition:.16s;min-height:156px}.evu-social-card:hover{border-color:var(--line-strong);box-shadow:0 8px 24px rgba(58,48,39,.05)}.evu-social-card.no-cover{grid-template-columns:1fr}.evu-social-main{min-width:0;display:flex;flex-direction:column}.evu-social-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}.evu-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:rgba(217,79,92,.09);color:var(--accent);display:grid;place-items:center;font:600 12px 'Noto Serif SC',Georgia,serif;flex:0 0 34px}.evu-who b{display:block;font:600 12.5px 'Noto Serif SC',Georgia,serif;line-height:1.4;color:var(--ink)}.evu-who span{display:block;font-size:9px;color:var(--haze);margin-top:1px}.evu-social-card h2{font:600 20px/1.55 'Noto Serif SC',Georgia,serif;margin:0 0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.evu-excerpt{font-size:12.5px;line-height:1.8;color:#3e3833;margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.evu-social-cover{width:190px;height:130px;align-self:center;border-radius:8px;overflow:hidden;background:#e9e1d5}.evu-social-cover img{width:100%;height:100%;object-fit:cover;display:block}.evu-social-foot{display:flex;align-items:center;margin-top:auto}.evu-cat{color:var(--accent);border:1px solid rgba(217,79,92,.22);border-radius:999px;padding:1px 7px;font-size:9px}.evu-empty{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:38px 20px;text-align:center;color:var(--haze);font-size:11px;line-height:1.9}.evu-empty a{color:var(--accent)}
+  @media(max-width:700px){.evu-shell{padding:16px 14px 35px}.evu-head{display:block}.evu-head h1{font-size:32px}.evu-head p{font-size:10px}.evu-back{margin-top:9px;height:34px}.evu-filters{padding:8px;border-radius:10px}.evu-chipbtn{padding:5px 8px;font-size:9px}.evu-filter-bottom{gap:6px}.evu-search-wrap{height:30px}.evu-select{height:30px;padding:0 8px;font-size:9px}.evu-social-card{grid-template-columns:minmax(0,1fr) 96px;gap:10px;padding:13px 12px;border-radius:9px;min-height:0}.evu-social-head{gap:7px;margin-bottom:7px}.evu-avatar{width:29px;height:29px;flex-basis:29px;font-size:11px}.evu-who b{font-size:11px}.evu-who span{font-size:8px}.evu-social-card h2{font-size:16px;line-height:1.5}.evu-excerpt{font-size:11px;line-height:1.7;margin-bottom:7px}.evu-social-cover{width:96px;height:86px;border-radius:6px}.evu-cat{font-size:8px;padding:1px 5px}}
+</style>
 <script src="/js/api.js?v=20261202a"></script>
 <script src="/js/i18n.js?v=20261118n"></script>
 </head>
@@ -36,81 +44,42 @@
     ]);
 
     const circlesMap = {};
-    (circles || []).forEach(c => { circlesMap[c.id] = c.name; });
+    const circlesLogoMap = {};
+    (circles || []).forEach(c => {
+      circlesMap[c.id] = c.name;
+      circlesLogoMap[c.id] = c.logo || '';
+    });
+
     const all = (updates || [])
       .filter(u => (u.relatedEvents || []).includes(event.id))
       .sort((a, b) => String(b.publishDate || '').localeCompare(String(a.publishDate || '')));
 
-    const statusLabel = event.status ? (EVENT_STATUS_LABELS[event.status] || '') : '';
-    const isOnly = event.type === 'only';
-    const cover = event.coverImage || (event.images && event.images[0]) || '';
-    const endDate = event.endDate && event.endDate !== event.date ? ' ~ ' + formatDate(event.endDate) : '';
-    const dateText = formatDate(event.date) + endDate;
-
     document.title = `${event.title} · 活动动态 — f7goods`;
     document.querySelector('meta[name="description"]')?.setAttribute('content', `${event.title} 的活动动态。`);
 
-    const catCounts = {};
-    all.forEach(u => { if (u.category) catCounts[u.category] = (catCounts[u.category] || 0) + 1; });
     const usedCats = [...new Set(all.map(u => u.category).filter(Boolean))];
 
     root.innerHTML = `
       <div class="evu-crumb"><a href="/events.html">近期活动</a><span>›</span><a href="/event-detail.html?id=${encodeURIComponent(event.id)}">${escapeHtml(event.title)}</a><span>›</span><span>活动动态</span></div>
-      <section class="evu-hero">
-        ${cover ? `<img class="evu-hero-img" src="${escapeHtml(imgUrl(cover, 1600))}" alt="${escapeHtml(event.title)}">` : ''}
-        <div class="evu-hero-shade"></div>
-        <div class="evu-hero-body">
-          <div class="evu-hero-left">
-            <div class="evu-kicker">EVENT UPDATES</div>
-            <div class="evu-chips">
-              ${statusLabel ? `<span class="evu-chip">${escapeHtml(statusLabel)}</span>` : ''}
-              ${isOnly ? '<span class="evu-chip evu-chip-pink">ONLY 专场</span>' : ''}
-            </div>
-            <h1>${escapeHtml(event.title)}</h1>
-            <div class="evu-hero-meta">
-              <span>${escapeHtml(dateText)}</span>
-              ${event.location ? `<span>${escapeHtml(event.location)}</span>` : ''}
-              <span>活动动态 ${all.length} 条</span>
-            </div>
-          </div>
-          <a class="evu-back" href="/event-detail.html?id=${encodeURIComponent(event.id)}">← 返回活动详情</a>
+      <header class="evu-head">
+        <div><h1>活动动态</h1><p>${escapeHtml(event.title)} · 共 ${all.length} 条</p></div>
+        <a class="evu-back" href="/event-detail.html?id=${encodeURIComponent(event.id)}">← 返回活动详情</a>
+      </header>
+      <div class="evu-filters">
+        <div class="evu-filter-top">
+          <button type="button" class="evu-chipbtn on" data-cat="all">全部动态</button>
+          ${usedCats.map(cid => `<button type="button" class="evu-chipbtn" data-cat="${escapeHtml(cid)}">${escapeHtml(UPDATE_CATEGORIES[cid] || cid)}</button>`).join('')}
         </div>
-      </section>
-
-      <div class="evu-layout">
-        <div class="evu-main">
-          <div class="evu-toolbar">
-            <div class="evu-chips">
-              <button type="button" class="evu-chipbtn on" data-cat="all">全部动态</button>
-              ${usedCats.map(cid => `<button type="button" class="evu-chipbtn" data-cat="${escapeHtml(cid)}">${escapeHtml(UPDATE_CATEGORIES[cid] || cid)}</button>`).join('')}
-            </div>
-            <span class="evu-sep"></span>
-            <select class="evu-select" id="evuSort"><option value="desc">日期 ↓ 新→旧</option><option value="asc">日期 ↑ 旧→新</option></select>
-            <input class="evu-search" id="evuSearch" placeholder="搜索动态、作者…">
-          </div>
-          <div class="evu-result"><span id="evuResult">共 ${all.length} 条活动动态</span></div>
-          <div id="evuTimeline" class="evu-timeline"></div>
+        <div class="evu-filter-bottom">
+          <label class="evu-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="evu-search" id="evuSearch" placeholder="搜索动态、作者…"></label>
+          <select class="evu-select" id="evuSort"><option value="desc">日期 ↓ 新→旧</option><option value="asc">日期 ↑ 旧→新</option></select>
         </div>
-        <aside class="evu-side">
-          <div class="evu-side-card">
-            <h3>活动信息</h3>
-            <a class="evu-side-event" href="/event-detail.html?id=${encodeURIComponent(event.id)}">
-              ${cover ? `<img src="${escapeHtml(imgUrl(cover, 160))}" alt="">` : '<span class="evu-side-ph">活动</span>'}
-              <div><b>${escapeHtml(event.title)}</b><small>${escapeHtml(dateText)}${event.location ? ' · ' + escapeHtml(event.location) : ''}</small></div>
-            </a>
-            ${statusLabel ? `<div class="evu-side-row"><span>状态</span><b>${escapeHtml(statusLabel)}</b></div>` : ''}
-            <div class="evu-side-row"><span>动态</span><b>${all.length} 条</b></div>
-            <a class="evu-side-link" href="/event-detail.html?id=${encodeURIComponent(event.id)}">← 返回活动详情</a>
-          </div>
-          <div class="evu-side-card">
-            <h3>动态分类</h3>
-            ${usedCats.length ? usedCats.map(cid => `<div class="evu-side-row"><span>${escapeHtml(UPDATE_CATEGORIES[cid] || cid)}</span><b>${catCounts[cid]} 条</b></div>`).join('') : '<div class="evu-side-row"><span>暂无分类</span><b>0 条</b></div>'}
-          </div>
-        </aside>
-      </div>`;
+      </div>
+      <div class="evu-result" id="evuResult">共 ${all.length} 条活动动态</div>
+      <div class="evu-feed" id="evuFeed"></div>`;
 
     const state = { cat: 'all', q: '', sort: 'desc' };
-    const timeline = document.getElementById('evuTimeline');
+    const feed = document.getElementById('evuFeed');
 
     function render() {
       let list = all.slice();
@@ -119,7 +88,7 @@
         const q = state.q.toLowerCase();
         list = list.filter(u => {
           const names = (u.relatedCircles || []).map(cid => circlesMap[cid] || '').join(' ');
-          return [u.title, u.content, names].join(' ').toLowerCase().includes(q);
+          return [u.title, u.content, u.authorName, names].join(' ').toLowerCase().includes(q);
         });
       }
       list.sort((a, b) => state.sort === 'asc'
@@ -131,45 +100,30 @@
         : `${UPDATE_CATEGORIES[state.cat] || state.cat} · ${list.length} 条动态`;
 
       if (!list.length) {
-        timeline.innerHTML = '<div class="evu-empty">该活动暂时没有符合条件的动态<br><a href="/event-detail.html?id=' + encodeURIComponent(event.id) + '">返回活动详情</a></div>';
+        feed.innerHTML = '<div class="evu-empty">该活动暂时没有符合条件的动态<br><a href="/event-detail.html?id=' + encodeURIComponent(event.id) + '">返回活动详情</a></div>';
         return;
       }
 
-      let html = '';
-      let lastMonth = '';
-      list.forEach(u => {
-        const d = String(u.publishDate || '');
-        const mk = d.slice(0, 7);
-        if (mk !== lastMonth) {
-          const parts = mk.split('-');
-          let en = '';
-          if (parts.length === 2) {
-            const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
-            if (!isNaN(dt.getTime())) en = dt.toLocaleString('en', { month: 'long' }).toUpperCase() + ' ' + parts[0];
-          }
-          html += `<div class="evu-month"><b>${parts[0] || '未标日期'}${parts[1] ? ' 年 ' + Number(parts[1]) + ' 月' : ''}</b><span>${escapeHtml(en)}</span><div class="evu-rule"></div></div>`;
-          lastMonth = mk;
-        }
-        const day = d.slice(8, 10);
-        const month = d.slice(5, 7);
-        const author = (u.relatedCircles || []).map(cid => circlesMap[cid]).filter(Boolean)[0] || '同人动态';
+      feed.innerHTML = list.map(u => {
+        const author = (u.relatedCircles || []).map(cid => circles.find(c => c.id === cid)).find(Boolean);
+        const authorName = author?.name || u.authorName || '同人动态';
+        const authorLogo = author?.logo || u.authorLogo || '';
         const catLabel = UPDATE_CATEGORIES[u.category] || '动态';
         const img = u.coverImage || (u.images && u.images[0]) || '';
         const excerpt = String(u.content || '').replace(/\s+/g, ' ').trim();
-        html += `<div class="evu-row">
-          <div class="evu-date"><b>${day || '—'}</b><span>${month ? Number(month) + ' 月' : '日期待定'}</span></div>
-          <a class="evu-card" href="/update-detail.html?id=${encodeURIComponent(u.id)}">
-            <div class="evu-cover">${img ? `<img src="${escapeHtml(imgUrl(img, 360))}" alt="${escapeHtml(u.title)}" loading="lazy">` : `<span>${escapeHtml((u.title || '?').charAt(0))}</span>`}<span class="evu-cat">${escapeHtml(catLabel)}</span></div>
-            <div class="evu-card-body">
-              <div class="evu-meta">${escapeHtml(u.publishDate || '')} · ${escapeHtml(author)}</div>
-              <h2>${escapeHtml(u.title)}</h2>
-              <p class="evu-excerpt">${escapeHtml(excerpt)}</p>
-              <div class="evu-foot"><span>${escapeHtml(catLabel)}</span><span class="evu-go">阅读全文 →</span></div>
+        return `<a class="evu-social-card${img ? '' : ' no-cover'}" href="/update-detail.html?id=${encodeURIComponent(u.id)}">
+          <div class="evu-social-main">
+            <div class="evu-social-head">
+              ${authorLogo ? `<img class="evu-avatar" src="${escapeHtml(imgUrl(authorLogo, 80))}" alt="" loading="lazy">` : `<span class="evu-avatar">${escapeHtml(authorName.charAt(0))}</span>`}
+              <div class="evu-who"><b>${escapeHtml(authorName)}</b><span>${escapeHtml(u.publishDate || '')}</span></div>
             </div>
-          </a>
-        </div>`;
-      });
-      timeline.innerHTML = html;
+            <h2>${escapeHtml(u.title)}</h2>
+            ${excerpt ? `<p class="evu-excerpt">${escapeHtml(excerpt)}</p>` : ''}
+            <div class="evu-social-foot"><span class="evu-cat">${escapeHtml(catLabel)}</span></div>
+          </div>
+          ${img ? `<div class="evu-social-cover"><img src="${escapeHtml(imgUrl(img, 480))}" alt="${escapeHtml(u.title)}" loading="lazy"></div>` : ''}
+        </a>`;
+      }).join('');
     }
 
     root.querySelectorAll('.evu-chipbtn').forEach(btn => {
