@@ -322,12 +322,12 @@
           <option value="wants-desc" data-i18n="common.sortWantsDesc">想要数 ↓</option>
           <option value="wants-asc" data-i18n="common.sortWantsAsc">想要数 ↑</option>
         </select>
-        <button type="button" class="filter-toggle" id="filterToggle" onclick="toggleWorkFilterSheet()" aria-expanded="true">
+        <button type="button" class="filter-toggle" id="filterToggle" onclick="toggleWorkFilterSheet()" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>筛选 <span class="badge" id="filterToggleBadge" hidden>0</span>
         </button>
       </div>
       <div class="filter-summary">当前：<b id="filterSummaryStatus">全部状态</b><span class="dot">·</span><b id="filterSummaryCategory">全部分类</b><span class="dot">·</span><b id="filterSummaryCount">显示 0 件</b></div>
-      <section class="filter-sheet" id="filterSheet">
+      <section class="filter-sheet" id="filterSheet" hidden>
         <div class="filter-sheet-head"><div><h2>筛选</h2><p>选择状态、分类和快捷条件</p></div><div class="actions"><button type="button" class="sheet-action" onclick="clearFilters()">重置</button><button type="button" class="sheet-action primary" onclick="toggleWorkFilterSheet(true)">完成</button></div></div>
         <div class="filter-section"><div class="filter-label">状态</div><div class="chips" id="statusFilters"></div></div>
         <div class="filter-section"><div class="filter-label">分类</div><div class="chips" id="categoryFilters"></div></div>
