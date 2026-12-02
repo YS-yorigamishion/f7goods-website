@@ -125,7 +125,7 @@
           .join('、');
 
         const cover = update.coverImage || '';
-        const galleryImages = images.filter(img => img !== cover);
+        const galleryImages = images;
         const primaryAuthor = relatedCircles[0] || null;
         const otherAuthors = relatedCircles.slice(1);
         const displayDate = formatDate(update.publishDate);
