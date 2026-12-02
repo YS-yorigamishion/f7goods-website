@@ -139,13 +139,13 @@ body.pw-body {
 .pw-chrome a,
 .pw-refresh {
   height: 36px;
-  border: 1px solid rgba(255, 255, 255, .22);
-  background: rgba(34, 32, 30, .27);
-  color: rgba(255, 255, 255, .90);
+  border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(34, 32, 30, .62);
+  color: #FFFFFF;
   border-radius: 999px;
   font-family: var(--sans);
-  font-size: 10px;
-  letter-spacing: .06em;
+  font-size: 11px;
+  letter-spacing: .04em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -161,7 +161,7 @@ body.pw-body {
   padding: 0;
 }
 .pw-chrome a:hover,
-.pw-refresh:hover { background: rgba(34, 32, 30, .48); }
+.pw-refresh:hover { background: rgba(34, 32, 30, .78); }
 .pw-refresh svg {
   width: 15px;
   height: 15px;
@@ -188,8 +188,8 @@ body.pw-body {
 
 @media (max-width: 640px) {
   .pw-wall { min-height: 100vh; }
-  .pw-chrome a { height: 34px; font-size: 9px; padding: 0 9px; }
-  .pw-refresh { height: 34px; width: 36px; }
+  .pw-chrome a { height: 36px; font-size: 11px; padding: 0 10px; }
+  .pw-refresh { height: 36px; width: 38px; }
   .pw-slogan.tl {
     top: 70px;
     left: 18px;
