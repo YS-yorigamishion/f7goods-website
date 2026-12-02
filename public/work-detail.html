@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="/css/style.css?v=20261202a">
+  <link rel="stylesheet" href="/css/style.css?v=20261202b">
 </head>
 <body>
   <nav class="navbar" id="navbar"></nav>
@@ -181,6 +181,8 @@
                   ${renderShareButton(workTitle(work), location.href)}
                 </div>
 
+                ${work.description ? `<div class="wd-desc"><div class="wd-desc-head"><b>作品描述</b><i></i></div><div class="wd-desc-text">${escapeHtml(work.description)}</div></div>` : ''}
+
                 <div class="wd-meta">
                   <div class="wd-meta-row"><span>${t('works.releaseDate')}</span><b>${formatDate(work.releaseDate)}</b></div>
                   <div class="wd-meta-row"><span>${t('common.category')}</span><b>${escapeHtml(catLabel)}</b></div>
@@ -196,11 +198,6 @@
 
             <div class="wd-content-grid">
               <div class="wd-main">
-                ${work.description ? `
-                <section class="wd-section wd-desc-section">
-                  <div class="wd-section-head"><div><h2>作品描述</h2></div></div>
-                  <div class="wd-description">${escapeHtml(work.description).replace(/\n/g, '<br>')}</div>
-                </section>` : ''}
                 ${otherWorks.length ? `
                 <section class="wd-section">
                   <div class="wd-section-head">
