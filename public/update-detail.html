@@ -70,6 +70,9 @@
         const relatedEvents = allEvents.filter(e => (update.relatedEvents || []).includes(e.id));
         const relatedProjects = allProjects.filter(p => (update.relatedProjects || []).includes(p.id));
         const relatedCircles = allCircles.filter(c => (update.relatedCircles || []).includes(c.id));
+        if (update.authorName && !relatedCircles.some(c => c.id === update.authorId || c.name === update.authorName)) {
+          relatedCircles.unshift({ id: update.authorId || '', name: update.authorName, logo: update.authorLogo || '' });
+        }
 
         document.title = `${update.title} — f7goods`;
         document.querySelector('meta[property="og:title"]').content = update.title;

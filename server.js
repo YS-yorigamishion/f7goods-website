@@ -5758,12 +5758,25 @@ app.delete('/api/admin/projects/:id', authMiddleware, async (req, res) => {
 
 // ===== Updates (同人动态) =====
 // Public: get published updates
+function updateWithAuthor(update, circles) {
+  const ids = [...new Set([...(update.relatedCircles || []), update.submittedBy].filter(Boolean))];
+  const author = ids.map(id => circles.find(c => c.id === id)).find(Boolean);
+  return {
+    ...update,
+    authorId: author?.id || ids[0] || '',
+    authorName: author?.name || update.authorName || '',
+    authorLogo: author?.logo || update.authorLogo || ''
+  };
+}
+
 app.get('/api/updates', cacheMiddleware(60), (req, res) => {
   try {
     let updates = readJSON('updates.json');
+    const circles = readJSON('circles.json');
     const today = getChinaDate();
     // Approved content stays visible while an author revision is pending.
     updates = updates.filter(isPublicRevision).map(publicRevisionView)
+      .map(u => updateWithAuthor(u, circles))
       .filter(u => u.publishDate <= today);
     // Filter by category/status if provided
     if (req.query.category) updates = updates.filter(u => u.category === req.query.category);
@@ -5794,7 +5807,7 @@ app.get('/api/updates/:id', (req, res) => {
     const updates = readJSON('updates.json');
     const update = updates.find(u => u.id === req.params.id);
     if (!update || !isPublicRevision(update)) return res.status(404).json({ error: '动态未找到' });
-    res.json(publicRevisionView(update));
+    res.json(updateWithAuthor(publicRevisionView(update), readJSON('circles.json')));
   } catch (e) { res.status(404).json({ error: '动态未找到' }); }
 });
 

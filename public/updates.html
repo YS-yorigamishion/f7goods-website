@@ -172,8 +172,8 @@ function updateDateParts(u) {
 function updateRowHtml(u) {
   const cover = u.coverImage || (u.images && u.images[0]) || '';
   const authorCid = (u.relatedCircles || [])[0];
-  const authorName = authorCid ? (circlesMap[authorCid] || '未知作者') : 'f7goods';
-  const authorLogo = authorCid ? (circleLogosMap[authorCid] || '') : '';
+  const authorName = (authorCid ? circlesMap[authorCid] : '') || u.authorName || (authorCid ? '未知作者' : 'f7goods');
+  const authorLogo = (authorCid ? circleLogosMap[authorCid] : '') || u.authorLogo || '';
   const catLabel = updateCatLabels[u.category] || '';
   const stLabel = updateStLabels[u.status] || '';
   const d = updateDateParts(u);
