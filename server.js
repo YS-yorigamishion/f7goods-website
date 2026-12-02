@@ -3754,7 +3754,7 @@ function startLifecycleRefresh() {
   if (!lifecycleTimer) {
     lifecycleTimer = setInterval(() => {
       refreshLifecycleStatuses().catch(e => console.error('[lifecycle]', e.message));
-    }, 60 * 60 * 1000);
+    }, 5 * 60 * 1000);
     lifecycleTimer.unref?.();
   }
 }
