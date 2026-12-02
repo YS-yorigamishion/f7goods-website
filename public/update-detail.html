@@ -19,6 +19,7 @@
     .udr-breadcrumb{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--haze);margin-bottom:20px}
     .udr-breadcrumb a:hover{color:var(--accent)}.udr-breadcrumb i{font-style:normal;color:var(--line-strong)}.udr-breadcrumb span:last-child{color:var(--haze)}
     .udr-hero{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(380px,.96fr);gap:40px;align-items:center;margin-bottom:36px}
+    .udr-hero.no-cover{grid-template-columns:minmax(0,760px)}
     .udr-hero-copy{min-width:0}.udr-eyebrow{font-size:9px;letter-spacing:.16em;color:var(--accent);font-weight:600;margin-bottom:9px}
     .udr-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:11px}
     .udr-tag{border:1px solid rgba(217,79,92,.22);background:rgba(217,79,92,.055);color:var(--accent);border-radius:999px;padding:2px 8px;font-size:10px;line-height:1.4}
@@ -130,7 +131,7 @@
         const primaryAuthor = relatedCircles[0] || null;
         const otherAuthors = relatedCircles.slice(1);
         const displayDate = formatDate(update.publishDate);
-        const dateText = update.publishDate ? String(update.publishDate).slice(0, 7).replace('-', ' 年 ') + ' 月' : '日期待定';
+        const dateText = update.publishDate ? `${String(update.publishDate).slice(0, 4)} 年 ${Number(String(update.publishDate).slice(5, 7))} 月` : '日期待定';
         const contentParas = String(update.content || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
         const textLength = String(update.content || '').replace(/\s/g, '').length;
         const readMinutes = Math.max(1, Math.ceil(textLength / 350));
