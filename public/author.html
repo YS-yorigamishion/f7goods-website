@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="/css/style.css?v=20261118n">
+  <link rel="stylesheet" href="/css/style.css?v=20261118o">
   <link rel="stylesheet" href="/css/author.css?v=20261202a">
   <style>
     /* ONLY 摊位编辑：分段卡片 */
@@ -856,9 +856,9 @@
     </div>
   </div>
 
-  <script src="/js/api.js?v=20261118n"></script>
-  <script src="/js/i18n.js?v=20261118n"></script>
-  <script src="/js/main.js?v=20261118n"></script>
+  <script src="/js/api.js?v=20261118o"></script>
+  <script src="/js/i18n.js?v=20261118o"></script>
+  <script src="/js/main.js?v=20261118o"></script>
   <script>
     // Apply theme immediately
     if (typeof applyTheme === 'function') applyTheme();
@@ -3083,6 +3083,7 @@
       return `
         <div class="wf-shell">
           <input type="hidden" id="wfWorkId" value="${escapeHtml(w.id || '')}">
+          <input type="hidden" id="wfOldCustomCategory" value="${escapeHtml(w.customCategory || '')}">
           <aside class="wf-visual">
             <div class="wf-pane-label">封面 / COVER <em>必填</em></div>
             <div id="wfImagesPreview" class="wf-image-list">${images.map((img, i) => imageCard(img, i === 0 ? 'is-cover' : '')).join('')}</div>
@@ -3104,6 +3105,7 @@
               <div class="wf-section-head"><span>01</span><h2>作品是什么</h2></div>
               <div class="wf-field"><label>标题 <b>*</b><small id="wfTitleCount">${(w.title || '').length} / 40</small></label><input class="form-input wf-title-input" id="wfTitle" maxlength="40" value="${escapeHtml(w.title || '')}" placeholder="例如：九周年限定色纸"></div>
               <div class="wf-field"><label>分类</label><div class="wf-chips" id="wfCategoryChips">${selectedCatChips}</div><select class="wf-hidden" id="wfCategory">${catEntries.map(([k,v]) => `<option value="${escapeHtml(k)}"${k===selectedCategory?' selected':''}>${escapeHtml(v)}</option>`).join('')}</select></div>
+              <div class="wf-field wf-custom-category" id="wfCustomCategoryField" style="${selectedCategory === 'qita' ? '' : 'display:none;'}"><label>自定义分类 <small>会加入作品标签，可留空</small></label><input class="form-input" id="wfCustomCategory" maxlength="30" value="${escapeHtml(w.customCategory || '')}" placeholder="例如：亚克力摆件"><div class="wf-tag-hint">填写后会同时加入标签；不填也可以保存</div></div>
               <div class="wf-field"><label>标签</label><div class="tag-chip-box" id="wfTagsBox" data-for="wfTags"></div><input type="hidden" id="wfTags" value="${(w.tags||[]).map(t => String(t).replace(/"/g,'&quot;')).join(', ')}"><div class="wf-tag-hint">输入后回车或逗号添加；中英文逗号、顿号均可</div>${renderCommonTagsHtml(worksForTagCount, 'wfTagsBox')}</div>
             </section>
 
@@ -3147,6 +3149,8 @@
       const title = $('#wfTitle');
       const titleCount = $('#wfTitleCount');
       const categorySelect = $('#wfCategory');
+      const customCategoryField = $('#wfCustomCategoryField');
+      const customCategory = $('#wfCustomCategory');
       const statusSelect = $('#wfStatus');
       const price = $('#wfPrice');
       const free = $('#wfFree');
@@ -3165,7 +3169,10 @@
       function updateLive() {
         if (liveTitle) liveTitle.textContent = title.value.trim() || '未命名作品';
         if (titleCount) titleCount.textContent = `${title.value.length} / 40`;
-        if (liveCat) liveCat.textContent = selectedText(categorySelect, 'wfCategoryChips');
+        if (liveCat) {
+          const custom = categorySelect.value === 'qita' ? (customCategory?.value.trim() || '') : '';
+          liveCat.textContent = custom || selectedText(categorySelect, 'wfCategoryChips');
+        }
         if (livePrice) livePrice.textContent = free.checked ? '无料' : (price.value.trim() ? (Number(price.value) ? `¥${price.value}` : price.value) : '价格待定');
         if (liveState) {
           const label = selectedText(statusSelect, 'wfStatusChips') || '未设置';
@@ -3185,12 +3192,21 @@
           }
         }
       }
+      function syncCustomCategory() {
+        if (!customCategoryField) return;
+        const isOther = categorySelect.value === 'qita';
+        customCategoryField.style.display = isOther ? '' : 'none';
+      }
       $$('#wfCategoryChips .wf-chip').forEach(btn => btn.addEventListener('click', () => {
         categorySelect.value = btn.dataset.value;
         $$('#wfCategoryChips .wf-chip').forEach(b => b.classList.toggle('on', b === btn));
         categorySelect.dispatchEvent(new Event('change', { bubbles: true }));
+        syncCustomCategory();
         updateLive();
       }));
+      categorySelect?.addEventListener('change', syncCustomCategory);
+      customCategory?.addEventListener('input', updateLive);
+      syncCustomCategory();
       $$('#wfStatusChips .wf-chip').forEach(btn => btn.addEventListener('click', () => {
         statusSelect.value = btn.dataset.value;
         $$('#wfStatusChips .wf-chip').forEach(b => b.classList.toggle('on', b === btn));
@@ -3303,14 +3319,25 @@
       const isCommissioned = document.getElementById('wfIsCommissioned').checked;
       const priceRaw = document.getElementById('wfPrice').value.trim();
       const priceFormatted = (!priceRaw || priceRaw === '无料' || priceRaw === '免费') ? priceRaw : (/^[¥￥]/.test(priceRaw) ? priceRaw : (/^\d/.test(priceRaw) ? '¥' + priceRaw : priceRaw));
+      const category = document.getElementById('wfCategory').value;
+      const customCategoryInput = document.getElementById('wfCustomCategory');
+      const oldCustomCategory = (document.getElementById('wfOldCustomCategory')?.value || '').trim();
+      const customCategory = category === 'qita' ? (customCategoryInput?.value || '').trim() : '';
+      let tags = getTagChipValues('wfTags');
+      const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+      if (oldCustomCategory && !same(oldCustomCategory, customCategory)) {
+        tags = tags.filter(t => !same(t, oldCustomCategory));
+      }
+      if (customCategory && !tags.some(t => same(t, customCategory))) tags.push(customCategory);
       const data = {
         title: document.getElementById('wfTitle').value,
-        category: document.getElementById('wfCategory').value,
+        category,
+        customCategory,
         status: document.getElementById('wfStatus').value,
         price: priceFormatted,
         releaseDate: document.getElementById('wfReleaseDate').value,
         endDate: document.getElementById('wfEndDate').value,
-        tags: getTagChipValues('wfTags'),
+        tags,
         description: document.getElementById('wfDesc').value,
         images: [...document.querySelectorAll('#wfImagesPreview img')].map(img => img.src),
         moreImages: [...document.querySelectorAll('#wfMoreImagesPreview img')].map(img => img.src),
