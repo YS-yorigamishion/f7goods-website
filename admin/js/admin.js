@@ -2691,6 +2691,7 @@ async function editWork(id) {
   const work = works.find(w => w.id === id);
   if (work) {
     // Compute related projects
+    adminProjectsData = projects || [];
     work.relatedProjects = (projects || []).filter(p => (p.works || []).includes(id)).map(p => p.id);
     openWorkModal(work);
   }
@@ -5037,7 +5038,7 @@ async function pickImageFromLibrary(type) {
     return;
   }
   const savedBody = document.getElementById('modalBody').innerHTML;
-  const savedTitle = document.getElementById('modalTitle').textContent;
+  const savedTitleHtml = document.getElementById('modalTitle').innerHTML;
   const savedSaveText = document.getElementById('modalSave').textContent;
   const savedSaveOnclick = document.getElementById('modalSave').onclick;
   document.getElementById('modalTitle').textContent = '选择图片';
@@ -5059,9 +5060,13 @@ async function pickImageFromLibrary(type) {
     if (selected.length === 0) { showToast('请至少选择一张图片', 'error'); return; }
 
     document.getElementById('modalBody').innerHTML = savedBody;
-    document.getElementById('modalTitle').textContent = savedTitle;
+    document.getElementById('modalTitle').innerHTML = savedTitleHtml;
     document.getElementById('modalSave').textContent = savedSaveText;
     document.getElementById('modalSave').onclick = savedSaveOnclick;
+    if (document.getElementById('wTagsBox')) {
+      initTagChipBoxes(document.getElementById('modalBody'));
+      if (typeof initAdminWorkEditorInteractions === 'function') initAdminWorkEditorInteractions();
+    }
 
     if (type === 'circle-logo') {
       const preview = document.getElementById('cLogoPreview');
@@ -7893,6 +7898,7 @@ function closeModal(force = false) {
   }
   modalDirty = false;
   document.getElementById('modalOverlay').classList.remove('open');
+  document.getElementById('modal').classList.remove('work-editor-modal');
   document.getElementById('modalSave').textContent = '保存';
   document.getElementById('modalSave').style.display = '';
 }
