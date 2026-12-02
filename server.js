@@ -3706,7 +3706,59 @@ async function ensureAllOrders() {
     } catch {}
   }
 }
-ensureAllOrders();
+function lifecycleDate(value) {
+  const match = String(value || '').match(/^\d{4}-\d{2}-\d{2}/);
+  return match ? match[0] : '';
+}
+async function refreshLifecycleStatuses() {
+  const today = new Date().toLocaleDateString('sv-SE');
+  let seriesChanged = false;
+  const series = readJSON('series.json');
+  series.forEach(s => {
+    const start = lifecycleDate(s.startDate);
+    const end = lifecycleDate(s.endDate);
+    const status = String(s.status || '');
+    if (end && end < today && (status === 'zhaomuzhong' || status === 'weikaiqi')) {
+      s.status = 'yiwancheng';
+      seriesChanged = true;
+    } else if (status === 'weikaiqi' && start && start <= today && (!end || end >= today)) {
+      s.status = 'zhaomuzhong';
+      seriesChanged = true;
+    }
+  });
+  if (seriesChanged) await writeJSON('series.json', series);
+
+  let eventsChanged = false;
+  const events = readJSON('events.json');
+  events.forEach(e => {
+    const start = lifecycleDate(e.startDate || e.date);
+    const end = lifecycleDate(e.endDate || e.date || e.startDate);
+    const status = String(e.status || '');
+    if (end && end < today && (status === 'jijiangkaiqi' || status === 'jinxingzhong')) {
+      e.status = 'yijiesu';
+      eventsChanged = true;
+    } else if (status === 'jijiangkaiqi' && start && start <= today && (!end || end >= today)) {
+      e.status = 'jinxingzhong';
+      eventsChanged = true;
+    }
+  });
+  if (eventsChanged) await writeJSON('events.json', events);
+
+  if (seriesChanged || eventsChanged) {
+    console.log('[lifecycle] statuses refreshed', { series: seriesChanged, events: eventsChanged, today });
+  }
+}
+let lifecycleTimer = null;
+function startLifecycleRefresh() {
+  refreshLifecycleStatuses().catch(e => console.error('[lifecycle]', e.message));
+  if (!lifecycleTimer) {
+    lifecycleTimer = setInterval(() => {
+      refreshLifecycleStatuses().catch(e => console.error('[lifecycle]', e.message));
+    }, 60 * 60 * 1000);
+    lifecycleTimer.unref?.();
+  }
+}
+ensureAllOrders().then(startLifecycleRefresh).catch(startLifecycleRefresh);
 
 app.get('/api/circles', cacheMiddleware(60), (req, res) => {
   let circles = readJSON('circles.json');
