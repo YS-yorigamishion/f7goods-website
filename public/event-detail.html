@@ -16,6 +16,22 @@
   <link rel="stylesheet" href="/css/style.css?v=20261118n">
   <style>
     .evd-gallery-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 0 9px;padding-top:16px;border-top:1px dashed var(--line)}
+    .evd-rel-social-list{display:flex;flex-direction:column;gap:10px}
+    .evd-rel-social-card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:stretch;text-decoration:none;transition:.16s;cursor:pointer;min-height:156px}
+    .evd-rel-social-card:hover{border-color:var(--line-strong);box-shadow:0 8px 24px rgba(58,48,39,.05)}
+    .evd-rel-social-card.no-cover{grid-template-columns:1fr}
+    .evd-rel-social-main{min-width:0;display:flex;flex-direction:column}
+    .evd-rel-social-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+    .evd-rel-social-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:rgba(217,79,92,.09);color:var(--accent);display:grid;place-items:center;font:600 12px 'Noto Serif SC',Georgia,serif;flex:0 0 34px}
+    .evd-rel-social-who b{display:block;font:600 12.5px 'Noto Serif SC',Georgia,serif;line-height:1.4;color:var(--ink)}
+    .evd-rel-social-who span{display:block;font-size:9px;color:var(--haze);margin-top:1px}
+    .evd-rel-social-card h3{font-family:'Noto Serif SC',Georgia,serif;font-size:20px;font-weight:600;line-height:1.55;letter-spacing:-.01em;margin:0 0 5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .evd-rel-social-excerpt{font-size:12.5px;line-height:1.8;color:#3e3833;margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .evd-rel-social-cover{width:190px;height:130px;align-self:center;border-radius:8px;overflow:hidden;background:#e9e1d5}
+    .evd-rel-social-cover img{width:100%;height:100%;object-fit:cover;display:block}
+    .evd-rel-social-foot{display:flex;align-items:center;gap:8px;margin-top:auto;font-size:9px}
+    .evd-rel-social-cat{color:var(--accent);border:1px solid rgba(217,79,92,.22);border-radius:999px;padding:1px 7px;font-size:9px}
+    @media(max-width:700px){.evd-rel-social-card{grid-template-columns:minmax(0,1fr) 96px;gap:10px;padding:13px 12px;border-radius:9px;min-height:0}.evd-rel-social-head{gap:7px;margin-bottom:7px}.evd-rel-social-avatar{width:29px;height:29px;flex-basis:29px;font-size:11px}.evd-rel-social-who b{font-size:11px}.evd-rel-social-who span{font-size:8px}.evd-rel-social-card h3{font-size:16px;line-height:1.5}.evd-rel-social-excerpt{font-size:11px;line-height:1.7;margin-bottom:7px}.evd-rel-social-cover{width:96px;height:86px;border-radius:6px}.evd-rel-social-foot{font-size:8px}.evd-rel-social-cat{font-size:8px;padding:1px 5px}}
     .evd-gallery-head h3{font:600 14px 'Noto Serif SC',Georgia,serif;margin:0}
     .evd-gallery-head span{font-size:9px;color:var(--haze)}
     .evd-thumbs{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:8px}
@@ -310,21 +326,26 @@
 
               ${relatedUpdates.length ? `
               <section class="evd-block">
-                <div class="evd-block-head"><h2>活动动态 <span>UPDATES</span></h2>${allRelatedUpdates.length ? `<a href="/event-updates.html?event=${encodeURIComponent(event.id)}">查看全部 →</a>` : ''}</div>
-                <div class="rel-upd-grid">
+                <div class="evd-block-head"><h2>活动动态</h2>${allRelatedUpdates.length ? `<a href="/event-updates.html?event=${encodeURIComponent(event.id)}">查看全部 →</a>` : ''}</div>
+                <div class="evd-rel-social-list">
                   ${relatedUpdates.map(u => {
                     const ucover = u.coverImage || (u.images && u.images[0]) || '';
-                    const names = (u.relatedCircles || []).map(cid => allCircles.find(c => c.id === cid)?.name).filter(Boolean);
+                    const author = (u.relatedCircles || []).map(cid => allCircles.find(c => c.id === cid)).find(Boolean);
+                    const authorName = author?.name || u.authorName || 'f7goods';
+                    const authorLogo = author?.logo || u.authorLogo || '';
                     const catLabel = (typeof UPDATE_CATEGORIES !== 'undefined' && UPDATE_CATEGORIES[u.category]) || '动态';
                     const excerpt = String(u.content || '').replace(/\s+/g, ' ').trim();
-                    return `<a class="card rel-upd-card" href="/update-detail.html?id=${encodeURIComponent(u.id)}">
-                      <div class="card-image">${ucover ? `<img src="${escapeHtml(imgUrl(ucover, 360))}" alt="${escapeHtml(u.title)}" loading="lazy">` : '<span class="placeholder-icon">📰</span>'}<span class="rel-upd-tag">${escapeHtml(catLabel)}</span></div>
-                      <div class="card-body">
-                        <div class="rel-upd-meta">${formatDate(u.publishDate)}${names.length ? ' · ' + escapeHtml(names[0]) : ''}</div>
-                        <h3 class="card-title">${escapeHtml(u.title)}</h3>
-                        <p class="rel-upd-excerpt">${escapeHtml(excerpt)}</p>
-                        <div class="rel-upd-foot"><span>${names.length ? '参与作者动态' : '动态'}</span><span class="go">阅读 →</span></div>
+                    return `<a class="evd-rel-social-card${ucover ? '' : ' no-cover'}" href="/update-detail.html?id=${encodeURIComponent(u.id)}">
+                      <div class="evd-rel-social-main">
+                        <div class="evd-rel-social-head">
+                          ${authorLogo ? `<img class="evd-rel-social-avatar" src="${escapeHtml(imgUrl(authorLogo, 80))}" alt="" loading="lazy">` : `<span class="evd-rel-social-avatar">${escapeHtml(authorName.charAt(0))}</span>`}
+                          <div class="evd-rel-social-who"><b>${escapeHtml(authorName)}</b><span>${escapeHtml(u.publishDate || '')}</span></div>
+                        </div>
+                        <h3>${escapeHtml(u.title)}</h3>
+                        ${excerpt ? `<p class="evd-rel-social-excerpt">${escapeHtml(excerpt)}</p>` : ''}
+                        <div class="evd-rel-social-foot"><span class="evd-rel-social-cat">${escapeHtml(catLabel)}</span></div>
                       </div>
+                      ${ucover ? `<div class="evd-rel-social-cover"><img src="${escapeHtml(imgUrl(ucover, 480))}" alt="${escapeHtml(u.title)}" loading="lazy"></div>` : ''}
                     </a>`;
                   }).join('')}
                 </div>
