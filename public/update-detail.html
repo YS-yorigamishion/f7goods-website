@@ -185,17 +185,6 @@
                   </div>
                 </div>
 
-                <div class="udr-side-card">
-                  <h3 class="udr-side-title">动态信息</h3>
-                  <div class="udr-info">
-                    <div class="udr-info-row"><span>发布日期</span><b>${escapeHtml(displayDate)}</b></div>
-                    ${catLabel ? `<div class="udr-info-row"><span>分类</span><b>${escapeHtml(catLabel)}</b></div>` : ''}
-                    ${stLabel ? `<div class="udr-info-row"><span>状态</span><b>${escapeHtml(stLabel)}</b></div>` : ''}
-                    <div class="udr-info-row"><span>图片</span><b>${images.length} 张</b></div>
-                    <div class="udr-info-row"><span>阅读时间</span><b>约 ${readMinutes} 分钟</b></div>
-                  </div>
-                </div>
-
                 ${otherAuthors.length > 0 ? `<div class="udr-side-card">
                   <h3 class="udr-side-title">其他作者</h3>
                   ${otherAuthors.map(c => `<a class="udr-related" href="${c.id ? `/circle-detail.html?id=${encodeURIComponent(c.id)}` : '#'}">${c.logo ? `<img src="${escapeHtml(imgUrl(c.logo, 64))}" alt="">` : `<span class="udr-thumb">${escapeHtml((c.name || '?').charAt(0))}</span>`}<span class="t"><b>${escapeHtml(c.name || '')}</b><small>查看作者主页</small></span><span class="go">→</span></a>`).join('')}
