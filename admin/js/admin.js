@@ -83,8 +83,10 @@ function pageFromHash() {
   return ADMIN_PAGES.has(page) ? page : 'dashboard';
 }
 let adminWorksData = [];
+let adminWorksSearchData = [];
 let adminEventsData = [];
 let adminCirclesData = [];
+let adminCirclesSearchData = [];
 let adminProjectsData = [];
 let adminUpdatesData = [];
 let adminCirclesMap = {};
@@ -1598,13 +1600,15 @@ async function syncContentApprovalToggles() {
 }
 
 async function loadWorks(page = 1) {
-  const [worksResp, circles] = await Promise.all([
+  const [worksResp, circles, allWorks] = await Promise.all([
     adminAPI('GET', `/api/admin/works?page=${page}&limit=${PAGE_LIMIT}`),
-    adminAPI('GET', '/api/admin/circles')
+    adminAPI('GET', '/api/admin/circles'),
+    adminAPI('GET', '/api/admin/works')
   ]);
   adminCirclesMap = {};
   adminCirclesData = circles || [];
   adminCirclesData.forEach(c => adminCirclesMap[c.id] = c.name);
+  adminWorksSearchData = Array.isArray(allWorks) ? allWorks : [];
 
   // Handle paginated response
   if (worksResp && worksResp.items) {
@@ -2147,15 +2151,28 @@ async function removeWorkImage(workId, index) {
 }
 
 function filterWorks() {
-  const search = document.getElementById('worksSearch').value.toLowerCase();
-  if (!search) { renderWorksTable(adminWorksData); return; }
-  const filtered = adminWorksData.filter(w =>
-    w.title.toLowerCase().includes(search) ||
-    (w.circles || []).some(cid => (adminCirclesMap[cid] || cid || '').toLowerCase().includes(search)) ||
-    (CATEGORIES[w.category] || '').includes(search) ||
-    w.price.toLowerCase().includes(search)
-  );
+  const search = document.getElementById('worksSearch').value.trim().toLowerCase();
+  const paginationEl = document.getElementById('worksPagination');
+  if (!search) {
+    renderWorksTable(adminWorksData);
+    if (paginationEl) paginationEl.style.display = '';
+    return;
+  }
+  const source = adminWorksSearchData.length ? adminWorksSearchData : adminWorksData;
+  const filtered = source.filter(w => {
+    const hay = [
+      w.title,
+      w.description,
+      w.price,
+      w.category,
+      CATEGORIES[w.category],
+      ...(Array.isArray(w.tags) ? w.tags : []),
+      ...(w.circles || []).map(cid => adminCirclesMap[cid] || cid)
+    ].filter(Boolean).join(' ').toLowerCase();
+    return hay.includes(search);
+  });
   renderWorksTable(filtered);
+  if (paginationEl) paginationEl.style.display = 'none';
 }
 
 // Export works to Excel
@@ -3963,9 +3980,10 @@ async function uploadEventImages() {
 
 // ===== Circles =====
 async function loadCircles(page = 1) {
-  const [circlesResp, allWorks] = await Promise.all([
+  const [circlesResp, allWorks, allCircles] = await Promise.all([
     adminAPI('GET', `/api/admin/circles?page=${page}&limit=${PAGE_LIMIT}`),
-    adminAPI('GET', '/api/admin/works')
+    adminAPI('GET', '/api/admin/works'),
+    adminAPI('GET', '/api/admin/circles')
   ]);
 
   // Handle paginated response
@@ -3977,9 +3995,20 @@ async function loadCircles(page = 1) {
     pagination.circles = { page: 1, total: adminCirclesData.length, totalPages: 1 };
   }
 
-  const worksCountMap = {};
-  (allWorks || []).forEach(w => { (w.circles || []).forEach(cid => { worksCountMap[cid] = (worksCountMap[cid] || 0) + 1; }); });
-  adminCirclesData.forEach(c => { c._worksCount = worksCountMap[c.id] || 0; });
+  const worksByCircle = {};
+  (allWorks || []).forEach(w => {
+    (w.circles || []).forEach(cid => {
+      if (!worksByCircle[cid]) worksByCircle[cid] = [];
+      worksByCircle[cid].push(w);
+    });
+  });
+  const attachWorks = c => ({
+    ...c,
+    _works: worksByCircle[c.id] || [],
+    _worksCount: (worksByCircle[c.id] || []).length
+  });
+  adminCirclesData = adminCirclesData.map(attachWorks);
+  adminCirclesSearchData = (allCircles || []).map(attachWorks);
   renderCirclesTable(adminCirclesData);
   // Render pagination
   const paginationEl = document.getElementById('circlesPagination');
@@ -4429,13 +4458,25 @@ function makeCircleEditable(cell, circleId, field, currentValue) {
 }
 
 function filterCircles() {
-  const search = document.getElementById('circlesSearch').value.toLowerCase();
-  if (!search) { renderCirclesTable(adminCirclesData); return; }
-  const filtered = adminCirclesData.filter(c =>
-    c.name.toLowerCase().includes(search) ||
-    (c.description || '').toLowerCase().includes(search)
-  );
+  const search = document.getElementById('circlesSearch').value.trim().toLowerCase();
+  const paginationEl = document.getElementById('circlesPagination');
+  if (!search) {
+    renderCirclesTable(adminCirclesData);
+    if (paginationEl) paginationEl.style.display = '';
+    return;
+  }
+  const source = adminCirclesSearchData.length ? adminCirclesSearchData : adminCirclesData;
+  const filtered = source.filter(c => {
+    const hay = [
+      c.name,
+      c.description,
+      c.username,
+      ...(c._works || []).flatMap(w => [w.title, ...(Array.isArray(w.tags) ? w.tags : [])])
+    ].filter(Boolean).join(' ').toLowerCase();
+    return hay.includes(search);
+  });
   renderCirclesTable(filtered);
+  if (paginationEl) paginationEl.style.display = 'none';
 }
 
 async function manageCircleWorks(circleId) {
