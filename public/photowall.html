@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="/css/photowall.css?v=20261118n">
+  <link rel="stylesheet" href="/css/photowall.css?v=20261203a">
   <style id="pw-fit-image">
     .pw-wall { overflow: hidden !important; }
     .pw-shot {
@@ -38,24 +38,22 @@
   <div class="pw-bg" aria-hidden="true"></div>
 
   <div class="pw-chrome">
+    <button type="button" class="pw-refresh" id="pwRefresh" aria-label="换一批周边">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 8a8 8 0 1 0 1.5 6"/>
+        <path d="M20 4v5h-5"/>
+      </svg>
+      <span class="count" id="pwCount" aria-hidden="true"></span>
+    </button>
     <a href="/">返回周边</a>
   </div>
 
   <main class="pw-wall" id="pwWall" aria-label="周边照片墙"></main>
 
-  <p class="pw-slogan tl">我们的故事</p>
-  <p class="pw-slogan br">还没有结束</p>
-
-  <button type="button" class="pw-refresh" id="pwRefresh" aria-label="换一批周边">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M20 8a8 8 0 1 0 1.5 6"/>
-      <path d="M20 4v5h-5"/>
-    </svg>
-    换一批
-    <span class="count" id="pwCount"></span>
-  </button>
+  <p class="pw-slogan tl">在流动的时间彼岸</p>
+  <p class="pw-slogan br">愿我们无论何时都能相遇</p>
 
   <script src="/js/api.js?v=20261202a"></script>
-  <script src="/js/photowall.js?v=20261118n"></script>
+  <script src="/js/photowall.js?v=20261203a"></script>
 </body>
 </html>

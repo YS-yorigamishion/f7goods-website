@@ -69,7 +69,7 @@
    * - 用旋转后的保守包围盒算重叠，避免“算法说没超、肉眼却超了”
    * - 放完再校验一轮，超标则删掉盖人的那张
    */
-  function scatterPhotoWall(works) {
+  function scatterPhotoWallLegacy(works) {
     var items = [];
     if (!works.length) return items;
 
@@ -276,6 +276,56 @@
     return items;
   }
 
+  /**
+   * 密集拼贴：按屏幕网格铺满，允许叠压，保留纸片旋转与错落。
+   * 位置使用 0-1 归一化，render() 输出为百分比与显式高度。
+   */
+  function scatterPhotoWall(works) {
+    var W = Math.max(window.innerWidth || 1440, 320);
+    var H = Math.max(window.innerHeight || 900, 480);
+    var isNarrow = W < 640;
+    var cols = isNarrow ? 3 : 6;
+    var rows = isNarrow ? 5 : 6;
+    var n = Math.min(works.length, cols * rows);
+    var cellW = W / cols;
+    var cellH = H / rows;
+    var items = [];
+
+    for (var i = 0; i < n; i++) {
+      var work = works[i];
+      var w = isNarrow ? W * rand(0.29, 0.37) : W * rand(0.13, 0.195);
+      var ratio = Math.min(1.5, Math.max(0.65, Number(work.ratio) || 1.25));
+      var h = w * ratio;
+      var maxH = H * (isNarrow ? 0.38 : 0.36);
+      if (h > maxH) {
+        h = maxH;
+        w = h / ratio;
+      }
+
+      var col = i % cols;
+      var row = Math.floor(i / cols);
+      var cx = col * cellW + cellW / 2 + rand(-cellW * 0.30, cellW * 0.30);
+      var cy = row * cellH + cellH / 2 + rand(-cellH * 0.28, cellH * 0.28);
+      var x = Math.min(W - w * 0.90, Math.max(-w * 0.08, cx - w / 2));
+      var y = Math.min(H - h * 0.80, Math.max(-h * 0.10, cy - h / 2));
+      var rot = Math.random() < 0.75
+        ? rand(-10, 10)
+        : (Math.random() < 0.5 ? rand(-18, -10) : rand(10, 18));
+
+      items.push({
+        x: x / W,
+        y: y / H,
+        w: w / W,
+        h: h / H,
+        r: rot,
+        z: 10 + i,
+        workId: work.id,
+        delay: (i * 0.018 + Math.random() * 0.03).toFixed(3)
+      });
+    }
+    return items;
+  }
+
   function detailHref(id) {
     return '/work-detail.html?id=' + encodeURIComponent(id);
   }
@@ -321,6 +371,7 @@
         ' style="left:' + (p.x * 100).toFixed(2) + '%;' +
         ' top:' + (p.y * 100).toFixed(2) + '%;' +
         ' width:' + (p.w * 100).toFixed(2) + '%;' +
+        ' height:' + (p.h * 100).toFixed(2) + '%;' +
         ' z-index:' + p.z + ';' +
         ' --rot:rotate(' + Number(p.r).toFixed(1) + 'deg);' +
         ' --delay:' + p.delay + 's;' +
@@ -354,7 +405,7 @@
       setTimeout(function () { btn.classList.remove('spinning'); }, 480);
     }
 
-    const count = WORKS.length <= 4 ? WORKS.length : (window.innerWidth < 640 ? 9 : 16);
+    const count = WORKS.length <= 4 ? WORKS.length : (window.innerWidth < 640 ? 15 : 36);
     const works = pickWorks(Math.max(count, 1));
     const layout = scatterPhotoWall(works);
 
