@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="/css/style.css?v=20261118r">
   <link rel="stylesheet" href="/css/filter-card.css?v=20261202d">
   <style>
+    .board-avatar.fallback{background:rgba(217,79,92,.11);color:var(--accent);font-family:'Noto Serif SC',Georgia,serif;font-weight:600;font-size:11px}
     /* ===== 心愿单：卡片价格旁的加减控件 ===== */
     .cl-w-foot-l { display:inline-flex; align-items:center; justify-content:space-between; gap:0.5rem; min-width:0; flex:1; }
     .cl-w-wish {
@@ -988,12 +989,12 @@
             const cidList = u.relatedCircles || u.circles || [];
             const cid = cidList[0] || '';
             const name = cid ? (circlesMap[cid] || u.authorName || '') : (u.authorName || '');
-            const logo = cid ? (circlesLogoMap[cid] || '') : '';
+            const logo = (cid ? (circlesLogoMap[cid] || '') : '') || u.authorLogo || '';
             const title = u.title || '';
             return `<a class="board-list-row" href="/update-detail.html?id=${encodeURIComponent(u.id)}">
               ${logo
                 ? `<div class="board-avatar"><img src="${escapeHtml(imgUrl(logo, 96))}" alt="" loading="lazy"></div>`
-                : `<div class="board-avatar">${escapeHtml((name || '·').charAt(0))}</div>`}
+                : `<div class="board-avatar fallback">${escapeHtml((name || '·').charAt(0))}</div>`}
               <div class="t" style="flex:1;min-width:0;"><b>${escapeHtml(title)}</b></div>
               ${name ? `<span style="font-size:11px;color:var(--muted);flex-shrink:0;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(name)}</span>` : ''}
             </a>`;
