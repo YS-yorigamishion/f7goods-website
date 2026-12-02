@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css?v=20260910n">
-  <link rel="stylesheet" href="/admin/css/admin.css?v=20261020c">
+  <link rel="stylesheet" href="/admin/css/admin.css?v=20261202b">
 </head>
 <body class="admin-body">
   <!-- Login Screen -->
@@ -77,6 +77,10 @@
             <span class="sidebar-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg></span>
             作品管理
             <span class="sidebar-badge quiet" data-badge="works">0</span>
+          </a>
+          <a href="#" class="sidebar-link" data-page="tags">
+            <span class="sidebar-icon"><svg viewBox="0 0 24 24"><path d="M20 13l-7 7-9-9V4h7l9 9z"/><circle cx="8.5" cy="8.5" r="1.2"/></svg></span>
+            标签管理
           </a>
           <a href="#" class="sidebar-link" data-page="circles">
             <span class="sidebar-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg></span>
@@ -441,6 +445,35 @@
               <tbody id="worksTableBody"></tbody>
             </table>
             <div id="worksPagination"></div>
+          </div>
+        </div>
+
+        <!-- Tags Management -->
+        <div id="page-tags" class="admin-page">
+          <div class="page-toolbar">
+            <div>
+              <h3>标签管理</h3>
+              <p style="margin:0.2rem 0 0;color:var(--haze);font-size:0.85rem;">汇总全部作品的标签，重复标签合并显示；没有填写标签的作品单独列出。</p>
+            </div>
+            <div style="display:flex;gap:0.5rem;align-items:center;">
+              <input type="search" class="form-input" id="adminTagSearch" placeholder="搜索标签或作品名…" style="width:210px;padding:0.4rem 0.8rem;font-size:0.85rem;" oninput="filterAdminTags()">
+              <button class="btn" style="background:var(--border);color:var(--ink);font-size:0.85rem;padding:0.4rem 0.8rem;" onclick="loadAdminTags()">刷新</button>
+            </div>
+          </div>
+          <div class="tag-stat-grid">
+            <div class="stat-card"><div class="stat-icon">#</div><div><div class="stat-value" id="tagUniqueCount">-</div><div class="stat-label">不同标签</div></div></div>
+            <div class="stat-card"><div class="stat-icon">✓</div><div><div class="stat-value" id="taggedWorkCount">-</div><div class="stat-label">已填写标签的作品</div></div></div>
+            <div class="stat-card"><div class="stat-icon">!</div><div><div class="stat-value" id="untaggedWorkCount">-</div><div class="stat-label">未填写标签的作品</div></div></div>
+          </div>
+          <div class="tag-manage-grid">
+            <div class="admin-card">
+              <div class="tag-card-head"><h4>全部标签</h4><span id="adminTagCountHint">按作品数排序</span></div>
+              <div id="adminTagList" class="tag-manage-list"><div class="loading"><div class="spinner"></div><p>加载中...</p></div></div>
+            </div>
+            <div class="admin-card">
+              <div class="tag-card-head"><h4>未填写标签的作品</h4><span id="adminUntaggedHint"></span></div>
+              <div id="adminUntaggedList" class="untagged-list"></div>
+            </div>
           </div>
         </div>
 
@@ -1168,6 +1201,6 @@
     </div>
   </div>
 
-  <script src="/admin/js/admin.js?v=20261202a"></script>
+  <script src="/admin/js/admin.js?v=20261202c"></script>
 </body>
 </html>

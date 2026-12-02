@@ -76,7 +76,7 @@ let token = localStorage.getItem('f7admin_token');
 let currentPage = 'dashboard';
 let adminDirty = false;
 let modalDirty = false;
-const ADMIN_PAGES = new Set(['dashboard','health','approval','page-stats','author-stats','editlog','works','circles','events','booths','projects','updates','carousel','images','categories','settings','backup','announcements','contacts']);
+const ADMIN_PAGES = new Set(['dashboard','health','approval','page-stats','author-stats','editlog','works','tags','circles','events','booths','projects','updates','carousel','images','categories','settings','backup','announcements','contacts']);
 
 function pageFromHash() {
   const page = (location.hash || '').replace(/^#/, '');
@@ -84,6 +84,8 @@ function pageFromHash() {
 }
 let adminWorksData = [];
 let adminWorksSearchData = [];
+let adminTagData = [];
+let adminUntaggedWorks = [];
 let adminEventsData = [];
 let adminCirclesData = [];
 let adminCirclesSearchData = [];
@@ -247,13 +249,13 @@ function navigateTo(page) {
   document.querySelectorAll('.admin-page').forEach(p => p.classList.remove('active'));
   document.getElementById(`page-${page}`)?.classList.add('active');
 
-  const titles = { dashboard: '仪表盘', health: '运维中心', works: '作品管理', events: '活动管理', booths: '摊位管理', circles: '作者管理', projects: '企划管理', updates: '动态管理', carousel: '首页轮播', categories: '分类管理', images: '图片管理', settings: '页面设置', backup: '数据备份', announcements: '公告管理', editlog: '编辑历史', contacts: '联系消息', 'page-stats': '浏览统计', approval: '审核管理', 'author-stats': '作者统计' };
+  const titles = { dashboard: '仪表盘', health: '运维中心', works: '作品管理', tags: '标签管理', events: '活动管理', booths: '摊位管理', circles: '作者管理', projects: '企划管理', updates: '动态管理', carousel: '首页轮播', categories: '分类管理', images: '图片管理', settings: '页面设置', backup: '数据备份', announcements: '公告管理', editlog: '编辑历史', contacts: '联系消息', 'page-stats': '浏览统计', approval: '审核管理', 'author-stats': '作者统计' };
   document.getElementById('pageTitle').textContent = titles[page] || page;
 
   // 顶栏分组标签
   const groups = {
     dashboard: '总览', health: '总览', approval: '总览', 'page-stats': '总览', 'author-stats': '总览', editlog: '总览',
-    works: '内容', circles: '内容', events: '内容', booths: '内容', projects: '内容', updates: '内容', carousel: '内容',
+    works: '内容', tags: '内容', circles: '内容', events: '内容', booths: '内容', projects: '内容', updates: '内容', carousel: '内容',
     images: '素材', categories: '素材',
     settings: '站点', backup: '站点', announcements: '站点', contacts: '站点'
   };
@@ -264,6 +266,7 @@ function navigateTo(page) {
   if (page === 'dashboard') loadDashboard();
   else if (page === 'health') loadHealthPage();
   else if (page === 'works') { loadWorks(); syncWorkApprovalToggle(); }
+  else if (page === 'tags') loadAdminTags();
   else if (page === 'events') { loadEvents(); syncContentApprovalToggles(); }
   else if (page === 'booths') loadBoothsPage();
   else if (page === 'circles') loadCircles();
@@ -2175,9 +2178,110 @@ function filterWorks() {
   if (paginationEl) paginationEl.style.display = 'none';
 }
 
+async function loadAdminTags() {
+  const tagList = document.getElementById('adminTagList');
+  if (tagList) tagList.innerHTML = '<div class="loading"><div class="spinner"></div><p>加载中...</p></div>';
+  try {
+    const works = await adminAPI('GET', '/api/admin/works');
+    const allWorks = Array.isArray(works) ? works : (works.items || []);
+    const tagMap = new Map();
+    adminUntaggedWorks = [];
+    allWorks.forEach(w => {
+      const tags = [...new Set((Array.isArray(w.tags) ? w.tags : [])
+        .map(t => String(t || '').trim())
+        .filter(Boolean))];
+      if (!tags.length) {
+        adminUntaggedWorks.push(w);
+        return;
+      }
+      tags.forEach(tag => {
+        const key = tag.toLocaleLowerCase();
+        if (!tagMap.has(key)) tagMap.set(key, { tag, works: [] });
+        const entry = tagMap.get(key);
+        if (!entry.works.some(x => String(x.id) === String(w.id))) entry.works.push(w);
+      });
+    });
+    adminTagData = [...tagMap.values()].sort((a, b) => {
+      if (b.works.length !== a.works.length) return b.works.length - a.works.length;
+      return a.tag.localeCompare(b.tag, 'zh-CN');
+    });
+    document.getElementById('tagUniqueCount').textContent = adminTagData.length;
+    document.getElementById('taggedWorkCount').textContent = allWorks.length - adminUntaggedWorks.length;
+    document.getElementById('untaggedWorkCount').textContent = adminUntaggedWorks.length;
+    renderAdminTagList(adminTagData);
+    renderAdminUntagged(adminUntaggedWorks);
+  } catch (e) {
+    if (tagList) tagList.innerHTML = `<div class="tag-empty">标签加载失败：${escText(e.message || '请稍后重试')}</div>`;
+  }
+}
+
+function renderAdminTagList(tags) {
+  const el = document.getElementById('adminTagList');
+  const hint = document.getElementById('adminTagCountHint');
+  if (!el) return;
+  if (hint) hint.textContent = tags.length === adminTagData.length
+    ? '按作品数排序'
+    : `${tags.length} / ${adminTagData.length} 个标签`;
+  if (!tags.length) {
+    el.innerHTML = '<div class="tag-empty">没有匹配的标签</div>';
+    return;
+  }
+  el.innerHTML = tags.map(({ tag, works }) => {
+    const preview = works.slice(0, 3).map(w =>
+      `<button type="button" class="tag-work-link" onclick="editWork('${escAttr(w.id)}')" title="${escAttr(w.title || '')}">${escText(w.title || w.id)}</button>`
+    ).join('');
+    return `<div class="tag-manage-row">
+      <div class="tag-manage-main">
+        <span class="admin-tag-pill">#${escText(tag.replace(/^#/, ''))}</span>
+        <span class="tag-manage-count">${works.length} 件作品</span>
+      </div>
+      <div class="tag-manage-works">${preview}${works.length > 3 ? `<span class="tag-more-works">+${works.length - 3}</span>` : ''}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderAdminUntagged(works) {
+  const el = document.getElementById('adminUntaggedList');
+  const hint = document.getElementById('adminUntaggedHint');
+  if (!el) return;
+  if (hint) hint.textContent = `${works.length} 件`;
+  if (!works.length) {
+    el.innerHTML = '<div class="tag-empty success">所有作品都填写了标签</div>';
+    return;
+  }
+  el.innerHTML = works.map(w => {
+    const meta = [CATEGORIES[w.category], STATUS_LABELS[w.status]].filter(Boolean).join(' · ');
+    return `<div class="untagged-row">
+      <div class="untagged-work-info">
+        <button type="button" class="untagged-work-title" onclick="editWork('${escAttr(w.id)}')">${escText(w.title || '未命名作品')}</button>
+        <span>${escText(meta || w.id)}</span>
+      </div>
+      <button type="button" class="btn-sm btn-edit" onclick="editWork('${escAttr(w.id)}')">补标签</button>
+    </div>`;
+  }).join('');
+}
+
+function filterAdminTags() {
+  const q = document.getElementById('adminTagSearch').value.trim().toLowerCase();
+  if (!q) {
+    renderAdminTagList(adminTagData);
+    renderAdminUntagged(adminUntaggedWorks);
+    return;
+  }
+  const tags = adminTagData.filter(({ tag, works }) =>
+    tag.toLowerCase().includes(q) ||
+    works.some(w => String(w.title || '').toLowerCase().includes(q))
+  );
+  const untagged = adminUntaggedWorks.filter(w =>
+    [w.title, w.id, CATEGORIES[w.category], STATUS_LABELS[w.status]]
+      .filter(Boolean).join(' ').toLowerCase().includes(q)
+  );
+  renderAdminTagList(tags);
+  renderAdminUntagged(untagged);
+}
+
 // Export works to Excel
-async function exportAdminWorks() {
-  showToast('正在获取全部数据...', 'info');
+async function exportAdminWorks() {  showToast('正在获取全部数据...', 'info');
   const allWorks = await adminAPI('GET', '/api/admin/works');
   if (!allWorks || allWorks.length === 0) { showToast('没有作品可导出', 'error'); return; }
   const headers = ['作品名称', '作者', '分类', '状态', '价格', '发售日期', '标签', '喜爱数', '想要数', '描述'];
