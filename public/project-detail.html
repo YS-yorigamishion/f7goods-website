@@ -18,11 +18,11 @@
     #projectDetail .ev-hero{width:100%;max-width:100%;box-sizing:border-box;min-height:470px;border-radius:14px;margin:0}
     #projectDetail .ev-hero.has-cover{min-height:470px}
     #projectDetail .ev-hero-body{padding:28px 30px 27px;position:relative}
-    #projectDetail .ev-hero-row{margin:0;padding:0}
-    #projectDetail .ev-hero-row .ev-chip{display:none}
-    #projectDetail .ev-hero-share{position:absolute;right:24px;top:22px;margin:0;z-index:2}
-    #projectDetail .ev-hero h1{font-size:clamp(32px,4.1vw,48px);line-height:1.28;letter-spacing:-.03em;margin:0;max-width:820px}
-    #projectDetail .ev-hero-meta{display:none}
+    #projectDetail .ev-hero-row{margin:0 0 8px;padding:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+    #projectDetail .ev-hero-row .ev-chip{display:inline-block;font-size:10px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.23);color:#fff}
+    #projectDetail .ev-hero-share{margin-left:auto;position:static;z-index:2}
+    #projectDetail .ev-hero h1{font-size:clamp(32px,4.1vw,48px);line-height:1.28;letter-spacing:-.03em;margin:0 0 9px;max-width:820px}
+    #projectDetail .ev-hero-meta{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:rgba(248,242,233,.8)}
     #projectDetail .project-quickfacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:9px;margin:0 0 17px;overflow:hidden}
     #projectDetail .project-qf{padding:10px 13px;border-right:1px solid var(--line);min-width:0}
     #projectDetail .project-qf:last-child{border-right:0}
@@ -127,15 +127,14 @@
           <div class="ev-hero ${cover ? 'has-cover' : ''}" ${cover ? `style="background-image:url('${escapeHtml(imgUrl(cover, 1600))}');background-size:cover;background-position:center;"` : ''}>
             <div class="ev-hero-shade"></div>
             <div class="ev-hero-body">
-              <div class="ev-hero-row"><span class="ev-hero-share">${renderShareButton(project.title, location.href)}</span></div>
+              <div class="ev-hero-row">
+                ${statusLabel ? `<span class="ev-chip">${escapeHtml(statusLabel)}</span>` : ''}
+                ${catLabel ? `<span class="ev-chip">${escapeHtml(catLabel)}</span>` : ''}
+                <span class="ev-hero-share">${renderShareButton(project.title, location.href)}</span>
+              </div>
               <h1>${escapeHtml(project.title)}</h1>
+              ${dateText ? `<div class="ev-hero-meta"><span>${escapeHtml(dateText)}</span></div>` : ''}
             </div>
-          </div>
-          <div class="project-quickfacts">
-            <div class="project-qf"><span>状态</span><b class="accent">${escapeHtml(statusLabel || '待更新')}</b></div>
-            <div class="project-qf"><span>分类</span><b>${escapeHtml(catLabel || '未分类')}</b></div>
-            <div class="project-qf"><span>开始日期</span><b>${escapeHtml(project.startDate ? formatDate(project.startDate) : '待定')}</b></div>
-            <div class="project-qf"><span>截止日期</span><b>${escapeHtml(project.endDate ? formatDate(project.endDate) : '待定')}</b></div>
           </div>
           <div class="detail-content">
             <div class="detail-main">
