@@ -14,6 +14,28 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css?v=20261118n">
+  <style>
+    .evd-gallery-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 0 9px;padding-top:16px;border-top:1px dashed var(--line)}
+    .evd-gallery-head h3{font:600 14px 'Noto Serif SC',Georgia,serif;margin:0}
+    .evd-gallery-head span{font-size:9px;color:var(--haze)}
+    .evd-thumbs{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:8px}
+    .evd-thumb{display:block;width:100%;padding:0;border:0;border-radius:8px;overflow:hidden;background:#e8dfd3;cursor:zoom-in;aspect-ratio:3/4}
+    .evd-thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+    .evd-thumb:hover img{transform:scale(1.035)}
+    .evd-thumb:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+    .ev-lightbox{position:fixed;inset:0;z-index:700;display:none;background:rgba(22,19,22,.92);backdrop-filter:blur(8px);overflow:hidden}
+    .ev-lightbox.open{display:block}
+    .ev-lb-scroll{position:absolute;inset:0;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:54px 54px 30px;overscroll-behavior:contain}
+    .ev-lb-stage{width:100%;display:flex;justify-content:center}
+    .ev-lightbox img{display:block;max-width:min(920px,88vw);width:auto;height:auto;border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+    .ev-lb-close,.ev-lb-prev,.ev-lb-next{position:absolute;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(34,32,30,.62);color:#fff;font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);z-index:2}
+    .ev-lb-close{top:20px;right:20px;font-size:22px}
+    .ev-lb-prev{left:18px;top:50%;transform:translateY(-50%)}
+    .ev-lb-next{right:18px;top:50%;transform:translateY(-50%)}
+    .ev-lb-close:hover,.ev-lb-prev:hover,.ev-lb-next:hover{background:rgba(34,32,30,.88)}
+    .ev-lb-count{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font:500 11px 'Noto Sans SC',system-ui,sans-serif;color:#fff;letter-spacing:.08em;z-index:2;background:rgba(34,32,30,.72);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;backdrop-filter:blur(6px)}
+    @media(max-width:700px){.evd-thumbs{display:flex;gap:7px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}.evd-thumbs::-webkit-scrollbar{display:none}.evd-thumb{flex:0 0 116px;scroll-snap-align:start}.ev-lb-scroll{padding:50px 10px 24px}.ev-lb-close{top:12px;right:12px;width:40px;height:40px}.ev-lb-prev{left:6px;width:40px;height:40px}.ev-lb-next{right:6px;width:40px;height:40px}.ev-lb-count{bottom:10px}.ev-lightbox img{max-width:min(94vw,620px)}}
+  </style>
 </head>
 <body>
   <nav class="navbar" id="navbar"></nav>
@@ -43,6 +65,14 @@
     </div>
   </main>
 
+  <div class="ev-lightbox" id="evLightbox" role="dialog" aria-modal="true" aria-label="活动宣图">
+    <div class="ev-lb-scroll" onclick="if(event.target===this)closeEventGallery()"><div class="ev-lb-stage"><img id="evLbImage" alt=""></div></div>
+    <button type="button" class="ev-lb-close" aria-label="关闭" onclick="closeEventGallery()">×</button>
+    <button type="button" class="ev-lb-prev" aria-label="上一张" onclick="moveEventGallery(-1)">‹</button>
+    <button type="button" class="ev-lb-next" aria-label="下一张" onclick="moveEventGallery(1)">›</button>
+    <div class="ev-lb-count" id="evLbCount"></div>
+  </div>
+
   <footer class="footer" id="footer"></footer>
 
   <script src="/js/api.js?v=20261202a"></script>
@@ -53,6 +83,40 @@
     let eventCirclesMap = {};
     let rwCategory = 'all';
     let rwSearchText = '';
+    let eventGalleryImages = [];
+    let eventGalleryIndex = 0;
+
+    function openEventGallery(index) {
+      if (!eventGalleryImages.length) return;
+      eventGalleryIndex = index;
+      renderEventGallery();
+      document.getElementById('evLightbox').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      document.querySelector('.ev-lb-close').focus();
+    }
+    function closeEventGallery() {
+      document.getElementById('evLightbox').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    function renderEventGallery() {
+      var img = document.getElementById('evLbImage');
+      if (!img || !eventGalleryImages[eventGalleryIndex]) return;
+      img.src = eventGalleryImages[eventGalleryIndex];
+      img.alt = '活动宣图 ' + (eventGalleryIndex + 1);
+      document.getElementById('evLbCount').textContent = (eventGalleryIndex + 1) + ' / ' + eventGalleryImages.length;
+    }
+    function moveEventGallery(delta) {
+      if (!eventGalleryImages.length) return;
+      eventGalleryIndex = (eventGalleryIndex + delta + eventGalleryImages.length) % eventGalleryImages.length;
+      renderEventGallery();
+    }
+    document.addEventListener('keydown', function (e) {
+      var box = document.getElementById('evLightbox');
+      if (!box || !box.classList.contains('open')) return;
+      if (e.key === 'Escape') closeEventGallery();
+      if (e.key === 'ArrowLeft') moveEventGallery(-1);
+      if (e.key === 'ArrowRight') moveEventGallery(1);
+    });
     let rwExpanded = false;
 
     function renderRelatedWorks() {
@@ -147,6 +211,7 @@
           fetch('/api/updates').then(r => r.json())
         ]);
         eventRelatedWorks = relatedWorks;
+        eventGalleryImages = (event.images || []).map(img => imgUrl(img, 1600));
         eventCirclesMap = Object.fromEntries(allCircles.map(c => [c.id, c.name]));
         const relatedProjects = allProjects.filter(p => (event.relatedProjects || []).includes(p.id));
         const allRelatedUpdates = (allUpdates || [])
@@ -232,12 +297,12 @@
                 <div class="evd-body">${cleanedDescription ? nl2br(cleanedDescription) : '暂无活动简介'}</div>
                 ${event.booth ? `<div class="evd-booth">${t('events.booth')}：<b>${escapeHtml(event.booth)}</b></div>` : ''}
                 ${event.images && event.images.length > 0 ? `
-                  <div class="evd-imgs">
+                  <div class="evd-gallery-head"><h3>活动宣图</h3><span>共 ${event.images.length} 张 · 点击查看大图</span></div>
+                  <div class="evd-thumbs" style="--cols:${Math.min(5, event.images.length)}">
                     ${event.images.map((img, i) => `
-                      <div class="event-img-wrap collapsed" data-images='${JSON.stringify(event.images).replace(/&/g, '&amp;').replace(/'/g, '&#39;')}' data-index="${i}" onclick="toggleEventImg(this)">
-                        <img src="${escapeHtml(imgUrl(img, 800))}" alt="${escapeHtml(event.title)}">
-                        <div class="event-img-expand-hint">查看全图</div>
-                      </div>
+                      <button type="button" class="evd-thumb" aria-label="查看第 ${i + 1} 张宣图" onclick="openEventGallery(${i})">
+                        <img src="${escapeHtml(imgUrl(img, 400))}" alt="活动宣图 ${i + 1}" loading="lazy">
+                      </button>
                     `).join('')}
                   </div>
                 ` : ''}
