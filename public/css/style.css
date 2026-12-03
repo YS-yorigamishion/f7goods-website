@@ -5970,3 +5970,9 @@ body{font-size:17px}
 /* 同人作者：平板自动列数，手机固定两列 */
 @media(max-width:900px){.main-content.cir-page{max-width:1120px}.cir-all .cl-author-grid{grid-template-columns:repeat(auto-fill,minmax(208px,1fr))!important;gap:10px!important}}
 @media(max-width:600px){.cir-all .cl-author-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}}
+
+/* 作者详情：精选作品四等分 */
+.cp-feature-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:176px!important;gap:9px!important}
+.cp-feature-grid .cp-work.big{grid-row:auto!important;grid-column:auto!important;height:176px!important}
+@media(max-width:980px){.cp-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:160px!important}.cp-feature-grid .cp-work.big{height:160px!important}}
+@media(max-width:600px){.cp-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:125px!important;gap:7px!important}.cp-feature-grid .cp-work.big{height:125px!important}}
