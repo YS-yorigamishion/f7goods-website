@@ -32,7 +32,7 @@
 .cpdx-stats{display:flex;gap:24px;padding-top:10px;border-top:1px solid var(--line);max-width:420px}
 .cpdx-stat b{display:block;font:600 21px/1.1 'Noto Serif SC',Georgia,serif;color:var(--ink)}.cpdx-stat span{font-size:8.5px;color:var(--haze)}
 .cpdx-contact{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:9px;color:var(--haze);flex-wrap:wrap}
-.cpdx-contact-chip{border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted);background:var(--paper)}
+.cpdx-contact-chip{border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted);background:var(--paper);text-decoration:none}.cpdx-contact a.cpdx-contact-chip{color:var(--accent);border-color:rgba(217,79,92,.24);background:rgba(217,79,92,.05)}
 .cpdx-platforms{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;font-size:9px;color:var(--haze)}
 .cpdx-platforms em{font-style:normal;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:1px 7px;color:var(--muted)}
 .cpdx-preview{position:relative;height:176px;border-radius:9px;overflow:hidden;background:#e8dfd2;align-self:center}.cpdx-preview img{width:100%;height:100%;object-fit:cover;display:block}.cpdx-preview:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(25,21,18,.3),transparent 50%)}.cpdx-preview span{position:absolute;left:10px;bottom:9px;z-index:1;font-size:8px;letter-spacing:.1em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35)}
@@ -193,10 +193,10 @@
         const headerContactHtml = headerContacts.length
           ? headerContacts.map(([key, value]) => {
               const label = key === 'website' ? (circle.socialLinks.websiteLabel || headerSocialMap[key] || key) : (circle.socialLinks.contactLabel || headerSocialMap[key] || key);
-              const body = String(value).startsWith('http')
-                ? `<a href="${escapeHtml(value)}" target="_blank" rel="noopener noreferrer">${escapeHtml(value)}</a>`
-                : `<b>${escapeHtml(value)}</b>`;
-              return `<span class="cpdx-contact-chip">${escapeHtml(label)}</span>${body}`;
+              if (String(value).startsWith('http')) {
+                return `<a class="cpdx-contact-chip" href="${escapeHtml(value)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)} →</a>`;
+              }
+              return `<span class="cpdx-contact-chip">${escapeHtml(label)}</span><b>${escapeHtml(value)}</b>`;
             }).join('')
           : '<span class="cpdx-contact-chip">联系方式</span><b>暂未公开</b>';
         container.innerHTML = `
