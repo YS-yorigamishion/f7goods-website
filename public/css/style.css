@@ -5966,3 +5966,7 @@ body{font-size:17px}
 /* 同人作者：按视口宽度调整作者卡片列数 */
 .main-content.cir-page{max-width:min(1500px,calc(100vw - 200px))}
 @media(min-width:901px){.cir-all .cl-author-grid{grid-template-columns:repeat(auto-fill,minmax(208px,1fr))!important;gap:10px!important}}
+
+/* 同人作者：平板自动列数，手机固定两列 */
+@media(max-width:900px){.main-content.cir-page{max-width:1120px}.cir-all .cl-author-grid{grid-template-columns:repeat(auto-fill,minmax(208px,1fr))!important;gap:10px!important}}
+@media(max-width:600px){.cir-all .cl-author-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}}
