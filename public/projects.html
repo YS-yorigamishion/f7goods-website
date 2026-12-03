@@ -175,7 +175,6 @@
     let currentStatus = 'all';
     let currentCategory = new URLSearchParams(location.search).get('category') || 'all';
     let currentFollowFilter = false;
-    let showAll = new URLSearchParams(location.search).get('view') === 'all';
 
     function toggleFollowFilter() {
       currentFollowFilter = !currentFollowFilter;
@@ -327,15 +326,17 @@
       document.getElementById('sortSelect').addEventListener('change', renderProjects);
     }
 
-    function viewAllHref() {
-      const params = new URLSearchParams(location.search);
-      params.set('view', 'all');
-      return '?' + params.toString();
+    function viewAllHref(type) {
+      const params = new URLSearchParams();
+      params.set('type', type);
+      if (currentStatus !== 'all') params.set('status', currentStatus);
+      if (currentCategory !== 'all') params.set('category', currentCategory);
+      return '/project-list.html?' + params.toString();
     }
 
-    function setViewAll(link, visible) {
+    function setViewAll(link, visible, type) {
       link.style.display = visible ? 'inline-flex' : 'none';
-      if (visible) link.href = viewAllHref();
+      if (visible) link.href = viewAllHref(type);
     }
 
     function renderProjects() {
@@ -389,13 +390,13 @@
       const isMobile = window.matchMedia('(max-width: 700px)').matches;
       const projectLimit = isMobile ? 4 : 8;
       const seriesLimit = isMobile ? 4 : 6;
-      const projectVisible = showAll ? projectItems : projectItems.slice(0, projectLimit);
-      const seriesVisible = showAll ? series : series.slice(0, seriesLimit);
+      const projectVisible = projectItems.slice(0, projectLimit);
+      const seriesVisible = series.slice(0, seriesLimit);
 
       document.getElementById('projectShowCount').textContent = `共 ${projectItems.length} 个企划`;
       document.getElementById('seriesShowCount').textContent = `共 ${series.length} 个系列`;
-      setViewAll(document.getElementById('projectsViewAll'), !showAll && (isMobile ? projectItems.length >= 4 : projectItems.length > projectLimit));
-      setViewAll(document.getElementById('seriesViewAll'), !showAll && (isMobile ? series.length >= 4 : series.length > seriesLimit));
+      setViewAll(document.getElementById('projectsViewAll'), isMobile ? projectItems.length >= 4 : projectItems.length > projectLimit, 'project');
+      setViewAll(document.getElementById('seriesViewAll'), isMobile ? series.length >= 4 : series.length > seriesLimit, 'series');
 
       renderPinnedProject(pinned);
       projectSection.style.display = (projectItems.length || pinned) ? '' : 'none';

@@ -1,0 +1,341 @@
+﻿<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>全部企划 — f7goods</title>
+  <meta name="description" content="浏览 f7goods 的全部同人企划与系列周边。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/css/style.css?v=20261118n">
+  <style>
+    .main-content.projects-page{max-width:none;padding:0}
+    .prjx-wrap{max-width:1120px;margin:0 auto;padding:24px 26px 55px}
+    .prjx-head{display:flex;align-items:flex-end;justify-content:space-between;gap:26px;margin-bottom:17px}
+    .prjx-head-line{display:flex;align-items:center;gap:9px;font-size:9px;letter-spacing:.16em;color:var(--accent);font-weight:600}
+    .prjx-head-line:before{content:'';width:22px;height:1px;background:var(--accent)}
+    .prjx-head h1{font:600 clamp(42px,4.6vw,58px)/1.15 'Noto Serif SC',Georgia,serif;letter-spacing:-.055em;margin:5px 0 4px}
+    .prjx-head p{font-size:11px;color:var(--haze);margin:0}
+    .prjx-stats{display:flex;align-items:flex-end}
+    .prjx-stat{padding:0 17px;border-left:1px solid var(--line);text-align:right}
+    .prjx-stat:first-child{border-left:0}
+    .prjx-stat b{display:block;font:600 26px/1.05 'Noto Serif SC',Georgia,serif;letter-spacing:-.03em}
+    .prjx-stat span{display:block;font-size:9px;color:var(--haze);margin-top:4px}
+
+    .prjx-spotlight{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);min-height:370px;border-radius:14px;overflow:hidden;background:#25211f;color:#fff;isolation:isolate;text-decoration:none}
+    .prjx-spot-visual{position:relative;min-height:370px;overflow:hidden;background:#2b2724;order:2}
+    .prjx-spot-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;display:block}
+    .prjx-spot-visual:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(37,33,31,.45),transparent 28%)}
+    .prjx-spot-fallback{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#3b332d,#25211f);font:600 34px 'Noto Serif SC',Georgia,serif;color:rgba(255,255,255,.5)}
+    .prjx-spot-badge{position:absolute;z-index:2;left:15px;top:15px;background:rgba(255,252,247,.94);border:1px solid rgba(255,255,255,.4);color:var(--accent);border-radius:999px;font-size:9px;font-weight:600;padding:3px 9px;backdrop-filter:blur(5px)}
+    .prjx-spot-body{position:relative;z-index:2;padding:27px 27px 23px;display:flex;flex-direction:column;min-width:0;background:#25211f;order:1}
+    .prjx-spot-kicker{font-size:9px;letter-spacing:.16em;color:#efb3b7;font-weight:600;margin-bottom:7px}
+    .prjx-spot-body h2{font:600 clamp(29px,3.3vw,42px)/1.35 'Noto Serif SC',Georgia,serif;letter-spacing:-.035em;margin:0 0 8px}
+    .prjx-spot-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:9px;color:rgba(255,255,255,.78);margin-bottom:15px}
+    .prjx-spot-meta span{border:1px solid rgba(255,255,255,.27);border-radius:999px;padding:2px 8px}
+    .prjx-spot-meta span.on{color:#fff;border-color:rgba(255,255,255,.48);background:rgba(255,255,255,.12)}
+    .prjx-spot-progress{width:100%;height:4px;background:rgba(255,255,255,.34);border-radius:999px;overflow:hidden;margin-top:auto}
+    .prjx-spot-progress i{display:block;height:100%;background:#ef8d97;border-radius:999px}
+    .prjx-spot-progress-row{display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,.72);margin-top:6px}
+    .prjx-spot-foot{display:flex;align-items:center;gap:12px;margin-top:17px}
+    .prjx-spot-foot small{font-size:9px;color:rgba(255,255,255,.66)}
+    .prjx-spot-cta{height:34px;border-radius:999px;background:#fff8ef;color:#402f2b;font-size:10px;font-weight:600;display:inline-flex;align-items:center;padding:0 15px;gap:5px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+
+    .prjx-deck{display:flex;align-items:center;gap:14px;margin:13px 0 22px;padding:9px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:sticky;top:56px;z-index:3;background:rgba(245,241,233,.95);backdrop-filter:blur(12px)}
+    .prjx-status{display:flex;align-items:center;gap:8px;min-width:0}
+    .prjx-label{font-size:8px;letter-spacing:.14em;color:var(--haze);white-space:nowrap}
+    .prjx-status-tabs{display:flex;align-items:center;background:#eee7dc;border-radius:999px;padding:3px;gap:1px;min-width:0;overflow-x:auto;scrollbar-width:none}
+    .prjx-status-tabs::-webkit-scrollbar{display:none}
+    .prjx-tab{border:0;background:transparent;border-radius:999px;height:25px;padding:0 9px;font-size:10px;color:var(--muted);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+    .prjx-tab b{font-weight:500;font-size:8px;color:var(--haze)}
+    .prjx-tab.active{background:var(--ink);color:#fff}
+    .prjx-tab.active b{color:rgba(255,255,255,.62)}
+    .prjx-tools{margin-left:auto;display:flex;align-items:center;gap:7px;min-width:0}
+    .prjx-select{position:relative;display:flex;align-items:center;height:30px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 9px;gap:5px;font-size:9px;color:var(--muted);white-space:nowrap}
+    .prjx-select span{font-size:8px;color:var(--haze)}
+    .prjx-select select{border:0;background:transparent;font-size:9px;color:var(--muted);outline:0;appearance:none;padding-right:10px;cursor:pointer}
+    .prjx-select svg{position:absolute;right:7px;width:9px;height:9px;fill:none;stroke:var(--haze);stroke-width:1.6;pointer-events:none}
+    .prjx-follow{height:30px;border:1px solid var(--line);border-radius:999px;background:transparent;padding:0 9px;color:var(--haze);font-size:9px}
+    .prjx-follow:hover,.prjx-follow.active{color:var(--accent);border-color:rgba(217,79,92,.28)}
+    .prjx-search{width:158px;height:30px;border:1px solid var(--line);border-radius:999px;background:var(--card);display:flex;align-items:center;gap:6px;padding:0 9px;color:var(--haze)}
+    .prjx-search svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7;flex:0 0 12px}
+    .prjx-search input{width:100%;min-width:0;border:0;background:transparent;outline:0;font-size:9px;color:var(--ink);padding:0}
+
+    .prjx-sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:22px 0 11px}
+    .prjx-sec-head h2{position:relative;font:600 21px 'Noto Serif SC',Georgia,serif;margin:0}
+    .prjx-sec-head h2:before{content:'';position:absolute;left:-14px;top:.72em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+    .prjx-sec-meta{display:flex;align-items:center;gap:9px;font-size:9px;color:var(--haze)}
+    .prjx-viewall{display:none;color:var(--accent);white-space:nowrap}
+    .prjx-project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .prjx-project{display:grid;grid-template-columns:minmax(0,1fr) 150px;height:164px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:11px;overflow:hidden;position:relative;transition:.18s;text-decoration:none}
+    .prjx-project:hover{border-color:var(--line-strong);box-shadow:0 10px 26px rgba(58,48,39,.07)}
+    .prjx-project-cover{grid-column:2;grid-row:1;position:relative;height:100%;overflow:hidden;border-radius:7px;background:#e8dfd2}
+    .prjx-project-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+    .prjx-project:hover .prjx-project-cover img{transform:scale(1.04)}
+    .prjx-project-body{grid-column:1;grid-row:1;min-width:0;display:flex;flex-direction:column;padding:9px 13px 7px 10px}
+    .prjx-project-top{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+    .prjx-project-no{font:600 10px 'Noto Serif SC',Georgia,serif;letter-spacing:.1em;color:var(--haze)}
+    .prjx-project-cat{font-size:9px;color:var(--accent);letter-spacing:.04em}
+    .prjx-project h3{font:600 17px/1.48 'Noto Serif SC',Georgia,serif;min-height:3em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 6px}
+    .prjx-project-meta{display:flex;align-items:center;gap:7px;font-size:9px;color:var(--haze);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .prjx-project-meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .prjx-project-meta span+span:before{content:'·';margin-right:7px;color:var(--line-strong)}
+    .prjx-project-progress{height:3px;border-radius:999px;background:#ece3d6;overflow:hidden;margin:9px 0 4px}
+    .prjx-project-progress i{display:block;height:100%;background:var(--accent);border-radius:999px}
+    .prjx-project-foot{display:flex;justify-content:flex-end;align-items:center;margin-top:auto;padding-top:7px;border-top:1px dashed var(--line);font-size:9px;color:var(--accent)}
+    .prjx-project-initial{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ede4d8,#ddd1c0);font:600 18px 'Noto Serif SC',Georgia,serif;color:#6f6257;letter-spacing:.06em}
+    .prjx-statusbadge{position:absolute;left:8px;top:8px;z-index:2;background:rgba(255,252,247,.94);border:1px solid rgba(255,255,255,.4);color:var(--accent);border-radius:999px;font-size:8px;font-weight:600;padding:2px 7px;backdrop-filter:blur(5px)}
+    .prjx-series-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .prjx-series{display:grid;grid-template-columns:112px minmax(0,1fr);height:136px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:.18s;text-decoration:none}
+    .prjx-series:hover{border-color:var(--line-strong);box-shadow:0 8px 22px rgba(58,48,39,.06)}
+    .prjx-series-img{position:relative;height:100%;overflow:hidden;background:#e6ded1}
+    .prjx-series-img img{width:100%;height:100%;object-fit:cover;display:block}
+    .prjx-series-body{padding:11px 11px 9px;display:flex;flex-direction:column;min-width:0}
+    .prjx-series-body h3{font:600 15px/1.45 'Noto Serif SC',Georgia,serif;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .prjx-series-meta{font-size:9px;color:var(--haze)}
+    .prjx-series-foot{margin-top:auto;padding-top:7px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;font-size:9px;color:var(--haze)}
+    .prjx-series-foot .go{color:var(--accent)}
+    .prjx-empty{grid-column:1/-1;padding:32px 18px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--haze);font-size:11px}
+    .prjx-skel{height:164px;border:1px solid var(--line);border-radius:11px;background:var(--card);opacity:.55}
+
+    @media(max-width:980px){.prjx-project-grid{grid-template-columns:1fr}.prjx-series-grid{grid-template-columns:1fr}}
+    @media(max-width:700px){.prjx-wrap{padding:16px 14px 35px}.prjx-head{display:block;margin-bottom:13px}.prjx-head h1{font-size:38px}.prjx-head p{font-size:10px}.prjx-stats{margin-top:12px;justify-content:space-between}.prjx-stat{padding:0 12px;text-align:left}.prjx-stat:first-child{padding-left:0}.prjx-stat b{font-size:21px}.prjx-spotlight{grid-template-columns:1fr;min-height:0;border-radius:10px}.prjx-spot-visual{min-height:250px;order:-1}.prjx-spot-body{max-width:none;padding:17px 16px 15px}.prjx-spot-body h2{font-size:28px;line-height:1.35}.prjx-spot-kicker{margin-bottom:5px}.prjx-spot-meta{margin-bottom:12px}.prjx-spot-foot{margin-top:14px}.prjx-deck{display:flex;flex-wrap:wrap;gap:7px;position:static;margin-bottom:15px;padding:0 0 9px;background:transparent;backdrop-filter:none}.prjx-status{display:block}.prjx-label{display:block;margin-bottom:5px}.prjx-status-tabs{overflow-x:auto}.prjx-tab{flex:0 0 auto}.prjx-tools{display:grid;grid-template-columns:minmax(0,1fr) 92px 56px;gap:6px;margin-top:8px;width:100%}.prjx-select{width:100%}.prjx-follow{width:100%}.prjx-search{grid-column:1/-1;width:auto}.prjx-project-grid{grid-template-columns:1fr;gap:8px}.prjx-project{height:164px;grid-template-columns:minmax(0,1fr) 98px;padding:6px}.prjx-project-body{padding:7px 8px 5px}.prjx-project h3{font-size:15px}.prjx-series-grid{grid-template-columns:1fr;gap:8px}.prjx-series{grid-template-columns:92px minmax(0,1fr);height:112px}.prjx-series-body{padding:9px 9px 8px}.prjx-series-body h3{font-size:13px}.prjx-sec-head h2{font-size:19px}}
+      .main-content.project-list-page{padding:0;max-width:none}
+    .prjl-wrap{max-width:1120px;margin:0 auto;padding:24px 26px 55px}
+    .prjl-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:17px}
+    .prjl-back{font-size:10px;color:var(--haze);text-decoration:none}
+    .prjl-back:hover{color:var(--accent)}
+    .prjl-tabs{display:flex;align-items:center;gap:3px;background:#eee7dc;border-radius:999px;padding:3px}
+    .prjl-tab{height:27px;display:inline-flex;align-items:center;gap:5px;padding:0 11px;border-radius:999px;font-size:10px;color:var(--muted);text-decoration:none}
+    .prjl-tab b{font-size:8px;font-weight:500;color:var(--haze)}
+    .prjl-tab.active{background:var(--ink);color:#fff}
+    .prjl-tab.active b{color:rgba(255,255,255,.62)}
+    .prjl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:17px}
+    .prjl-head h1{font:600 clamp(38px,4.2vw,52px)/1.15 'Noto Serif SC',Georgia,serif;letter-spacing:-.05em;margin:0}
+    .prjl-head p{font-size:11px;color:var(--haze);margin:4px 0 0}
+    .prjl-kicker{font-size:9px;letter-spacing:.16em;color:var(--accent);font-weight:600;margin-bottom:4px}
+    .prjl-pagination{display:flex;align-items:center;justify-content:center;gap:5px;margin:24px 0 0;flex-wrap:wrap}
+    .prjl-page{height:30px;min-width:30px;padding:0 8px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-size:10px}
+    .prjl-page:hover{border-color:var(--line-strong);color:var(--ink)}
+    .prjl-page.current{background:var(--ink);border-color:var(--ink);color:#fff}
+    .prjl-page:disabled{opacity:.35;cursor:default}
+    .prjl-ellipsis{font-size:9px;color:var(--haze);padding:0 3px}
+    @media(max-width:700px){.prjl-wrap{padding:16px 14px 35px}.prjl-head h1{font-size:34px}.prjl-head p{font-size:10px}.prjl-top{margin-bottom:13px}.prjl-tab{height:26px;padding:0 9px;font-size:9px}.prjl-pagination{margin-top:18px}}</style>
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+  <main class="main-content project-list-page">
+    <div class="prjl-wrap">
+      <div class="prjl-top">
+        <a class="prjl-back" href="/projects.html">← 返回企划总览</a>
+        <nav class="prjl-tabs" aria-label="企划类型">
+          <a class="prjl-tab" id="tabProject" href="?type=project">企划 <b id="tabProjectCount">0</b></a>
+          <a class="prjl-tab" id="tabSeries" href="?type=series">系列周边 <b id="tabSeriesCount">0</b></a>
+        </nav>
+      </div>
+      <header class="prjl-head">
+        <div><div class="prjl-kicker">企划索引 / 全部</div><h1 id="pageTitle">全部企划</h1><p id="pageSubtitle">共 0 个企划</p></div>
+      </header>
+      <div class="prjx-deck">
+        <div class="prjx-status"><span class="prjx-label">状态</span><div class="prjx-status-tabs" id="statusFilters"></div></div>
+        <div class="prjx-tools">
+          <label class="prjx-select" id="categoryWrap"><span>分类</span><select id="categorySelect"></select><svg viewBox="0 0 12 12"><path d="m2 4 4 4 4-4"/></svg></label>
+          <label class="prjx-select"><span>排序</span><select id="sortSelect"><option value="order">综合排序</option><option value="date-desc">开始日期 ↓ 新→旧</option><option value="date-asc">开始日期 ↑ 旧→新</option><option value="name-asc">名称 A→Z</option><option value="progress-desc">进度 ↓</option></select><svg viewBox="0 0 12 12"><path d="m2 4 4 4 4-4"/></svg></label>
+          <button type="button" class="prjx-follow" id="followFilterBtn">关注</button>
+          <label class="prjx-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="searchInput" placeholder="搜索企划、作者…"></label>
+        </div>
+      </div>
+      <div id="listGrid" class="prjx-project-grid"><div class="prjx-skel"></div><div class="prjx-skel"></div></div>
+      <div class="prjl-pagination" id="pagination"></div>
+    </div>
+  </main>
+  <footer class="footer" id="footer"></footer>
+  <script src="/js/api.js?v=20261202a"></script>
+  <script src="/js/i18n.js?v=20261118n"></script>
+  <script src="/js/main.js?v=20261118n"></script>
+  <script>(async function () {
+  initPage('projects');
+  const params = new URLSearchParams(location.search);
+  let type = params.get('type') === 'series' ? 'series' : 'project';
+  let currentStatus = params.get('status') || 'all';
+  let currentCategory = params.get('category') || 'all';
+  let currentSort = params.get('sort') || 'order';
+  let currentQ = params.get('q') || '';
+  let currentPage = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
+  let currentFollow = false;
+  let allProjects = [], allSeries = [], allCircles = [];
+  let pageSize = 12;
+
+  const titleEl = document.getElementById('pageTitle');
+  const subEl = document.getElementById('pageSubtitle');
+  const listGrid = document.getElementById('listGrid');
+  const pagination = document.getElementById('pagination');
+
+  function projectProgress(p) {
+    const s = new Date(p.startDate || p.createdAt || 0);
+    const e = new Date(p.endDate || 0);
+    if (isNaN(s.getTime()) || isNaN(e.getTime()) || e <= s) return null;
+    const now = new Date();
+    const pct = Math.max(0, Math.min(100, Math.round((now - s) / (e - s) * 100)));
+    let label;
+    if (now < s) label = '尚未开始';
+    else if (now > e) label = '已结束';
+    else label = '剩余 ' + Math.max(0, Math.ceil((e - now) / 86400000)) + ' 天';
+    return { pct, label };
+  }
+  function sortTime(p) {
+    const t = new Date(p.startDate || p.endDate || p.createdAt || 0).getTime();
+    return Number.isFinite(t) ? t : 0;
+  }
+  function projectCardHtml(p, index) {
+    const cover = p.coverImage || (p.images && p.images[0]) || '';
+    const statusLabel = PROJECT_STATUS_LABELS[p.status] || '';
+    const catLabel = PROJECT_CATEGORIES[p.category] || '';
+    const authorN = (p.circles || []).length;
+    const prog = projectProgress(p);
+    const pct = prog ? prog.pct : 0;
+    const start = p.startDate ? formatDate(p.startDate) : '日期待定';
+    const end = p.endDate ? formatDate(p.endDate) : '';
+    const dateText = p.endDate && start !== '日期待定' ? start + ' → ' + end : start;
+    return `<a class="prjx-project" href="/project-detail.html?id=${encodeURIComponent(p.id)}"><div class="prjx-project-cover">${cover ? `<img src="${escapeHtml(imgUrl(cover, 640))}" alt="${escapeHtml(p.title)}" loading="lazy">` : `<span class="prjx-project-initial">${escapeHtml((p.title || '?').slice(0, 4))}</span>`}${statusLabel ? `<span class="prjx-statusbadge">${escapeHtml(statusLabel)}</span>` : ''}</div><div class="prjx-project-body"><div class="prjx-project-top"><span class="prjx-project-no">${String(index + 1).padStart(2, '0')}</span><span class="prjx-project-cat">${escapeHtml(catLabel)}</span></div><h3>${escapeHtml(p.title)}</h3><div class="prjx-project-meta"><span>${escapeHtml(dateText)}</span>${authorN ? `<span>${authorN} 位参与作者</span>` : ''}</div><div class="prjx-project-progress"><i style="width:${pct}%"></i></div><div class="prjx-project-foot"><span>查看企划 →</span></div></div></a>`;
+  }
+  function seriesCardHtml(s) {
+    const cover = s.cover || s.works?.[0]?.images?.[0] || '';
+    const statusLabel = PROJECT_STATUS_LABELS[s.status || 'zhaomuzhong'] || '招募中';
+    const count = (s.works || []).length;
+    return `<a class="prjx-series" href="/series-detail.html?id=${encodeURIComponent(s.id)}"><div class="prjx-series-img">${cover ? `<img src="${escapeHtml(imgUrl(cover, 480))}" alt="${escapeHtml(s.name)}" loading="lazy">` : `<span class="prjx-project-initial">${escapeHtml((s.name || '?').slice(0, 2))}</span>`}<span class="prjx-statusbadge">${escapeHtml(statusLabel)}</span></div><div class="prjx-series-body"><h3>${escapeHtml(s.name)}</h3><div class="prjx-series-meta">系列周边 · ${count} 件作品</div><div class="prjx-series-foot"><span>${count} 件作品</span><span class="go">查看系列 →</span></div></div></a>`;
+  }
+
+  function buildFilters() {
+    const source = type === 'series' ? allSeries : allProjects;
+    const countFor = id => id === 'all' ? source.length : source.filter(x => (x.status || 'zhaomuzhong') === id).length;
+    document.getElementById('statusFilters').innerHTML =
+      `<button type="button" class="prjx-tab${currentStatus === 'all' ? ' active' : ''}" data-status="all">全部 <b>${countFor('all')}</b></button>` +
+      PROJECT_STATUS_ORDERED.filter(s => countFor(s.id) > 0).map(s => `<button type="button" class="prjx-tab${currentStatus === s.id ? ' active' : ''}" data-status="${escapeHtml(s.id)}">${escapeHtml(tCat(s))} <b>${countFor(s.id)}</b></button>`).join('');
+    document.querySelectorAll('#statusFilters [data-status]').forEach(btn => btn.addEventListener('click', () => {
+      currentStatus = btn.dataset.status; currentPage = 1; updateUrl(); buildFilters(); render();
+    }));
+
+    const catWrap = document.getElementById('categoryWrap');
+    const catSelect = document.getElementById('categorySelect');
+    if (type === 'series') {
+      catWrap.style.display = 'none';
+      currentCategory = 'all';
+    } else {
+      catWrap.style.display = '';
+      catSelect.innerHTML = `<option value="all">${escapeHtml(t('common.allCategories'))}</option>` + PROJECT_CATEGORIES_ORDERED.map(c => `<option value="${escapeHtml(c.id)}"${currentCategory === c.id ? ' selected' : ''}>${escapeHtml(tCat(c))}</option>`).join('');
+      catSelect.value = currentCategory;
+      catSelect.addEventListener('change', () => { currentCategory = catSelect.value; currentPage = 1; updateUrl(); render(); });
+    }
+    document.getElementById('followFilterBtn').classList.toggle('active', currentFollow);
+    document.getElementById('followFilterBtn').onclick = () => { currentFollow = !currentFollow; currentPage = 1; render(); };
+    document.getElementById('sortSelect').value = currentSort;
+    document.getElementById('sortSelect').onchange = e => { currentSort = e.target.value; currentPage = 1; updateUrl(); render(); };
+    document.getElementById('searchInput').value = currentQ;
+    document.getElementById('searchInput').oninput = debounce(() => { currentQ = document.getElementById('searchInput').value.trim(); currentPage = 1; updateUrl(); render(); });
+  }
+
+  function updateUrl() {
+    const p = new URLSearchParams();
+    p.set('type', type);
+    if (currentStatus !== 'all') p.set('status', currentStatus);
+    if (currentCategory !== 'all') p.set('category', currentCategory);
+    if (currentSort !== 'order') p.set('sort', currentSort);
+    if (currentQ) p.set('q', currentQ);
+    if (currentPage > 1) p.set('page', currentPage);
+    history.replaceState(null, '', location.pathname + '?' + p.toString());
+  }
+
+  function pageNumbers(total, current) {
+    const pages = [];
+    for (let i = 1; i <= total; i++) {
+      if (i === 1 || i === total || Math.abs(i - current) <= 1) pages.push(i);
+      else if (pages[pages.length - 1] !== '…') pages.push('…');
+    }
+    return pages;
+  }
+
+  function render() {
+    document.getElementById('tabProject').classList.toggle('active', type === 'project');
+    document.getElementById('tabSeries').classList.toggle('active', type === 'series');
+    document.getElementById('tabProjectCount').textContent = allProjects.length;
+    document.getElementById('tabSeriesCount').textContent = allSeries.length;
+    document.getElementById('tabProject').href = '?type=project';
+    document.getElementById('tabSeries').href = '?type=series';
+    titleEl.textContent = type === 'series' ? '全部系列周边' : '全部企划';
+    document.title = titleEl.textContent + ' — f7goods';
+
+    let items = type === 'series' ? allSeries.slice() : allProjects.slice();
+    if (currentStatus !== 'all') items = items.filter(x => (x.status || 'zhaomuzhong') === currentStatus);
+    if (type === 'project' && currentCategory !== 'all') items = items.filter(x => x.category === currentCategory);
+    if (currentFollow) {
+      const followed = getFollowedCircles();
+      items = items.filter(x => type === 'series' ? followed.includes(x.circleId) : (x.circles || []).some(cid => followed.includes(cid)));
+    }
+    if (currentQ) {
+      const q = currentQ.toLowerCase();
+      items = items.filter(x => {
+        if (type === 'series') {
+          const owner = allCircles.find(c => c.id === x.circleId);
+          return [x.name, owner?.name, ...(x.works || []).map(w => workTitle(w)), ...(x.tags || [])].join(' ').toLowerCase().includes(q);
+        }
+        return [x.title, x.description, ...(x.tags || [])].join(' ').toLowerCase().includes(q);
+      });
+    }
+    const sortVal = currentSort;
+    const orderValue = x => Number.isFinite(Number(x.order)) ? Number(x.order) : 9999;
+    let cmp;
+    if (sortVal === 'order') cmp = (a, b) => orderValue(a) - orderValue(b);
+    else if (sortVal === 'date-asc') cmp = (a, b) => sortTime(a) - sortTime(b);
+    else if (sortVal === 'name-asc') cmp = (a, b) => String(a.title || a.name || '').localeCompare(String(b.title || b.name || ''));
+    else if (sortVal === 'progress-desc') cmp = (a, b) => (projectProgress(b)?.pct || 0) - (projectProgress(a)?.pct || 0);
+    else cmp = (a, b) => sortTime(b) - sortTime(a);
+    items.sort(cmp);
+
+    pageSize = type === 'series' ? 9 : 12;
+    const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+    currentPage = Math.min(currentPage, totalPages);
+    const start = (currentPage - 1) * pageSize;
+    const visible = items.slice(start, start + pageSize);
+    listGrid.className = type === 'series' ? 'prjx-series-grid' : 'prjx-project-grid';
+    subEl.textContent = type === 'series' ? `共 ${items.length} 个系列` : `共 ${items.length} 个企划`;
+    if (!visible.length) {
+      listGrid.innerHTML = `<div class="prjx-empty">该筛选下暂无${type === 'series' ? '系列' : '企划'}</div>`;
+    } else {
+      listGrid.innerHTML = type === 'series'
+        ? visible.map(seriesCardHtml).join('')
+        : visible.map((p, i) => projectCardHtml(p, start + i)).join('');
+    }
+    if (totalPages <= 1) { pagination.innerHTML = ''; return; }
+    pagination.innerHTML =
+      `<button class="prjl-page" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>‹</button>` +
+      pageNumbers(totalPages, currentPage).map(n => n === '…' ? `<span class="prjl-ellipsis">…</span>` : `<button class="prjl-page${n === currentPage ? ' current' : ''}" data-page="${n}">${n}</button>`).join('') +
+      `<button class="prjl-page" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>›</button>`;
+    pagination.querySelectorAll('[data-page]').forEach(btn => btn.addEventListener('click', () => {
+      const n = Number(btn.dataset.page);
+      if (!n || n < 1 || n > totalPages) return;
+      currentPage = n; updateUrl(); render();
+      document.getElementById('listGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+  }
+
+  try {
+    await loadCategoriesFromAPI();
+    const [projects, seriesRes, circles] = await Promise.all([
+      F7API.getProjects(),
+      fetch('/api/series').then(r => r.json()).catch(() => []),
+      F7API.getCircles().catch(() => [])
+    ]);
+    allProjects = Array.isArray(projects) ? projects : [];
+    allSeries = Array.isArray(seriesRes) ? seriesRes : [];
+    allCircles = Array.isArray(circles) ? circles : [];
+    if (typeof onLangChange === 'function') onLangChange(() => { buildFilters(); render(); });
+    buildFilters();
+    render();
+  } catch (e) {
+    listGrid.innerHTML = '<div class="prjx-empty">加载失败，请稍后再试</div>';
+  }
+})();</script>
+</body>
+</html>
