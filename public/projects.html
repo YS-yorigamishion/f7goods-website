@@ -94,7 +94,7 @@
     .prjx-sec-head h2{position:relative;font:600 21px 'Noto Serif SC',Georgia,serif;margin:0}
     .prjx-sec-head h2:before{content:'';position:absolute;left:-14px;top:.72em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
     .prjx-sec-meta{display:flex;align-items:center;gap:9px;font-size:9px;color:var(--haze)}
-    .prjx-viewall{display:none;color:var(--accent);white-space:nowrap}
+    .prjx-viewall{display:none;color:var(--accent);white-space:nowrap;text-decoration:none}.prjx-viewall:hover{text-decoration:none}
     .prjx-project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
     .prjx-project{display:grid;grid-template-columns:minmax(0,1fr) 150px;height:164px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:11px;overflow:hidden;position:relative;transition:.18s;text-decoration:none}
     .prjx-project:hover{border-color:var(--line-strong);box-shadow:0 10px 26px rgba(58,48,39,.07)}
@@ -404,8 +404,8 @@
 
       document.getElementById('projectShowCount').textContent = `共 ${projectItems.length} 个企划`;
       document.getElementById('seriesShowCount').textContent = `共 ${series.length} 个系列`;
-      setViewAll(document.getElementById('projectsViewAll'), isMobile ? projectItems.length >= 4 : projectItems.length > projectLimit, 'project');
-      setViewAll(document.getElementById('seriesViewAll'), isMobile ? series.length >= 4 : series.length > seriesLimit, 'series');
+      setViewAll(document.getElementById('projectsViewAll'), projectItems.length >= 4, 'project');
+      setViewAll(document.getElementById('seriesViewAll'), series.length >= 4, 'series');
 
       renderPinnedProject(pinned);
       projectSection.style.display = (projectItems.length || pinned) ? '' : 'none';
