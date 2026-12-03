@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -105,6 +105,8 @@
     let circleTagsMap = {};
     let circleWorksCountMap = {};
     let circleLatestWorkTimeMap = {};
+    let circleBestWorkMap = {};
+    let circleActivitySet = new Set();
     let currentCategory = 'all';
     let currentCircleFilter = 'none'; // 'none', 'followed'
 
@@ -130,11 +132,20 @@
       circleTagsMap = {};
       circleWorksCountMap = {};
       circleLatestWorkTimeMap = {};
+      circleBestWorkMap = {};
       (works || []).forEach(w => {
         (w.circles || []).forEach(cid => {
           if (!circleTagsMap[cid]) circleTagsMap[cid] = [];
           circleTagsMap[cid].push(...(w.tags || []));
           circleWorksCountMap[cid] = (circleWorksCountMap[cid] || 0) + 1;
+          const workImage = Array.isArray(w.images) && w.images[0] ? w.images[0] : '';
+          if (workImage) {
+            const likes = Number(w.likes) || 0;
+            const best = circleBestWorkMap[cid];
+            if (!best || likes > best.likes || (likes === best.likes && Math.random() < 0.5)) {
+              circleBestWorkMap[cid] = { image: workImage, likes };
+            }
+          }
           const stamp = new Date(w.createdAt || w.releaseDate || 0).getTime();
           if (Number.isFinite(stamp) && stamp > (circleLatestWorkTimeMap[cid] || 0)) {
             circleLatestWorkTimeMap[cid] = stamp;
@@ -146,6 +157,17 @@
       });
     }
 
+    function buildCircleActivityMap(projects, updates, events) {
+      circleActivitySet = new Set();
+      (projects || []).forEach(p => (p.circles || []).forEach(cid => circleActivitySet.add(String(cid))));
+      (updates || []).forEach(u => (u.relatedCircles || []).forEach(cid => circleActivitySet.add(String(cid))));
+      (events || []).forEach(e => (e.relatedCircles || []).forEach(cid => circleActivitySet.add(String(cid))));
+    }
+
+    function circleIsVisible(circle) {
+      const workCount = circleWorksCountMap[circle.id] || 0;
+      return !!(circle.logo || circle.cardCover || workCount > 0 || circleActivitySet.has(String(circle.id)));
+    }
     function toggleCircleFilter(type) {
       currentCircleFilter = currentCircleFilter === type ? 'none' : type;
       document.querySelectorAll('[data-circle-filter]').forEach(btn => {
@@ -157,14 +179,17 @@
     async function loadCircles() {
       try {
         await Promise.all([loadCategoriesFromAPI(), loadSettingsFromAPI()]);
-        const [circles, works] = await Promise.all([
+        const [circles, works, projects, updates, events] = await Promise.all([
           F7API.getCircles(),
-          F7API.getWorks()
+          F7API.getWorks(),
+          F7API.getProjects().catch(() => []),
+          fetch('/api/updates').then(r => r.json()).catch(() => []),
+          F7API.getEvents().catch(() => [])
         ]);
         allCircles = shuffleCirclesForSession(circles || []);
         buildWorksMaps(works);
+        buildCircleActivityMap(projects, updates, events);
 
-        // Apply settings
         const ps = getPageSettings('circles');
         if (ps.heroTitle) document.getElementById('heroTitle').textContent = ps.heroTitle;
         if (ps.heroSubtitle) document.getElementById('heroSubtitle').textContent = ps.heroSubtitle;
@@ -175,7 +200,6 @@
         document.querySelectorAll('.settings-pending').forEach(el => el.classList.remove('settings-pending'));
         document.querySelectorAll('.hero, .page-header').forEach(el => el.style.visibility = '');
 
-        // Build category filter buttons
         const catContainer = document.getElementById('categoryFilters');
         if (catContainer && CIRCLE_CATEGORIES_ORDERED.length > 0) {
           catContainer.innerHTML = `<button class="filter-btn active" data-cat="all">${t('common.all')}</button>` +
@@ -196,7 +220,6 @@
           `<div class="empty-state"><div class="icon">!</div><p>${t('common.loadFailed')}</p></div>`;
       }
     }
-
 function circleTimeAgo(ts) {
   if (!ts) return '近期活跃';
   const diff = Date.now() - ts;
@@ -209,7 +232,7 @@ function circleTimeAgo(ts) {
 }
 
 function circleCardHtml(circle, followedSet, isLatest) {
-  const cover = circle.cardCover || circle.logo || '';
+  const cover = circle.cardCover || circle.logo || (circleBestWorkMap[circle.id] && circleBestWorkMap[circle.id].image) || '';
   const workCount = circleWorksCountMap[circle.id] || 0;
   const catLabel = circle.category ? (CIRCLE_CATEGORIES[circle.category] || '') : '';
   const isFollowed = followedSet.has(circle.id);
@@ -249,7 +272,7 @@ function renderCircles() {
   const latestSection = document.getElementById('latestCirclesSection');
   document.getElementById('circlesSkeleton')?.remove();
   const search = (document.getElementById('searchInput')?.value || '').toLowerCase();
-  let filtered = allCircles;
+  let filtered = allCircles.filter(circleIsVisible);
   if (currentCategory !== 'all') filtered = filtered.filter(c => c.category === currentCategory);
 
   const followedIds = getFollowedIds();
