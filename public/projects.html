@@ -110,7 +110,7 @@
     .prjx-empty{grid-column:1/-1;padding:32px 18px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--haze);font-size:11px}
     .prjx-skel{height:164px;border:1px solid var(--line);border-radius:11px;background:var(--card);opacity:.55}
 
-    @media(max-width:980px){.prjx-project-grid{grid-template-columns:1fr}.prjx-series-grid{grid-template-columns:1fr}.prjx-spot-body{max-width:72%}}
+    @media(max-width:980px){.prjx-project-grid{grid-template-columns:1fr}.prjx-series-grid{grid-template-columns:1fr}}
     @media(max-width:700px){.prjx-wrap{padding:16px 14px 35px}.prjx-head{display:block;margin-bottom:13px}.prjx-head h1{font-size:38px}.prjx-head p{font-size:10px}.prjx-stats{margin-top:12px;justify-content:space-between}.prjx-stat{padding:0 12px;text-align:left}.prjx-stat:first-child{padding-left:0}.prjx-stat b{font-size:21px}.prjx-spotlight{grid-template-columns:1fr;min-height:0;border-radius:10px}.prjx-spot-visual{min-height:250px;order:-1}.prjx-spot-body{max-width:none;padding:17px 16px 15px}.prjx-spot-body h2{font-size:28px;line-height:1.35}.prjx-spot-kicker{margin-bottom:5px}.prjx-spot-meta{margin-bottom:12px}.prjx-spot-foot{margin-top:14px}.prjx-deck{display:flex;flex-wrap:wrap;gap:7px;position:static;margin-bottom:15px;padding:0 0 9px;background:transparent;backdrop-filter:none}.prjx-status{display:block}.prjx-label{display:block;margin-bottom:5px}.prjx-status-tabs{overflow-x:auto}.prjx-tab{flex:0 0 auto}.prjx-tools{display:grid;grid-template-columns:minmax(0,1fr) 92px 56px;gap:6px;margin-top:8px;width:100%}.prjx-select{width:100%}.prjx-follow{width:100%}.prjx-search{grid-column:1/-1;width:auto}.prjx-project-grid{grid-template-columns:1fr;gap:8px}.prjx-project{height:164px;grid-template-columns:minmax(0,1fr) 98px;padding:6px}.prjx-project-body{padding:7px 8px 5px}.prjx-project h3{font-size:15px}.prjx-series-grid{grid-template-columns:1fr;gap:8px}.prjx-series{grid-template-columns:92px minmax(0,1fr);height:112px}.prjx-series-body{padding:9px 9px 8px}.prjx-series-body h3{font-size:13px}.prjx-sec-head h2{font-size:19px}}
   </style>
 </head>
@@ -308,7 +308,7 @@
       const items = [...allProjects, ...allSeries];
       const countFor = (id) => id === 'all' ? items.length : items.filter(x => (x.status || 'zhaomuzhong') === id).length;
       statusContainer.innerHTML = `<button type="button" class="prjx-tab${currentStatus === 'all' ? ' active' : ''}" data-status="all">全部 <b>${countFor('all')}</b></button>` +
-        PROJECT_STATUS_ORDERED.map(s => `<button type="button" class="prjx-tab${currentStatus === s.id ? ' active' : ''}" data-status="${escapeHtml(s.id)}">${escapeHtml(tCat(s))} <b>${countFor(s.id)}</b></button>`).join('');
+        PROJECT_STATUS_ORDERED.filter(s => countFor(s.id) > 0).map(s => `<button type="button" class="prjx-tab${currentStatus === s.id ? ' active' : ''}" data-status="${escapeHtml(s.id)}">${escapeHtml(tCat(s))} <b>${countFor(s.id)}</b></button>`).join('');
 
       const catSelect = document.getElementById('categorySelect');
       catSelect.innerHTML = `<option value="all">${escapeHtml(t('common.allCategories'))}</option>` +
