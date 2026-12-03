@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -14,7 +14,36 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css?v=20261118n">
-</head>
+<style>
+.cpdx-wrap{max-width:1120px;margin:0 auto}
+.cpdx-crumb{font-size:10px;color:var(--haze);display:flex;align-items:center;gap:7px;margin-bottom:13px}.cpdx-crumb span{color:var(--line-strong)}.cpdx-crumb b{font-weight:500;color:var(--muted)}
+.cpdx-profile{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(58,48,39,.04);overflow:hidden}
+.cpdx-main{display:grid;grid-template-columns:142px minmax(0,1fr) 276px;gap:20px;padding:22px 23px 18px}
+.cpdx-avatar-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.cpdx-avatar{width:132px;height:132px;border-radius:50%;object-fit:cover;background:#fff;border:5px solid var(--card);box-shadow:0 0 0 1px var(--line);display:grid;place-items:center;font:600 34px 'Noto Serif SC',Georgia,serif;color:var(--accent)}
+.cpdx-cat{font-size:8.5px;color:var(--accent);border:1px solid rgba(217,79,92,.24);background:rgba(217,79,92,.05);border-radius:999px;padding:2px 8px}
+.cpdx-info{min-width:0;display:flex;flex-direction:column}
+.cpdx-top{display:flex;align-items:center;gap:10px}.cpdx-top h1{font:600 clamp(34px,4vw,48px)/1.2 'Noto Serif SC',Georgia,serif;letter-spacing:-.04em;margin:0}.cpdx-top .cpdx-cat{margin-left:2px}
+.cpdx-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
+.cpdx-bio{font-size:11px;line-height:1.9;color:var(--muted);margin:7px 0 6px;max-width:520px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.cpdx-bio.expanded{display:block;overflow:visible}
+.cpdx-bio-toggle{border:0;background:transparent;color:var(--accent);font-size:9px;padding:0;margin:0 0 8px;align-self:flex-start;display:none}
+.cpdx-bio-toggle.show{display:inline-flex}
+.cpdx-stats{display:flex;gap:24px;padding-top:10px;border-top:1px solid var(--line);max-width:420px}
+.cpdx-stat b{display:block;font:600 21px/1.1 'Noto Serif SC',Georgia,serif;color:var(--ink)}.cpdx-stat span{font-size:8.5px;color:var(--haze)}
+.cpdx-contact{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:9px;color:var(--haze);flex-wrap:wrap}
+.cpdx-contact-chip{border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted);background:var(--paper)}
+.cpdx-platforms{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;font-size:9px;color:var(--haze)}
+.cpdx-platforms em{font-style:normal;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:1px 7px;color:var(--muted)}
+.cpdx-preview{position:relative;height:176px;border-radius:9px;overflow:hidden;background:#e8dfd2;align-self:center}.cpdx-preview img{width:100%;height:100%;object-fit:cover;display:block}.cpdx-preview:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(25,21,18,.3),transparent 50%)}.cpdx-preview span{position:absolute;left:10px;bottom:9px;z-index:1;font-size:8px;letter-spacing:.1em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.cpdx-tabs-mount{border-top:1px solid var(--line);padding:0 23px}
+.cpdx-tabs-mount .cp-tabs{margin:0;border:0;padding:0;display:flex;overflow-x:auto;scrollbar-width:none}.cpdx-tabs-mount .cp-tabs::-webkit-scrollbar{display:none}.cpdx-tabs-mount .cp-tabs button{height:39px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-size:10.5px;padding:0 13px;white-space:nowrap}.cpdx-tabs-mount .cp-tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.cpdx-panels{margin-top:14px}
+.cp-layout-single{display:block!important}
+.cp-feature-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important}
+@media(max-width:980px){.cpdx-main{grid-template-columns:120px minmax(0,1fr)}.cpdx-preview{display:none}.cp-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:700px){.cpdx-main{grid-template-columns:1fr;gap:12px;padding:17px 16px 13px}.cpdx-avatar-wrap{flex-direction:row;align-items:center}.cpdx-avatar{width:82px;height:82px;border-width:3px;font-size:24px}.cpdx-top h1{font-size:31px}.cpdx-actions .cpdx-share{display:none}.cpdx-bio{font-size:10.5px}.cpdx-stats{gap:20px;max-width:none}.cpdx-stat b{font-size:18px}.cpdx-tabs-mount{padding:0 12px}.cpdx-tabs-mount .cp-tabs button{padding:0 10px;font-size:10px}.cp-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}}
+</style></head>
 <body>
   <nav class="navbar" id="navbar"></nav>
 
@@ -157,50 +186,49 @@
         const catLabel = circle.category ? (CIRCLE_CATEGORIES[circle.category] || '') : '';
         const platforms = (Array.isArray(circle.platforms) ? circle.platforms : []).filter(Boolean).slice(0, 6);
         const commissionOpen = circle.commissionStatus === 'open';
+        const headerSocialMap = { qq: 'QQ', qqGroup: 'QQ 群', wechat: '微信', weibo: '微博', bilibili: 'B站', website: '网站', custom: '链接' };
+        const headerContacts = circle.socialLinks
+          ? Object.entries(circle.socialLinks).filter(([k, v]) => v && !['contactLabel', 'websiteLabel'].includes(k))
+          : [];
+        const headerContactHtml = headerContacts.length
+          ? headerContacts.map(([key, value]) => {
+              const label = key === 'website' ? (circle.socialLinks.websiteLabel || headerSocialMap[key] || key) : (circle.socialLinks.contactLabel || headerSocialMap[key] || key);
+              const body = String(value).startsWith('http')
+                ? `<a href="${escapeHtml(value)}" target="_blank" rel="noopener noreferrer">${escapeHtml(value)}</a>`
+                : `<b>${escapeHtml(value)}</b>`;
+              return `<span class="cpdx-contact-chip">${escapeHtml(label)}</span>${body}`;
+            }).join('')
+          : '<span class="cpdx-contact-chip">联系方式</span><b>暂未公开</b>';
         container.innerHTML = `
-          <div class="cp-page">
-          <div class="detail-breadcrumb cp-breadcrumb">
-            <a href="/circles.html">${t('nav.circles')}</a>
-            <span>›</span>
-            <span>${escapeHtml(circle.name)}</span>
-          </div>
-          <section class="cp-profile">
-            <div class="cp-cover ${coverIsAvatar ? 'is-avatar' : ''}">
-              ${cover ? `<img src="${escapeHtml(imgUrl(cover, 1200))}" alt="${escapeHtml(circle.name)}" loading="eager">` : ''}
-            </div>
-            <div class="cp-body">
-              <div class="cp-identity">
-                <div class="cp-avatar">
-                  ${circle.logo
-                    ? `<img src="${escapeHtml(imgUrl(circle.logo, 200))}" alt="${escapeHtml(circle.name)}">`
-                    : escapeHtml(circle.name.charAt(0))}
+          <div class="cpdx-wrap">
+            <div class="cpdx-crumb"><a href="/circles.html">${t('nav.circles')}</a><span>›</span><b>${escapeHtml(circle.name)}</b></div>
+            <section class="cpdx-profile">
+              <div class="cpdx-main">
+                <div class="cpdx-avatar-wrap">
+                  <div class="cpdx-avatar">${circle.logo ? `<img src="${escapeHtml(imgUrl(circle.logo, 240))}" alt="${escapeHtml(circle.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` : escapeHtml(circle.name.charAt(0))}</div>
                 </div>
-                <div class="cp-who">
-                  <h1>${escapeHtml(circle.name)}</h1>
-                  <div class="cp-badges">
-                    ${catLabel ? `<span class="cp-badge cat">${escapeHtml(catLabel)}</span>` : ''}
+                <div class="cpdx-info">
+                  <div class="cpdx-top">
+                    <h1>${escapeHtml(circle.name)}</h1>
+                    ${catLabel ? `<span class="cpdx-cat">${escapeHtml(catLabel)}</span>` : ''}
+                    <div class="cpdx-actions">${typeof renderFollowButton === 'function' ? renderFollowButton(circle.id, follows) : ''}${typeof renderShareButton === 'function' ? renderShareButton(circle.name, location.href) : ''}</div>
                   </div>
-                  ${circle.description ? `<p class="cp-bio">${nl2br(circle.description)}</p>` : ''}
-                  <div class="cp-quick">
-                    ${platforms.map(p => `<span class="cp-quick-item">${escapeHtml(p)}</span>`).join('')}
-                    <span class="cp-commission ${commissionOpen ? 'is-open' : 'is-closed'}">${commissionOpen ? '接稿中' : '暂不接稿'}</span>
+                  <p class="cpdx-bio" id="cpdxBio">${circle.description ? escapeHtml(circle.description) : '这位作者还没有填写简介。'}</p>
+                  <button type="button" class="cpdx-bio-toggle" id="cpdxBioToggle">展开</button>
+                  <div class="cpdx-stats">
+                    <div class="cpdx-stat"><b>${circleWorks.length}</b><span>作品</span></div>
+                    <div class="cpdx-stat"><b>${totalLikes}</b><span>喜爱</span></div>
+                    <div class="cpdx-stat"><b>${authorSeries.length}</b><span>作品系列</span></div>
+                    <div class="cpdx-stat"><b>${relatedProjects.length}</b><span>参与企划</span></div>
                   </div>
+                  <div class="cpdx-contact">${headerContactHtml}</div>
+                  <div class="cpdx-platforms"><span>活跃平台</span>${platforms.length ? platforms.map(p => `<em>${escapeHtml(p)}</em>`).join('') : '<em>暂未填写</em>'}</div>
                 </div>
-                <div class="cp-actions">
-                  ${typeof renderFollowButton === 'function' ? renderFollowButton(circle.id, follows) : ''}
-                  ${typeof renderShareButton === 'function' ? renderShareButton(circle.name, location.href) : ''}
-                </div>
+                <div class="cpdx-preview">${cover ? `<img src="${escapeHtml(imgUrl(cover, 640))}" alt="${escapeHtml(circle.name)}">` : ''}<span>精选作品 / ${escapeHtml((coverWork && workTitle(coverWork)) || '作者头像')}</span></div>
               </div>
-              <div class="cp-stats">
-                <div class="cp-stat"><b>${circleWorks.length}</b><span>作品</span></div>
-                <div class="cp-stat"><b>${totalLikes}</b><span>喜爱</span></div>
-                <div class="cp-stat"><b>${authorSeries.length}</b><span>作品系列</span></div>
-                <div class="cp-stat"><b>${relatedProjects.length}</b><span>参与企划</span></div>
-              </div>
-              <div id="circleTabsMount" class="cp-tabs-mount"></div>
-            </div>
-          </section>
-          <div id="circlePanelsMount"></div>
+              <div id="circleTabsMount" class="cpdx-tabs-mount"></div>
+            </section>
+            <div id="circlePanelsMount" class="cpdx-panels"></div>
           </div>
           <div class="detail-content" style="display:none;">
             <div class="detail-main">
@@ -312,6 +340,18 @@
           </div>
           </div>
         `;
+        const bioEl = document.getElementById('cpdxBio');
+        const bioToggle = document.getElementById('cpdxBioToggle');
+        if (bioEl && bioToggle && circle.description) {
+          const needsToggle = circle.description.length > 90 || bioEl.scrollHeight > bioEl.clientHeight + 4;
+          if (needsToggle) {
+            bioToggle.classList.add('show');
+            bioToggle.addEventListener('click', () => {
+              const expanded = bioEl.classList.toggle('expanded');
+              bioToggle.textContent = expanded ? '收起' : '展开';
+            });
+          }
+        }
         renderCircleWorks();
         const memberIdsForPage = circle.category === 'shetuan' && Array.isArray(circle.memberIds)
           ? circle.memberIds.map(String)
@@ -369,8 +409,8 @@
       const preferredSet = new Set(preferred.map(w => w.id));
       const defaultLiked = works.slice().sort((a, b) => (b.likes || 0) - (a.likes || 0));
       const featuredWorks = preferred.length
-        ? [...preferred, ...defaultLiked.filter(w => !preferredSet.has(w.id))].slice(0, 3)
-        : defaultLiked.slice(0, 3);
+        ? [...preferred, ...defaultLiked.filter(w => !preferredSet.has(w.id))].slice(0, 4)
+        : defaultLiked.slice(0, 4);
       const featuredHtml = featuredWorks.map((w, i) => `
         <a class="cp-work${i === 0 ? ' big' : ''}" href="/work-detail.html?id=${encodeURIComponent(w.id)}">
           ${w.images && w.images.length ? `<img src="${escapeHtml(imgUrl(w.images[0], 640))}" alt="${escapeHtml(workTitle(w))}" loading="lazy">` : '<span class="cp-work-placeholder">作品</span>'}
@@ -422,60 +462,12 @@
         : '';
       home.className = 'cl-tab-panel on cp-panel cp-home';
       const homeLayout = document.createElement('div');
-      homeLayout.className = 'cp-layout';
+      homeLayout.className = 'cp-layout cp-layout-single';
       const homeMain = document.createElement('div');
       homeMain.className = 'cp-main';
       homeMain.innerHTML = membersSection + featuredSection + seriesSection + updateSection;
-      const homeSide = document.createElement('aside');
-      homeSide.className = 'cp-side';
-      const platformList = (Array.isArray(circle.platforms) ? circle.platforms : []).filter(Boolean).slice(0, 8);
-      const commissionOpen = circle.commissionStatus === 'open';
-      const contactEntries = circle.socialLinks
-        ? Object.entries(circle.socialLinks).filter(([k, v]) => v && !['contactLabel', 'websiteLabel'].includes(k))
-        : [];
-      const socialNameMap = { qq: 'QQ', qqGroup: 'QQ 群', wechat: '微信', weibo: '微博', bilibili: 'B站', website: '网站', custom: '链接' };
-      const contactHtml = contactEntries.length
-        ? contactEntries.map(([key, value]) => {
-            const label = key === 'website'
-              ? (circle.socialLinks.websiteLabel || socialNameMap[key] || key)
-              : (circle.socialLinks.contactLabel || socialNameMap[key] || key);
-            return `<div class="cp-author-contact-row"><span>${escapeHtml(label)}</span>${String(value).startsWith('http')
-              ? `<a href="${escapeHtml(value)}" target="_blank" rel="noopener noreferrer">访问 →</a>`
-              : `<b>${escapeHtml(value)}</b>`}</div>`;
-          }).join('')
-        : '<div class="cp-author-empty">暂未公开联系方式</div>';
-      const authorCard = document.createElement('div');
-      authorCard.className = 'cp-aside-card cp-author-card';
-      authorCard.innerHTML = `
-        <div class="cp-author-head">
-          <h3>作者名片 <span>AUTHOR CARD</span></h3>
-          <span class="cp-commission ${commissionOpen ? 'is-open' : 'is-closed'}">${commissionOpen ? '接稿中' : '暂不接稿'}</span>
-        </div>
-        <p class="cp-author-bio">${circle.description ? nl2br(circle.description) : '这位作者还没有填写简介。'}</p>
-        <div class="cp-author-meta">
-          <div class="cp-author-row"><span>活跃平台</span><div class="cp-author-platforms">${platformList.length ? platformList.map(p => `<span>${escapeHtml(p)}</span>`).join('') : '<small>暂未填写</small>'}</div></div>
-          <div class="cp-author-row"><span>联系方式</span><div class="cp-author-contact">${contactHtml}</div></div>
-        </div>
-        ${commissionOpen ? `<div class="cp-commission-box is-open">
-          <div class="cp-commission-status"><i></i>接稿中</div>
-          <p>${escapeHtml(circle.commissionNote || '作者目前接受约稿，请联系作者沟通细节。')}</p>
-        </div>` : ''}`;
-      homeSide.appendChild(authorCard);
-      const info = document.createElement('div');
-      info.className = 'cp-aside-card cp-info-card';
-      info.innerHTML = `<h3>主页信息</h3>
-        <div class="cp-meta-row"><span>作品</span><b>${works.length} 件</b></div>
-        <div class="cp-meta-row"><span>作品系列</span><b>${seriesList.length} 个</b></div>
-        <div class="cp-meta-row"><span>参与活动</span><b>${events.length} 个</b></div>
-        <div class="cp-meta-row"><span>参与企划</span><b>${projects.length} 个</b></div>
-        <div class="cp-meta-row"><span>发布动态</span><b>${updates.length} 条</b></div>`;
-      homeSide.appendChild(info);
-      const mobileInfo = info.cloneNode(true);
-      mobileInfo.className = 'cp-aside-card cp-mobile-home-info';
       homeLayout.appendChild(homeMain);
-      homeLayout.appendChild(homeSide);
       home.appendChild(homeLayout);
-      home.appendChild(mobileInfo);
       panels.home = home;
 
       const worksPanel = document.createElement('div');
