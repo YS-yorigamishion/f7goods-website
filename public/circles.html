@@ -57,7 +57,7 @@
     <section class="cir-section cir-latest" id="latestCirclesSection">
       <div class="cir-section-head">
         <h2>最新更新的作者 <small>RECENTLY UPDATED</small></h2>
-        <p>最近有新作品发布的作者</p>
+        <p>最近有新作品发布的作者 <span class="cir-scroll-hint">横向滑动 →</span></p>
       </div>
       <div class="cl-author-grid" id="latestCirclesGrid"></div>
     </section>
@@ -280,7 +280,7 @@ function renderCircles() {
   const followedSet = new Set(followedIds);
   const latest = filtered.filter(c => (circleWorksCountMap[c.id] || 0) > 0).sort((a, b) =>
     (circleLatestWorkTimeMap[b.id] || 0) - (circleLatestWorkTimeMap[a.id] || 0)
-  ).slice(0, 4);
+  ).slice(0, 8);
   if (latestSection) latestSection.style.display = latest.length ? '' : 'none';
   if (latestGrid) latestGrid.innerHTML = latest.map(c => circleCardHtml(c, followedSet, true)).join('');
   grid.innerHTML = filtered.map(c => circleCardHtml(c, followedSet, false)).join('');
@@ -288,6 +288,32 @@ function renderCircles() {
 
     document.getElementById('searchInput').addEventListener('input', debounce(renderCircles));
     document.getElementById('sortSelect').addEventListener('change', renderCircles);
+
+    const latestScroll = document.getElementById('latestCirclesGrid');
+    if (latestScroll) {
+      let latestDown = false, latestStartX = 0, latestStartLeft = 0, latestMoved = false;
+      latestScroll.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        latestDown = true; latestMoved = false; latestStartX = e.clientX; latestStartLeft = latestScroll.scrollLeft;
+        latestScroll.classList.add('dragging');
+      });
+      latestScroll.addEventListener('pointermove', e => {
+        if (!latestDown) return;
+        const dx = e.clientX - latestStartX;
+        if (Math.abs(dx) > 4) {
+          latestMoved = true;
+          e.preventDefault();
+          latestScroll.scrollLeft = latestStartLeft - dx;
+        }
+      });
+      ['pointerup','pointerleave','pointercancel'].forEach(ev => latestScroll.addEventListener(ev, () => {
+        latestDown = false;
+        latestScroll.classList.remove('dragging');
+      }));
+      latestScroll.addEventListener('click', e => {
+        if (latestMoved) { e.preventDefault(); e.stopPropagation(); latestMoved = false; }
+      }, true);
+    }
 
     loadCircles();
 
