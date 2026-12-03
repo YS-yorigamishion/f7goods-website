@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const multer = require('multer');
@@ -1203,9 +1203,19 @@ app.put('/api/author/profile', authorAuthMiddleware, async (req, res) => {
   if (updates.showFeaturedWorks !== undefined) updates.showFeaturedWorks = updates.showFeaturedWorks === true;
   if (updates.platforms !== undefined) {
     const raw = Array.isArray(updates.platforms) ? updates.platforms : String(updates.platforms || '').split(/[,，、;；]+/);
-    updates.platforms = [...new Set(raw.map(p => String(p || '').trim()).filter(Boolean))].slice(0, 8);
-  }
-  if (updates.commissionStatus !== undefined) updates.commissionStatus = updates.commissionStatus === 'open' ? 'open' : 'closed';
+    const seen = new Set();
+    updates.platforms = raw.map(p => {
+      if (p && typeof p === 'object') {
+        return { name: String(p.name || '').trim().slice(0, 40), url: String(p.url || '').trim().slice(0, 600) };
+      }
+      return { name: String(p || '').trim().slice(0, 40), url: '' };
+    }).filter(p => p.name).filter(p => {
+      const key = p.name + '\n' + p.url;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).slice(0, 8);
+  }  if (updates.commissionStatus !== undefined) updates.commissionStatus = updates.commissionStatus === 'open' ? 'open' : 'closed';
   if (updates.commissionNote !== undefined) updates.commissionNote = String(updates.commissionNote || '').slice(0, 500);
   if (updates.seriesDisplayLimit !== undefined) {
     const n = Number(updates.seriesDisplayLimit);

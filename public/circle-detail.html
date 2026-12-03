@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -34,7 +34,7 @@
 .cpdx-contact{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:9px;color:var(--haze);flex-wrap:wrap}
 .cpdx-contact-chip{border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted);background:var(--paper);text-decoration:none}.cpdx-contact a.cpdx-contact-chip{color:var(--accent);border-color:rgba(217,79,92,.24);background:rgba(217,79,92,.05)}
 .cpdx-platforms{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;font-size:9px;color:var(--haze)}
-.cpdx-platforms em{font-style:normal;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:1px 7px;color:var(--muted)}.cpdx-commission-note{font-size:9px;line-height:1.7;color:var(--haze);margin-top:7px;padding-top:7px;border-top:1px dashed var(--line)}
+.cpdx-platforms em,.cpdx-platform{font-style:normal;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:1px 7px;color:var(--muted);text-decoration:none}.cpdx-platform:hover{color:var(--accent);border-color:rgba(217,79,92,.28)}.cpdx-commission-note{font-size:9px;line-height:1.7;color:var(--haze);margin-top:7px;padding-top:7px;border-top:1px dashed var(--line)}
 .cpdx-preview{position:relative;height:176px;border-radius:9px;overflow:hidden;background:#e8dfd2;align-self:center}.cpdx-preview img{width:100%;height:100%;object-fit:cover;display:block}.cpdx-preview:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(25,21,18,.3),transparent 50%)}.cpdx-preview span{position:absolute;left:10px;bottom:9px;z-index:1;font-size:8px;letter-spacing:.1em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35)}
 .cpdx-tabs-mount{border-top:1px solid var(--line);padding:0 23px}
 .cpdx-tabs-mount .cp-tabs{margin:0;border:0;padding:0;display:flex;overflow-x:auto;scrollbar-width:none}.cpdx-tabs-mount .cp-tabs::-webkit-scrollbar{display:none}.cpdx-tabs-mount .cp-tabs button{height:39px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-size:10.5px;padding:0 13px;white-space:nowrap}.cpdx-tabs-mount .cp-tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
@@ -184,7 +184,7 @@
         const totalWants = circleWorks.reduce((s, w) => s + (w.wants || 0), 0);
         const follows = circle.follows || 0;
         const catLabel = circle.category ? (CIRCLE_CATEGORIES[circle.category] || '') : '';
-        const platforms = (Array.isArray(circle.platforms) ? circle.platforms : []).filter(Boolean).slice(0, 6);
+        const platforms = (Array.isArray(circle.platforms) ? circle.platforms : []).map(p => typeof p === 'string' ? { name: p, url: '' } : { name: String(p?.name || ''), url: String(p?.url || '') }).filter(p => p.name).slice(0, 8);
         const commissionOpen = circle.commissionStatus === 'open';
         const headerSocialMap = { qq: 'QQ', qqGroup: 'QQ 群', wechat: '微信', weibo: '微博', bilibili: 'B站', website: '网站', custom: '链接' };
         const headerContacts = circle.socialLinks
@@ -224,7 +224,7 @@
                   </div>
                   <div class="cpdx-contact">${headerContactHtml}</div>
                   ${commissionOpen && circle.commissionNote ? `<div class="cpdx-commission-note">接稿说明：${escapeHtml(circle.commissionNote)}</div>` : ''}
-                  <div class="cpdx-platforms"><span>活跃平台</span>${platforms.length ? platforms.map(p => `<em>${escapeHtml(p)}</em>`).join('') : '<em>暂未填写</em>'}</div>
+                  <div class="cpdx-platforms"><span>活跃平台</span>${platforms.length ? platforms.map(p => /^https?:\/\//i.test(p.url) ? `<a class="cpdx-platform" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.name)} ↗</a>` : `<em>${escapeHtml(p.name)}</em>`).join('') : '<em>暂未填写</em>'}</div>
                 </div>
                 <div class="cpdx-preview">${cover ? `<img src="${escapeHtml(imgUrl(cover, 640))}" alt="${escapeHtml(circle.name)}">` : ''}<span>精选作品 / ${escapeHtml((coverWork && workTitle(coverWork)) || '作者头像')}</span></div>
               </div>

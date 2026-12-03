@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -137,7 +137,14 @@
       opacity: 0.75;
     }
   </style>
-</head>
+<style>
+.aps-platform-rows{display:flex;flex-direction:column;gap:6px}
+.aps-platform-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) 30px;gap:6px;align-items:center}
+.aps-platform-row .form-input{height:34px;font-size:12px;padding:0 9px}
+.aps-platform-del{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--haze);font-size:15px;line-height:1}
+.aps-platform-del:hover{color:var(--accent);border-color:rgba(217,79,92,.3)}
+@media(max-width:600px){.aps-platform-row{grid-template-columns:1fr 1fr 28px}.aps-platform-row .form-input{font-size:11px}}
+</style></head>
 <body>
   <!-- Auth Screen -->
   <div id="authScreen" class="auth-page">
@@ -386,9 +393,9 @@
               <div class="form-row">
                 <div class="form-group">
                   <label>活跃平台</label>
-                  <div class="tag-chip-box" id="pPlatformsBox" data-for="pPlatforms" data-placeholder="输入平台后回车"></div>
-                  <input type="hidden" id="pPlatforms">
-                  <div class="tag-chip-hint">输入平台后按回车添加，退格删除上一个</div>
+                  <div class="aps-platform-rows" id="pPlatformRows"></div>
+                  <button type="button" class="btn btn-small" style="margin-top:7px;" onclick="addPlatformRow()">+ 添加平台</button>
+                  <div class="tag-chip-hint">可添加多个平台。显示名称会展示给访客；填写链接后，点击平台名称可跳转。</div>
                 </div>
                 <div class="form-group">
                   <label>接稿状态</label>
@@ -1465,10 +1472,7 @@
 
       document.getElementById('pName').value = authorProfile.name || '';
       document.getElementById('pDesc').value = authorProfile.description || '';
-      document.getElementById('pPlatforms').value = Array.isArray(authorProfile.platforms) ? authorProfile.platforms.join(', ') : '';
-      const platformsBox = document.getElementById('pPlatformsBox');
-      initTagChipBox(platformsBox);
-      setTagChipValues(platformsBox, document.getElementById('pPlatforms').value);
+      renderPlatformRows(authorProfile.platforms);
       document.getElementById('pCommissionStatus').value = authorProfile.commissionStatus === 'open' ? 'open' : 'closed';
       document.getElementById('pCommissionNote').value = authorProfile.commissionNote || '';
 
@@ -1502,13 +1506,52 @@
       updateProfilePreview();
     }
 
+    function normalizePlatformEntries(list) {
+      return (Array.isArray(list) ? list : []).map(p => typeof p === 'string'
+        ? { name: String(p || '').trim(), url: '' }
+        : { name: String(p?.name || '').trim(), url: String(p?.url || '').trim() }
+      ).filter(p => p.name).slice(0, 8);
+    }
+
+    function platformRowHtml(p = {}) {
+      return `<div class="aps-platform-row">
+        <input class="form-input" data-platform-name placeholder="平台名称，如 Lofter" value="${escapeHtml(p.name || '')}" oninput="updateProfilePreview()">
+        <input class="form-input" data-platform-url placeholder="https://...（可选）" value="${escapeHtml(p.url || '')}" oninput="updateProfilePreview()">
+        <button type="button" class="aps-platform-del" aria-label="删除平台" onclick="this.closest('.aps-platform-row').remove();updateProfilePreview()">×</button>
+      </div>`;
+    }
+
+    function renderPlatformRows(list) {
+      const box = document.getElementById('pPlatformRows');
+      if (!box) return;
+      const entries = normalizePlatformEntries(list);
+      box.innerHTML = entries.length ? entries.map(platformRowHtml).join('') : platformRowHtml();
+    }
+
+    function addPlatformRow(data = {}) {
+      const box = document.getElementById('pPlatformRows');
+      if (!box) return;
+      box.insertAdjacentHTML('beforeend', platformRowHtml(data));
+      const rows = box.querySelectorAll('.aps-platform-row');
+      if (rows.length > 8) rows[rows.length - 1].remove();
+      updateProfilePreview();
+    }
+
+    function collectPlatformRows() {
+      const box = document.getElementById('pPlatformRows');
+      if (!box) return [];
+      return [...box.querySelectorAll('.aps-platform-row')].map(row => ({
+        name: (row.querySelector('[data-platform-name]')?.value || '').trim(),
+        url: (row.querySelector('[data-platform-url]')?.value || '').trim()
+      })).filter(p => p.name).slice(0, 8);
+    }
     function updateProfilePreview() {
       const name = document.getElementById('pName')?.value || '作者名称';
       const desc = document.getElementById('pDesc')?.value || '作者简介会显示在这里。';
       const catSelect = document.getElementById('pCategory');
       const category = catSelect?.options[catSelect.selectedIndex]?.textContent || '个人作者';
-      const platformsBoxEl = document.getElementById('pPlatformsBox');
-      const platforms = platformsBoxEl ? getTagChipValuesFromBox(platformsBoxEl).filter(Boolean) : [];
+      const platformEntries = collectPlatformRows();
+      const platforms = platformEntries.map(p => p.name).filter(Boolean);
       const open = document.getElementById('pCommissionStatus')?.value === 'open';
       const note = document.getElementById('pCommissionNote')?.value || '';
       const contactType = document.getElementById('pContactType');
@@ -1560,8 +1603,6 @@
 
     // Save profile
     async function saveProfile() {
-      const platformsBox = document.getElementById('pPlatformsBox');
-      if (platformsBox) commitPendingTag(platformsBox, true);
       const contactType = document.getElementById('pContactType').value;
       const contactValue = document.getElementById('pContactValue').value;
       const socialLinks = {
@@ -1583,7 +1624,7 @@
         category,
         description: document.getElementById('pDesc').value,
         socialLinks,
-        platforms: document.getElementById('pPlatforms').value.split(/[,，、;；]+/).map(p => p.trim()).filter(Boolean),
+        platforms: collectPlatformRows(),
         commissionStatus: document.getElementById('pCommissionStatus').value === 'open' ? 'open' : 'closed',
         commissionNote: document.getElementById('pCommissionNote').value,
         logo: document.querySelector('#pLogoPreview img')?.src || '',
