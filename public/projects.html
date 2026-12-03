@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -141,9 +141,7 @@
       <span id="pageTitle" style="display:none"></span>
       <span id="pageSubtitle" style="display:none"></span>
 
-      <div id="pinnedProjectMount"></div>
-
-            <div class="prjf-toolbar">
+      <div class="prjf-toolbar">
         <div class="prjf-top"><div class="prjf-filters" id="statusFilters"></div><button type="button" class="prjf-follow" id="followFilterBtn" onclick="toggleFollowFilter()">关注</button></div>
         <div class="prjf-bottom">
           <label class="prjf-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="searchInput" placeholder="搜索企划、作者…"></label>
@@ -151,6 +149,8 @@
           <select class="prjf-select" id="sortSelect"><option value="order">综合排序</option><option value="date-desc">开始日期 ↓ 新→旧</option><option value="date-asc">开始日期 ↑ 旧→新</option><option value="name-asc">名称 A→Z</option><option value="progress-desc">进度 ↓</option></select>
         </div>
       </div>
+
+      <div id="pinnedProjectMount"></div>
 
       <section class="prjx-section" id="projectsSection">
         <div class="prjx-sec-head"><h2>企划档案</h2><div class="prjx-sec-meta"><span id="projectShowCount">共 0 个企划</span><a class="prjx-viewall" id="projectsViewAll" href="#">查看全部 →</a></div></div>
