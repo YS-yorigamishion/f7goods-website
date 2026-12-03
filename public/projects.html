@@ -185,7 +185,6 @@ function projectCardHtml(item) {
       <div class="prj-body">
         <h3>${escapeHtml(item.name)}</h3>
         <div class="prj-meta">系列周边 · ${owner ? escapeHtml(owner.name) : '未知作者'} · ${(item.works || []).length} 件</div>
-        <p class="prj-desc">${(item.works || []).slice(0, 3).map(w => escapeHtml(workTitle(w))).join(' · ') || '作品系列'}</p>
         ${tags.length ? `<div class="prj-tags">${tags.map(tg => `<span class="tag" role="link" tabindex="0" data-tag="${escapeHtml(tg)}" onclick="event.preventDefault();event.stopPropagation();goTag(this.dataset.tag)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();goTag(this.dataset.tag)}">${escapeHtml(tg)}</span>`).join('')}</div>` : ''}
         <div class="prj-foot"><span>${(item.works || []).length} 件作品</span><span class="go">查看系列 →</span></div>
       </div>
