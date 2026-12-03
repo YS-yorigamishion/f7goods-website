@@ -1,4 +1,4 @@
-/* ===== f7goods Design System 鈥?鏃ュ紡娓呴€?===== */
+﻿/* ===== f7goods Design System 鈥?鏃ュ紡娓呴€?===== */
 :root {
   /* Canonical tokens (DESIGN.md) */
   --ink: #22201E;
@@ -5965,4 +5965,4 @@ body{font-size:17px}
 
 /* 同人作者：按视口宽度调整作者卡片列数 */
 .main-content.cir-page{max-width:min(1500px,calc(100vw - 200px))}
-@media(min-width:901px){.cir-all .cl-author-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:12px!important}}
+@media(min-width:901px){.cir-all .cl-author-grid{grid-template-columns:repeat(auto-fill,minmax(208px,1fr))!important;gap:10px!important}}
