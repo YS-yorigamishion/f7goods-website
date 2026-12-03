@@ -73,6 +73,23 @@
     .prjx-search svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7;flex:0 0 12px}
     .prjx-search input{width:100%;min-width:0;border:0;background:transparent;outline:0;font-size:9px;color:var(--ink);padding:0}
 
+    .prjf-toolbar{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px 11px;margin-bottom:20px;box-shadow:0 5px 18px rgba(58,48,39,.035)}
+    .prjf-top{display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--line);padding-bottom:8px}
+    .prjf-filters{display:flex;align-items:center;gap:3px;min-width:0;overflow-x:auto;flex:1;flex-wrap:nowrap;scrollbar-width:none}
+    .prjf-filters::-webkit-scrollbar{display:none}
+    .prjf-chip{flex:0 0 auto;border:1px solid transparent;background:transparent;border-radius:999px;padding:5px 11px;font:inherit;font-size:10.5px;color:var(--muted);white-space:nowrap;cursor:pointer}
+    .prjf-chip:hover{background:var(--paper);color:var(--ink)}
+    .prjf-chip.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(217,79,92,.18)}
+    .prjf-chip b{font-size:8px;font-weight:500;margin-left:2px;opacity:.78}
+    .prjf-follow{flex:0 0 auto;margin-left:auto;border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 10px;color:var(--haze);font-size:10px}
+    .prjf-follow:hover,.prjf-follow.active{border-color:rgba(217,79,92,.3);color:var(--accent)}
+    .prjf-follow.active{background:rgba(217,79,92,.08);font-weight:600}
+    .prjf-bottom{display:flex;align-items:center;gap:8px;padding-top:8px}
+    .prjf-search{display:flex;align-items:center;gap:7px;flex:1;min-width:0;height:32px;border:1px solid var(--line);border-radius:999px;background:var(--paper);padding:0 11px;color:var(--haze)}
+    .prjf-search svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;flex:0 0 13px}
+    .prjf-search input{ width:100%;min-width:0;border:0;background:transparent;outline:0;font-size:10.5px;color:var(--ink);padding:0}
+    .prjf-select{flex:0 0 auto;height:32px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 10px;font-size:10px;color:var(--muted);max-width:150px}
+    @media(max-width:700px){.prjf-toolbar{padding:8px 8px 9px;border-radius:10px;margin-bottom:16px}.prjf-top{gap:0;padding-bottom:7px}.prjf-filters{gap:2px}.prjf-chip{padding:5px 9px;font-size:10px}.prjf-follow{font-size:9px;padding:4px 8px}.prjf-bottom{gap:6px;padding-top:7px}.prjf-search{height:30px;flex:1 1 120px}.prjf-select{height:30px;padding:0 8px;font-size:9px;max-width:105px}}
     .prjx-sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:22px 0 11px}
     .prjx-sec-head h2{position:relative;font:600 21px 'Noto Serif SC',Georgia,serif;margin:0}
     .prjx-sec-head h2:before{content:'';position:absolute;left:-14px;top:.72em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
@@ -137,13 +154,12 @@
 
       <div id="pinnedProjectMount"></div>
 
-      <div class="prjx-deck">
-        <div class="prjx-status"><span class="prjx-label">状态</span><div class="prjx-status-tabs" id="statusFilters"></div></div>
-        <div class="prjx-tools">
-          <label class="prjx-select"><span>分类</span><select id="categorySelect"></select><svg viewBox="0 0 12 12"><path d="m2 4 4 4 4-4"/></svg></label>
-          <label class="prjx-select"><span>排序</span><select id="sortSelect"><option value="order">综合排序</option><option value="date-desc">开始日期 ↓ 新→旧</option><option value="date-asc">开始日期 ↑ 旧→新</option><option value="name-asc">名称 A→Z</option><option value="progress-desc">进度 ↓</option></select><svg viewBox="0 0 12 12"><path d="m2 4 4 4 4-4"/></svg></label>
-          <button type="button" class="prjx-follow" id="followFilterBtn" onclick="toggleFollowFilter()">关注</button>
-          <label class="prjx-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="searchInput" placeholder="搜索企划、作者…"></label>
+            <div class="prjf-toolbar">
+        <div class="prjf-top"><div class="prjf-filters" id="statusFilters"></div><button type="button" class="prjf-follow" id="followFilterBtn" onclick="toggleFollowFilter()">关注</button></div>
+        <div class="prjf-bottom">
+          <label class="prjf-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="searchInput" placeholder="搜索企划、作者…"></label>
+          <select class="prjf-select" id="categorySelect"></select>
+          <select class="prjf-select" id="sortSelect"><option value="order">综合排序</option><option value="date-desc">开始日期 ↓ 新→旧</option><option value="date-asc">开始日期 ↑ 旧→新</option><option value="name-asc">名称 A→Z</option><option value="progress-desc">进度 ↓</option></select>
         </div>
       </div>
 
@@ -306,8 +322,8 @@
       const statusContainer = document.getElementById('statusFilters');
       const items = [...allProjects, ...allSeries];
       const countFor = (id) => id === 'all' ? items.length : items.filter(x => (x.status || 'zhaomuzhong') === id).length;
-      statusContainer.innerHTML = `<button type="button" class="prjx-tab${currentStatus === 'all' ? ' active' : ''}" data-status="all">全部 <b>${countFor('all')}</b></button>` +
-        PROJECT_STATUS_ORDERED.filter(s => countFor(s.id) > 0).map(s => `<button type="button" class="prjx-tab${currentStatus === s.id ? ' active' : ''}" data-status="${escapeHtml(s.id)}">${escapeHtml(tCat(s))} <b>${countFor(s.id)}</b></button>`).join('');
+      statusContainer.innerHTML = `<button type="button" class="prjf-chip${currentStatus === 'all' ? ' active' : ''}" data-status="all">全部 <b>${countFor('all')}</b></button>` +
+        PROJECT_STATUS_ORDERED.filter(s => countFor(s.id) > 0).map(s => `<button type="button" class="prjf-chip${currentStatus === s.id ? ' active' : ''}" data-status="${escapeHtml(s.id)}">${escapeHtml(tCat(s))} <b>${countFor(s.id)}</b></button>`).join('');
 
       const catSelect = document.getElementById('categorySelect');
       catSelect.innerHTML = `<option value="all">${escapeHtml(t('common.allCategories'))}</option>` +
@@ -317,7 +333,7 @@
       statusContainer.querySelectorAll('[data-status]').forEach(btn => {
         btn.addEventListener('click', () => {
           currentStatus = btn.dataset.status;
-          statusContainer.querySelectorAll('.prjx-tab').forEach(b => b.classList.toggle('active', b === btn));
+          statusContainer.querySelectorAll('.prjf-chip').forEach(b => b.classList.toggle('active', b === btn));
           renderProjects();
         });
       });

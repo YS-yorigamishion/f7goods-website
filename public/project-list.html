@@ -137,13 +137,12 @@
       <header class="prjl-head">
         <div><div class="prjl-kicker">企划索引 / 全部</div><h1 id="pageTitle">全部企划</h1><p id="pageSubtitle">共 0 个企划</p></div>
       </header>
-      <div class="prjx-deck">
-        <div class="prjx-status"><span class="prjx-label">状态</span><div class="prjx-status-tabs" id="statusFilters"></div></div>
-        <div class="prjx-tools">
-          <label class="prjx-select" id="categoryWrap"><span>分类</span><select id="categorySelect"></select><svg viewBox="0 0 12 12"><path d="m2 4 4 4 4-4"/></svg></label>
-          <label class="prjx-select"><span>排序</span><select id="sortSelect"><option value="order">综合排序</option><option value="date-desc">开始日期 ↓ 新→旧</option><option value="date-asc">开始日期 ↑ 旧→新</option><option value="name-asc">名称 A→Z</option><option value="progress-desc">进度 ↓</option></select><svg viewBox="0 0 12 12"><path d="m2 4 4 4 4-4"/></svg></label>
-          <button type="button" class="prjx-follow" id="followFilterBtn">关注</button>
-          <label class="prjx-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="searchInput" placeholder="搜索企划、作者…"></label>
+            <div class="prjf-toolbar">
+        <div class="prjf-top"><div class="prjf-filters" id="statusFilters"></div><button type="button" class="prjf-follow" id="followFilterBtn">关注</button></div>
+        <div class="prjf-bottom">
+          <label class="prjf-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="searchInput" placeholder="搜索企划、作者…"></label>
+          <select class="prjf-select" id="categorySelect"></select>
+          <select class="prjf-select" id="sortSelect"><option value="order">综合排序</option><option value="date-desc">开始日期 ↓ 新→旧</option><option value="date-asc">开始日期 ↑ 旧→新</option><option value="name-asc">名称 A→Z</option><option value="progress-desc">进度 ↓</option></select>
         </div>
       </div>
       <div id="listGrid" class="prjx-project-grid"><div class="prjx-skel"></div><div class="prjx-skel"></div></div>
@@ -211,19 +210,19 @@
     const source = type === 'series' ? allSeries : allProjects;
     const countFor = id => id === 'all' ? source.length : source.filter(x => (x.status || 'zhaomuzhong') === id).length;
     document.getElementById('statusFilters').innerHTML =
-      `<button type="button" class="prjx-tab${currentStatus === 'all' ? ' active' : ''}" data-status="all">全部 <b>${countFor('all')}</b></button>` +
-      PROJECT_STATUS_ORDERED.filter(s => countFor(s.id) > 0).map(s => `<button type="button" class="prjx-tab${currentStatus === s.id ? ' active' : ''}" data-status="${escapeHtml(s.id)}">${escapeHtml(tCat(s))} <b>${countFor(s.id)}</b></button>`).join('');
+      `<button type="button" class="prjf-chip${currentStatus === 'all' ? ' active' : ''}" data-status="all">全部 <b>${countFor('all')}</b></button>` +
+      PROJECT_STATUS_ORDERED.filter(s => countFor(s.id) > 0).map(s => `<button type="button" class="prjf-chip${currentStatus === s.id ? ' active' : ''}" data-status="${escapeHtml(s.id)}">${escapeHtml(tCat(s))} <b>${countFor(s.id)}</b></button>`).join('');
     document.querySelectorAll('#statusFilters [data-status]').forEach(btn => btn.addEventListener('click', () => {
       currentStatus = btn.dataset.status; currentPage = 1; updateUrl(); buildFilters(); render();
     }));
 
-    const catWrap = document.getElementById('categoryWrap');
+    
     const catSelect = document.getElementById('categorySelect');
     if (type === 'series') {
-      catWrap.style.display = 'none';
+      catSelect.style.display = 'none';
       currentCategory = 'all';
     } else {
-      catWrap.style.display = '';
+      catSelect.style.display = '';
       catSelect.innerHTML = `<option value="all">${escapeHtml(t('common.allCategories'))}</option>` + PROJECT_CATEGORIES_ORDERED.map(c => `<option value="${escapeHtml(c.id)}"${currentCategory === c.id ? ' selected' : ''}>${escapeHtml(tCat(c))}</option>`).join('');
       catSelect.value = currentCategory;
       catSelect.addEventListener('change', () => { currentCategory = catSelect.value; currentPage = 1; updateUrl(); render(); });
