@@ -5962,3 +5962,7 @@ body{font-size:17px}
 .cir-latest .cl-author-grid{display:flex!important;grid-template-columns:none!important;flex-wrap:nowrap!important;gap:13px!important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;cursor:grab}.cir-latest .cl-author-grid::-webkit-scrollbar{display:none}.cir-latest .cl-author-grid.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}.cir-latest .cl-author-grid .cl-author-card{flex:0 0 292px!important;width:292px!important;height:auto!important;scroll-snap-align:start}.cir-scroll-hint{display:inline-block;margin-left:6px;color:var(--accent);white-space:nowrap}
 @media(max-width:900px){.cir-latest .cl-author-grid{gap:10px!important}.cir-latest .cl-author-grid .cl-author-card{flex-basis:270px!important;width:270px!important}}
 @media(max-width:600px){.cir-latest .cl-author-grid{gap:9px!important;padding-bottom:6px}.cir-latest .cl-author-grid .cl-author-card{flex-basis:248px!important;width:248px!important}.cir-scroll-hint{display:none}}
+
+/* 同人作者：按视口宽度调整作者卡片列数 */
+.main-content.cir-page{max-width:min(1500px,calc(100vw - 200px))}
+@media(min-width:901px){.cir-all .cl-author-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:12px!important}}
