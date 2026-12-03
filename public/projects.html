@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -136,19 +136,8 @@
 
   <main class="main-content projects-page">
     <div class="prjx-wrap">
-      <header class="prjx-head">
-        <div>
-          <div class="prjx-head-line">企划索引 / 2026</div>
-          <h1 id="heroTitle" class="settings-pending" data-i18n="projects.heroTitle">同人企划</h1>
-          <p id="heroSubtitle" class="settings-pending" data-i18n="projects.heroSubtitle">同人创作、招募与周边的项目合集。</p>
-        </div>
-        <div class="prjx-stats">
-          <div class="prjx-stat"><b id="projectTotalCount">0</b><span>企划与系列</span></div>
-          <div class="prjx-stat"><b id="projectRecruitingCount">0</b><span>招募中</span></div>
-          <div class="prjx-stat"><b id="projectPinnedCount">0</b><span>置顶</span></div>
-          <div class="prjx-stat"><b id="projectWorksCount">0</b><span>关联周边</span></div>
-        </div>
-      </header>
+      <h1 class="sr-only settings-pending" id="heroTitle" data-i18n="projects.heroTitle">同人企划</h1>
+      <p class="sr-only settings-pending" id="heroSubtitle" data-i18n="projects.heroSubtitle">同人创作、招募与周边的项目合集。</p>
       <span id="pageTitle" style="display:none"></span>
       <span id="pageSubtitle" style="display:none"></span>
 
@@ -398,10 +387,14 @@
       const allItems = [...allProjects, ...allSeries];
       const recruiting = allItems.filter(x => (x.status || 'zhaomuzhong') === 'zhaomuzhong').length;
       const relatedWorks = allSeries.reduce((n, s) => n + (s.works || []).length, 0) + allProjects.reduce((n, p) => n + (p.works || []).length, 0);
-      document.getElementById('projectTotalCount').textContent = allItems.length;
-      document.getElementById('projectRecruitingCount').textContent = recruiting;
-      document.getElementById('projectPinnedCount').textContent = allProjects.filter(p => p.pinned).length;
-      document.getElementById('projectWorksCount').textContent = relatedWorks;
+      const totalStat = document.getElementById('projectTotalCount');
+      if (totalStat) totalStat.textContent = allItems.length;
+      const recruitingStat = document.getElementById('projectRecruitingCount');
+      if (recruitingStat) recruitingStat.textContent = recruiting;
+      const pinnedStat = document.getElementById('projectPinnedCount');
+      if (pinnedStat) pinnedStat.textContent = allProjects.filter(p => p.pinned).length;
+      const worksStat = document.getElementById('projectWorksCount');
+      if (worksStat) worksStat.textContent = relatedWorks;
 
       const isMobile = window.matchMedia('(max-width: 700px)').matches;
       const projectLimit = isMobile ? 4 : 8;
