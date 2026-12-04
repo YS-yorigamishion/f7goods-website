@@ -856,9 +856,8 @@
       const odSearch = document.getElementById('odSearch');
       if (odSearch) odSearch.addEventListener('input', applyOnlyModeSearch);
       bindOnlyPaneClicks(document.getElementById('odWorksGrid'));
-      setOnlyMode('booth');      renderOnlyCartUI();
-      document.getElementById('onlyCartBar').style.display = 'flex';
-      document.body.classList.add('has-only-cart');
+      setOnlyMode('booth');
+      renderOnlyCartUI();
       const claimOverlay = document.getElementById('claimOverlay');
       document.getElementById('claimClose')?.addEventListener('click', closeClaimDialog);
       claimOverlay?.addEventListener('click', e => { if (e.target === claimOverlay) closeClaimDialog(); });
@@ -1409,6 +1408,9 @@
       const odT = document.getElementById('odTotal');
       if (odC) odC.textContent = count;
       if (odT) odT.textContent = money(total);
+      const cartBar = document.getElementById('onlyCartBar');
+      if (cartBar) cartBar.style.display = count > 0 ? 'flex' : 'none';
+      document.body.classList.toggle('has-only-cart', count > 0);
       if (hint) {
         if (!count) {
           hint.textContent = tText('only.cartHint', '把要买的周边加进现场清单');
