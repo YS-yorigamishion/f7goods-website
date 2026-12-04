@@ -124,8 +124,9 @@
         const allTags = [...new Set([...(project.tags || []), ...relatedWorks.flatMap(w => w.tags || [])])];
         const heroTagSeen = new Set();
         const heroTags = [catLabel, ...(project.tags || [])].map(tg => String(tg || '').trim()).filter(tg => {
-          if (!tg || tg === statusLabel || heroTagSeen.has(tg)) return false;
-          heroTagSeen.add(tg); return true;
+          const key = tg.replace(/[\s\u200b-\u200d\ufeff]/g, '').toLowerCase();
+          if (!key || tg === statusLabel || heroTagSeen.has(key)) return false;
+          heroTagSeen.add(key); return true;
         }).slice(0, 4);
         const sectionNav = [
           ['pd-about', '企划简介'],
