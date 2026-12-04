@@ -3538,7 +3538,11 @@
       if (oldAutoTag && !same(oldAutoTag, newAutoTag)) {
         tags = tags.filter(t => !same(t, oldAutoTag));
       }
-      if (newAutoTag && !tags.some(t => same(t, newAutoTag))) tags.push(newAutoTag);
+      // Only add the category tag when creating a work or when the category actually changed.
+      // Otherwise deleting the auto-added category tag would immediately re-add it on save.
+      if (newAutoTag && (!oldAutoTag || !same(oldAutoTag, newAutoTag)) && !tags.some(t => same(t, newAutoTag))) {
+        tags.push(newAutoTag);
+      }
       const tagCategories = {};
       const tagOverrides = window._wfTagCatOverrides || {};
       tags.forEach(tag => {
