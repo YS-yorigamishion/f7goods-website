@@ -3252,7 +3252,9 @@
       const isFree = priceValue === '无料' || priceValue === '免费';
       const images = Array.isArray(w.images) ? w.images : [];
       const moreImages = Array.isArray(w.moreImages) ? w.moreImages : [];
-      const image3D = typeof w.image3D === 'string' ? w.image3D : '';
+      const images3D = Array.isArray(w.images3D) && w.images3D.length
+        ? w.images3D.filter(Boolean)
+        : (w.image3D ? [w.image3D] : []);
       const imageCard = (src, extraClass = '') => `<div class="wf-img-card ${extraClass}"><img src="${escapeHtml(src)}" alt=""><button type="button" aria-label="移除图片" onclick="this.parentElement.remove()">&times;</button></div>`;
       const catLabel = (CATEGORIES[selectedCategory] || selectedCategory || '');
       const statusLabel = (STATUS_LABELS[selectedStatus] || selectedStatus || '');
@@ -3285,11 +3287,11 @@
             <div class="wf-pane-label">更多图片 <em>选填</em></div>
             <div id="wfMoreImagesPreview" class="wf-more-list">${moreImages.map(img => imageCard(img)).join('')}</div>
             <button type="button" class="wf-add-more" onclick="openAuthorImageLib('wfMoreImagesPreview')">＋ 添加更多图片</button>
-            <div class="wf-pane-label">3D 预览图 <em>选填</em></div>
-            <div id="wf3DPreview" class="wf-image-list">${image3D ? imageCard(image3D, 'is-cover') : ''}</div>
-            <div id="wf3DEmpty" class="wf-image-empty" style="${image3D ? 'display:none;' : ''}"><span>＋</span><b>选择 3D 预览图</b><small>建议透明背景、正面平铺</small></div>
-            <div class="wf-image-actions"><button type="button" class="wf-small-btn" onclick="openAuthorImageLib('wf3DPreview', true)">从图片库选择</button><span>没有时使用封面图</span></div>
-            <div class="wf-tag-hint">3D 预览优先使用这张图；未设置时回退到正常封面。透明背景或正面平铺效果更好。</div>
+            <div class="wf-pane-label">3D 预览图（可多张） <em>选填</em></div>
+            <div id="wf3DPreview" class="wf-image-list">${images3D.map((img, i) => imageCard(img, i === 0 ? 'is-cover' : '')).join('')}</div>
+            <div id="wf3DEmpty" class="wf-image-empty" style="${images3D.length ? 'display:none;' : ''}"><span>＋</span><b>选择 3D 预览图</b><small>建议透明背景、正面平铺</small></div>
+            <div class="wf-image-actions"><button type="button" class="wf-small-btn" onclick="openAuthorImageLib('wf3DPreview')">从图片库选择</button><span>第一张为默认，没有时使用封面图</span></div>
+            <div class="wf-tag-hint">3D 预览按上传顺序展示，第一张为默认；未设置时回退到正常封面。透明背景、正面平铺效果更好。</div>
             <div class="wf-pane-label">前台预览</div>
             <div class="wf-live-card">
               <div class="wf-live-cover">${coverSrc ? `<img id="wfLiveCover" src="${escapeHtml(coverSrc)}" alt="">` : '<div id="wfLiveCover" class="wf-live-placeholder">封面</div>'}<span class="wf-live-state" id="wfLiveState">${escapeHtml(statusLabel)}</span></div>
@@ -3556,6 +3558,7 @@
         description: document.getElementById('wfDesc').value,
         images: [...document.querySelectorAll('#wfImagesPreview img')].map(img => img.src),
         moreImages: [...document.querySelectorAll('#wfMoreImagesPreview img')].map(img => img.src),
+        images3D: [...document.querySelectorAll('#wf3DPreview img')].map(img => img.src),
         image3D: document.querySelector('#wf3DPreview img')?.src || '',
         socialLinks,
         relatedProjects: selectedProjectIds,
