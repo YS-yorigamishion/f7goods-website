@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -198,7 +198,7 @@
               }
               return `<span class="cpdx-meta-chip"><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b></span>`;
             }).join('')
-          : '<span class="cpdx-contact-chip">联系方式</span><b>暂未公开</b>';
+          : '<span class="cpdx-meta-chip"><span>联系方式</span><b>暂未公开</b></span>';
         container.innerHTML = `
           <div class="cpdx-wrap">
             <div class="cpdx-crumb"><a href="/circles.html">${t('nav.circles')}</a><span>›</span><b>${escapeHtml(circle.name)}</b></div>
