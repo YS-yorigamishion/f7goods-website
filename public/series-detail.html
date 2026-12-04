@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
@@ -8,7 +8,18 @@
 <link rel="stylesheet" href="/css/style.css?v=20261118n">
 <script src="/js/api.js?v=20261202a"></script>
 <script src="/js/i18n.js?v=20261118n"></script>
-</head>
+<style>
+.sdx-wrap{max-width:1120px;margin:0 auto}
+.sdx-crumb{font-size:10px;color:var(--haze);display:flex;align-items:center;gap:7px;margin-bottom:13px}.sdx-crumb span{color:var(--line-strong)}.sdx-crumb b{font-weight:500;color:var(--muted)}
+.sdx-hero{display:grid;grid-template-columns:1.15fr .85fr;min-height:356px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);box-shadow:0 10px 28px rgba(58,48,39,.05)}
+.sdx-cover{position:relative;min-height:356px;overflow:hidden;background:#e8dfd2}.sdx-cover img{width:100%;height:100%;object-fit:cover;display:block}.sdx-cover-empty{width:100%;height:100%;min-height:356px;display:grid;place-items:center;font:600 70px 'Noto Serif SC',Georgia,serif;color:var(--accent);background:linear-gradient(135deg,#f0e5d4,#e5d7c2)}.sdx-author-avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--paper);border:1px solid var(--line);font:600 11px 'Noto Serif SC',Georgia,serif;color:var(--accent);flex:0 0 30px}.sdx-work-placeholder{display:grid;place-items:center;width:100%;height:100%;color:var(--haze)}.sdx-cover:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 65%,rgba(33,27,22,.08))}.sdx-cover-tag{position:absolute;left:15px;top:15px;background:rgba(255,252,247,.94);border:1px solid rgba(255,255,255,.4);color:var(--accent);border-radius:999px;padding:3px 9px;font-size:8.5px;font-weight:600;backdrop-filter:blur(5px)}
+.sdx-info{padding:27px 27px 23px;display:flex;flex-direction:column;justify-content:center}.sdx-kicker{font-size:8.5px;letter-spacing:.16em;color:var(--accent);font-weight:700;margin-bottom:5px}.sdx-info h1{font:600 clamp(37px,4vw,50px)/1.2 'Noto Serif SC',Georgia,serif;letter-spacing:-.045em;margin:0 0 8px}.sdx-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px}.sdx-chip{font-size:8.5px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--haze)}.sdx-chip.hot{color:var(--accent);border-color:rgba(217,79,92,.25);background:rgba(217,79,92,.05)}.sdx-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:9px;color:var(--haze);margin-bottom:12px}.sdx-meta b{display:block;font:600 14px 'Noto Serif SC',Georgia,serif;color:var(--ink);margin-top:1px}.sdx-author{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:12px;text-decoration:none}.sdx-author img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--paper)}.sdx-author-name{font:600 11px 'Noto Serif SC',Georgia,serif}.sdx-author-sub{font-size:8px;color:var(--haze)}.sdx-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:16px}.sdx-tags a{font-size:8.5px;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 7px;text-decoration:none}.sdx-foot{display:flex;align-items:center;gap:9px;margin-top:18px}.sdx-share{display:inline-flex}.sdx-browse{height:30px;border-radius:999px;background:var(--accent);color:#fff;font-size:9.5px;font-weight:600;padding:0 12px;display:inline-flex;align-items:center;margin-left:auto;text-decoration:none}
+.sdx-sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:22px 0 11px}.sdx-sec-head h2{position:relative;font:600 21px 'Noto Serif SC',Georgia,serif;margin:0}.sdx-sec-head h2:before{content:'';position:absolute;left:-14px;top:.72em;width:6px;height:6px;border-radius:50%;background:var(--accent)}.sdx-sec-meta{font-size:9px;color:var(--haze)}
+.sdx-works{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.sdx-work{display:grid;grid-template-columns:190px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:.18s;min-height:168px;text-decoration:none;color:inherit}.sdx-work:hover{border-color:var(--line-strong);box-shadow:0 9px 24px rgba(58,48,39,.06);transform:translateY(-2px)}.sdx-work-cover{position:relative;background:#e8dfd2;overflow:hidden}.sdx-work-cover img{width:100%;height:100%;object-fit:cover;display:block}.sdx-work-status{position:absolute;left:8px;top:8px;background:rgba(255,252,247,.94);border-radius:999px;padding:2px 7px;color:var(--accent);font-size:8px;font-weight:600}.sdx-work-body{padding:13px 14px;display:flex;flex-direction:column;min-width:0}.sdx-work-cat{font-size:8.5px;color:var(--accent);margin-bottom:3px}.sdx-work h3{font:600 17px/1.45 'Noto Serif SC',Georgia,serif;margin:0 0 5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.sdx-work-desc{font-size:9.5px;line-height:1.7;color:var(--haze);margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.sdx-work-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:7px;border-top:1px dashed var(--line);font-size:8.5px;color:var(--haze)}.sdx-work-price{font:600 12px 'Noto Serif SC',Georgia,serif;color:var(--accent)}
+.sdx-notes{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px;font-size:10px;line-height:1.85;color:var(--haze)}.sdx-notes h3{font:600 13px 'Noto Serif SC',Georgia,serif;margin:0 0 4px;color:var(--ink)}
+@media(max-width:980px){.sdx-hero{grid-template-columns:1fr}.sdx-cover{min-height:300px}.sdx-works{grid-template-columns:1fr}.sdx-work{grid-template-columns:170px minmax(0,1fr)}}
+@media(max-width:700px){.sdx-crumb{margin-bottom:10px}.sdx-cover{min-height:235px}.sdx-info{padding:17px 16px 15px}.sdx-info h1{font-size:34px}.sdx-meta{gap:14px}.sdx-works{grid-template-columns:1fr;gap:8px}.sdx-work{grid-template-columns:116px minmax(0,1fr);min-height:140px}.sdx-work-body{padding:10px 11px}.sdx-work h3{font-size:14px}.sdx-work-desc{display:none}.sdx-foot{gap:7px}.sdx-browse{font-size:9px;padding:0 10px}}
+</style></head>
 <body>
 <nav class="navbar" id="navbar"></nav>
 <main class="main-content detail-page">
@@ -233,7 +244,6 @@ async function clearSeriesWishlist() {
     const s = await res.json();
     seriesWorks = Array.isArray(s.works) ? s.works : [];
     seriesWorks = seriesWorks.filter((w, i, arr) => arr.findIndex(x => String(x.id) === String(w.id)) === i);
-    const statusLabel = (typeof PROJECT_STATUS_LABELS !== 'undefined' && PROJECT_STATUS_LABELS[s.status]) || '招募中';
     const catLabel = s.category ? (PROJECT_CATEGORIES[s.category] || s.category) : '';
     const cover = s.cover || '';
     const dateText = (s.startDate || s.endDate)
@@ -241,58 +251,44 @@ async function clearSeriesWishlist() {
       : '';
     document.title = `${s.name} — 系列周边 | f7goods`;
     document.querySelector('meta[name="description"]')?.setAttribute('content', `${s.name}，${s.owner?.name || ''} 的作品系列。`);
+    const platformStatus = s.status === 'zhaomuzhong' ? '正常开团' : ((typeof PROJECT_STATUS_LABELS !== 'undefined' && PROJECT_STATUS_LABELS[s.status]) || '正常开团');
+    const startText = s.startDate ? formatDate(s.startDate) : '待定';
+    const updateText = s.updatedAt ? formatDate(s.updatedAt) : '';
+    const catName = w => (typeof CATEGORIES !== 'undefined' && CATEGORIES[w.category]) || '';
     root.innerHTML = `
-      <div class="detail-breadcrumb">
-        <a href="/projects.html">同人企划</a><span>›</span><span>系列周边</span><span>›</span><span>${escapeHtml(s.name)}</span>
-      </div>
-      <div class="ev-hero ${cover ? 'has-cover' : ''}" ${cover ? `style="background-image:url('${escapeHtml(imgUrl(cover, 1600))}');background-size:cover;background-position:center;"` : ''}>
-        <div class="ev-hero-shade"></div>
-        <div class="ev-hero-body">
-          <div class="ev-hero-row">
-            <span class="ev-chip">${escapeHtml(statusLabel)}</span>
-            ${catLabel ? `<span class="ev-chip">${escapeHtml(catLabel)}</span>` : ''}
-            <span class="ev-hero-share">${typeof renderShareButton === 'function' ? renderShareButton(s.name, location.href) : ''}</span>
+      <div class="sdx-wrap">
+        <nav class="sdx-crumb"><a href="/projects.html">同人企划</a><span>›</span><a href="/projects.html?type=series">系列周边</a><span>›</span><b>${escapeHtml(s.name)}</b></nav>
+        <section class="sdx-hero">
+          <div class="sdx-cover">
+            ${cover ? `<img src="${escapeHtml(imgUrl(cover, 1400))}" alt="${escapeHtml(s.name)}" loading="eager">` : `<div class="sdx-cover-empty">${escapeHtml((s.name || '系').charAt(0))}</div>`}
+            <span class="sdx-cover-tag">系列周边</span>
           </div>
-          <h1>${escapeHtml(s.name)}</h1>
-          <div class="ev-hero-meta">${dateText ? `<span>📅 ${dateText}</span>` : ''}${s.owner ? `<span style="margin-left:1rem;">作者：${escapeHtml(s.owner.name)}</span>` : ''}</div>
-        </div>
-      </div>
-      <div class="detail-content">
-        <div class="detail-main">
-          <h3 style="margin-bottom:1rem;font-size:1.1rem;">系列简介</h3>
-          <p style="line-height:1.8;color:var(--ink);white-space:pre-wrap;">${escapeHtml(s.description || '暂无简介')}</p>
-          <h3 style="margin:2rem 0 1rem;font-size:1.1rem;">系列作品 (${seriesWorks.length})</h3>
-          ${seriesWorks.length ? `<div class="cards-grid series-works-grid">${seriesWorks.map(w => `
-            <a class="card" href="/work-detail.html?id=${encodeURIComponent(w.id)}" style="text-decoration:none;color:inherit;">
-              <div class="card-image">${w.images?.[0] ? `<img src="${escapeHtml(imgUrl(w.images[0], 320))}" alt="${escapeHtml(workTitle(w))}" loading="lazy">` : '<span class="placeholder-icon">🎨</span>'}</div>
-              <div class="card-body">
-                <span class="card-tag ${w.status}">${escapeHtml(STATUS_LABELS[w.status] || '')}</span>
-                <h3 class="card-title" style="font-size:0.95rem;">${escapeHtml(workTitle(w))}</h3>
-                <div class="series-card-foot">
-                  <p class="card-price" style="color:var(--accent);font-weight:700;">${escapeHtml(typeof formatPriceLabel === 'function' ? formatPriceLabel(w.price) : (w.price || ''))}</p>
-                  ${wishlistControlHtml(w.id)}
-                </div>
-              </div>
-            </a>`).join('')}</div>` : '<div class="empty-state"><p>这个系列还没有公开作品</p></div>'}
-          ${s.contactInfo ? `<h3 style="margin:2rem 0 1rem;font-size:1.1rem;">参与方式 / 联系方式</h3><p style="line-height:1.8;color:var(--ink);white-space:pre-wrap;">${escapeHtml(s.contactInfo)}</p>` : ''}
-        </div>
-        <div class="detail-sidebar">
-          <div class="sidebar-card">
-            <h3>系列信息</h3>
-            <div class="info-row"><span class="info-label">状态</span><span class="info-value">${escapeHtml(statusLabel)}</span></div>
-            ${catLabel ? `<div class="info-row"><span class="info-label">分类</span><span class="info-value">${escapeHtml(catLabel)}</span></div>` : ''}
-            ${s.startDate ? `<div class="info-row"><span class="info-label">开始日期</span><span class="info-value">${formatDate(s.startDate)}</span></div>` : ''}
-            ${s.endDate ? `<div class="info-row"><span class="info-label">结束日期</span><span class="info-value">${formatDate(s.endDate)}</span></div>` : ''}
-            <div class="info-row"><span class="info-label">作品数</span><span class="info-value">${seriesWorks.length}</span></div>
+          <div class="sdx-info">
+            <div class="sdx-kicker">SERIES / 系列档案</div>
+            <h1>${escapeHtml(s.name)}</h1>
+            <div class="sdx-chips"><span class="sdx-chip hot">${escapeHtml(platformStatus)}</span>${catLabel ? `<span class="sdx-chip">${escapeHtml(catLabel)}</span>` : ''}</div>
+            <div class="sdx-meta">
+              <span>开始日期<b>${escapeHtml(startText)}</b></span>
+              <span>作品数<b>${seriesWorks.length}</b></span>
+              ${updateText ? `<span>更新时间<b>${escapeHtml(updateText)}</b></span>` : ''}
+            </div>
+            ${s.owner ? `<a class="sdx-author" href="/circle-detail.html?id=${encodeURIComponent(s.owner.id)}">${s.owner.logo ? `<img src="${escapeHtml(imgUrl(s.owner.logo, 80))}" alt="">` : `<span class="sdx-author-avatar">${escapeHtml((s.owner.name || '?').charAt(0))}</span>`}<div><div class="sdx-author-name">${escapeHtml(s.owner.name)}</div><div class="sdx-author-sub">系列作者</div></div></a>` : ''}
+            ${(s.tags || []).length ? `<div class="sdx-tags">${s.tags.map(tg => `<a href="/?tag=${encodeURIComponent(tg)}">${escapeHtml(tg)}</a>`).join('')}</div>` : ''}
+            <div class="sdx-foot"><span class="sdx-share">${typeof renderShareButton === 'function' ? renderShareButton(s.name, location.href) : ''}</span><a class="sdx-browse" href="#series-works">浏览作品 →</a></div>
           </div>
-          ${s.owner ? `<div class="sidebar-card"><h3>作者</h3><a href="/circle-detail.html?id=${encodeURIComponent(s.owner.id)}" style="display:flex;align-items:center;gap:.6rem;color:inherit;text-decoration:none;">
-            ${s.owner.logo ? `<img src="${escapeHtml(imgUrl(s.owner.logo, 80))}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;">` : ''}
-            <b>${escapeHtml(s.owner.name)}</b>
-          </a></div>` : ''}
-          ${(s.tags || []).length ? `<div class="sidebar-card"><h3>标签</h3><div class="cl-chips">${s.tags.map(tg => `<a class="tag" href="/?tag=${encodeURIComponent(tg)}">${escapeHtml(tg)}</a>`).join('')}</div></div>` : ''}
-        </div>
-      </div>`;
-    updateSeriesWishlistBar();
+        </section>
+
+        <div class="sdx-sec-head" id="series-works"><h2>系列作品</h2><span class="sdx-sec-meta">共 ${seriesWorks.length} 件作品</span></div>
+        ${seriesWorks.length ? `<div class="sdx-works">${seriesWorks.map(w => {
+          const wStatus = (typeof STATUS_LABELS !== 'undefined' && STATUS_LABELS[w.status]) || '';
+          const price = typeof formatPriceLabel === 'function' ? formatPriceLabel(w.price) : (w.price || '待定');
+          return `<a class="sdx-work" href="/work-detail.html?id=${encodeURIComponent(w.id)}">
+            <div class="sdx-work-cover">${w.images?.[0] ? `<img src="${escapeHtml(imgUrl(w.images[0], 480))}" alt="${escapeHtml(workTitle(w))}" loading="lazy">` : '<span class="sdx-work-placeholder">🎨</span>'}${wStatus ? `<span class="sdx-work-status">${escapeHtml(wStatus)}</span>` : ''}</div>
+            <div class="sdx-work-body"><div class="sdx-work-cat">${escapeHtml(catName(w))}</div><h3>${escapeHtml(workTitle(w))}</h3>${w.description ? `<p class="sdx-work-desc">${escapeHtml(w.description)}</p>` : ''}<div class="sdx-work-foot"><span class="sdx-work-price">${escapeHtml(price)}</span><span onclick="event.preventDefault();event.stopPropagation()">${wishlistControlHtml(w.id)}</span></div></div>
+          </a>`;
+        }).join('')}</div>` : '<div class="empty-state"><p>这个系列还没有公开作品</p></div>'}
+        ${(s.description || s.contactInfo) ? `<section class="sdx-notes">${s.description ? `<h3>系列简介</h3><div style="white-space:pre-wrap;">${escapeHtml(s.description)}</div>` : ''}${s.contactInfo ? `<h3 style="margin-top:${s.description ? '12px' : '0'};">参与方式 / 联系方式</h3><div style="white-space:pre-wrap;">${escapeHtml(s.contactInfo)}</div>` : ''}</section>` : ''}
+      </div>`;    updateSeriesWishlistBar();
   } catch (e) {
     root.innerHTML = '<div class="empty-state"><div class="icon">!</div><p>系列不存在或暂未公开</p><p style="margin-top:.8rem;"><a class="detail-link" href="/projects.html">返回企划</a></p></div>';
   }

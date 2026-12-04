@@ -431,7 +431,7 @@
         const cover = s.cover || (s.works[0]?.images && s.works[0].images[0]) || '';
         return `<a class="cp-series-card" href="/series-detail.html?id=${encodeURIComponent(s.id)}">
           ${cover ? `<img src="${escapeHtml(imgUrl(cover, 200))}" alt="${escapeHtml(s.name)}" loading="lazy">` : '<span class="cp-series-placeholder">系列</span>'}
-          <div><b>${escapeHtml(s.name)}</b><span>${escapeHtml(PROJECT_STATUS_LABELS[s.status] || '进行中')} · ${s.works.length} 件作品</span></div>
+          <div><b>${escapeHtml(s.name)}</b><span>${escapeHtml(s.status === 'zhaomuzhong' ? '正常开团' : (PROJECT_STATUS_LABELS[s.status] || '进行中'))} · ${s.works.length} 件作品</span></div>
         </a>`;
       }).join('');
       const updateRows = updates.slice(0, 3).map(u => `
