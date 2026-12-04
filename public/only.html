@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -451,7 +451,19 @@
     .only-screenshot .sh-gift { font-size: 11px; color: #3D8B6E; margin-top: 6px; }
     .only-screenshot .sh-foot { font-size: 10px; color: #8A8078; margin-top: 12px; text-align: center; }
   </style>
-</head>
+<style>
+.od-wrap{max-width:1120px;margin:0 auto}#onlyRoot.only-wrap{max-width:1120px}
+.od-event{display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:11px 14px;margin-bottom:14px}
+.od-event img{width:132px;height:78px;object-fit:cover;border-radius:7px;background:var(--paper)}.od-event .kicker{font-size:8px;letter-spacing:.1em;color:var(--accent);font-weight:700}.od-event h1{font:600 27px/1.35 var(--serif);margin:1px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.od-event .meta{font-size:10px;color:var(--haze);display:flex;gap:10px}.od-event .stats{display:flex;gap:17px;padding-left:16px;border-left:1px solid var(--line)}.od-event .stat{text-align:center}.od-event .stat b{display:block;font:600 18px var(--serif);color:var(--accent)}.od-event .stat span{font-size:8px;color:var(--haze)}
+.od-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:10px}.od-head h2{font:600 24px var(--serif);margin:0}.od-head span{font-size:9px;color:var(--haze)}
+.od-tools{display:flex;align-items:center;gap:7px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:9px;margin-bottom:11px}.od-filters{display:flex;gap:5px}.od-filter{height:28px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;font-size:9px;padding:0 10px}.od-filter.on{background:var(--accent);border-color:var(--accent);color:#fff}.od-search{margin-left:auto;height:28px;width:190px;border:1px solid var(--line);background:var(--paper);border-radius:999px;display:flex;align-items:center;gap:5px;padding:0 9px;color:var(--haze)}.od-search svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8}.od-search input{border:0;outline:0;background:transparent;width:100%;font-size:9px}
+.od-booths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.od-booth{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;transition:.18s}.od-booth:hover{border-color:var(--line-strong);box-shadow:0 8px 20px rgba(58,48,39,.05)}.od-bhead{padding:13px 15px 9px;display:flex;gap:10px;align-items:center}.od-avatar{width:44px;height:44px;border-radius:9px;object-fit:cover;background:var(--paper);box-shadow:0 0 0 1px var(--line);display:grid;place-items:center;font:600 15px var(--serif);color:var(--accent);flex:0 0 44px}.od-info{min-width:0;flex:1}.od-line{display:flex;align-items:center;gap:6px}.od-code{font-size:8px;color:var(--accent);border:1px solid rgba(217,79,92,.18);background:rgba(217,79,92,.04);border-radius:4px;padding:1px 5px}.od-info h2{font:600 19px/1.4 var(--serif);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.od-info p{font-size:10px;color:var(--haze);margin:1px 0 0}.od-count{text-align:right;font-size:8.5px;color:var(--haze);white-space:nowrap}.od-count b{display:block;font:600 17px var(--serif);color:var(--accent)}
+.od-promos{display:flex;gap:7px;overflow-x:auto;padding:0 15px 9px;scrollbar-width:none}.od-promos::-webkit-scrollbar{display:none}.od-promo{position:relative;flex:0 0 172px;height:96px;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:var(--paper);padding:0}.od-promo img{width:100%;height:100%;object-fit:cover;display:block}.od-promo span{position:absolute;right:6px;bottom:5px;background:rgba(34,31,29,.55);color:#fff;border-radius:999px;padding:1px 6px;font-size:7px;backdrop-filter:blur(4px)}.od-desc{font-size:10.5px;line-height:1.75;color:var(--muted);margin:0 15px 12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}.od-bfoot{margin-top:auto;padding:10px 15px;border-top:1px solid var(--line);display:flex;align-items:center;gap:7px}.od-bfoot small{font-size:8.5px;color:var(--haze)}.od-open{margin-left:auto;height:29px;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;font-size:9.5px;padding:0 11px;font-weight:600}.od-open:hover{background:var(--accent);color:#fff}
+/* 摊位弹窗 */
+.od-modal{position:fixed;inset:0;background:rgba(34,31,29,.55);display:none;align-items:center;justify-content:center;padding:22px;z-index:1000;backdrop-filter:blur(3px)}.od-modal.open{display:flex}.od-dialog{width:min(960px,100%);max-height:90vh;background:var(--card);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.25)}.od-dhead{position:relative;padding:17px 22px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:var(--card)}.od-dhead .od-avatar{width:50px;height:50px;flex-basis:50px}.od-dtitle{min-width:0;flex:1}.od-dtitle .od-line{display:flex;align-items:center;gap:7px}.od-dtitle h2{font:600 27px/1.35 var(--serif);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.od-dtitle p{font-size:10px;color:var(--haze);margin:1px 0 0}.od-close{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--haze);font-size:18px;line-height:1;flex:0 0 30px}.od-dbody{overflow-y:auto;padding:0 22px 20px}.od-dpromos{display:flex;gap:7px;overflow-x:auto;padding:11px 0 2px;scrollbar-width:thin}.od-dpromos .od-promo{flex:0 0 238px;height:132px}.od-ddesc{font-size:12px;line-height:1.85;color:var(--muted);padding:10px 12px;margin:10px 0 4px;background:rgba(245,241,233,.55);border-radius:7px;white-space:pre-wrap}.od-dsec{display:flex;align-items:center;gap:8px;margin:2px 0 9px;padding-top:10px;border-top:1px solid var(--line)}.od-dsec h3{font:600 19px var(--serif);margin:0}.od-dsec span{font-size:8.5px;color:var(--haze)}.od-dbody .only-goods{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.od-dbody .only-g .img{height:110px}.od-dbody .only-g .name{font-size:12px}.od-dbody .only-g .price{font-size:12px}.od-dbody .only-qtyrow{margin-top:4px}.od-dbody .only-qtyrow button{width:26px;height:26px}.od-dfoot{border-top:1px solid var(--line);background:rgba(245,241,233,.55);padding:10px 22px;display:flex;align-items:center;gap:10px}.od-dfoot .sum{font-size:11px;color:var(--haze)}.od-dfoot .sum b{font:600 16px var(--serif);color:var(--accent)}.od-done{margin-left:auto;height:31px;border:0;border-radius:999px;background:var(--accent);color:#fff;font-size:9.5px;font-weight:600;padding:0 15px}
+@media(max-width:980px){.od-event{grid-template-columns:110px minmax(0,1fr)}.od-event img{width:110px;height:74px}.od-event .stats{display:none}.od-booths{grid-template-columns:1fr}.od-dbody .only-goods{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.od-event{grid-template-columns:72px minmax(0,1fr);gap:9px;padding:9px 10px}.od-event img{width:72px;height:68px}.od-event h1{font-size:18px;white-space:normal;line-height:1.3}.od-event .meta{font-size:8px;gap:6px;flex-wrap:wrap}.od-head h2{font-size:21px}.od-tools{padding:7px;flex-wrap:wrap}.od-filters{width:100%;overflow-x:auto}.od-search{margin-left:0;width:100%}.od-bhead{padding:10px 11px 7px}.od-info h2{font-size:16px}.od-info p{font-size:8.5px}.od-promos{padding:0 11px 7px}.od-promo{flex-basis:142px;height:80px}.od-desc{margin:0 11px 9px;font-size:9.5px}.od-bfoot{padding:8px 11px}.od-modal{padding:0;align-items:flex-end}.od-dialog{max-height:94vh;border-radius:13px 13px 0 0}.od-dhead{padding:12px 14px 10px}.od-dtitle h2{font-size:20px}.od-dbody{padding:0 14px 14px}.od-dpromos .od-promo{flex-basis:180px;height:100px}.od-dbody .only-goods{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.od-dbody .only-g .img{height:94px}.od-dbody .only-g .name{font-size:10.5px}.od-dfoot{padding:8px 14px}}
+</style></head>
 <body>
   <nav class="navbar" id="navbar"></nav>
   <main class="main-content detail-page">
@@ -667,60 +679,23 @@
         return c && displayedWorks.some(w => (w.circles || []).includes(cid));
       }).length;
 
+      const ownerNames = b => (b.owners || []).map(o => o.name).filter(Boolean).join('、') || '未填写';
       rootEl.innerHTML = `
-        <div class="only-cover">
-          ${event.coverImage ? `<img src="${esc(event.coverImage)}" alt="${esc(event.title)}">` : ''}
-          <div class="only-cover-copy">
-            <div class="only-badge">ONLY · 专场</div>
-            <h1>${esc(event.title)}</h1>
-            <div class="only-meta">
-              <span>📅 ${formatDate(event.date)}${event.endDate && event.endDate !== event.date ? ' ~ ' + formatDate(event.endDate) : ''}</span>
-              <span>📍 ${esc(event.location || '')}</span>
-            </div>
-            <a href="/event-detail.html?id=${encodeURIComponent(event.id)}" class="detail-link">活动详情 →</a>
-          </div>
-        </div>
-        <div class="only-stats">
-          <div class="only-stat"><b>${boothModels.length}</b><span>摊位</span></div>
-          <div class="only-stat"><b>${ownerN}</b><span>参与摊主</span></div>
-          <div class="only-stat"><b>${allGoodsN}</b><span>展示周边</span></div>
-        </div>
-        <div class="only-tools">
-          <div class="only-tabs" id="onlyTabs">
-            <button type="button" class="on" data-t="all">摊位</button>
-            <button type="button" data-t="goods">周边</button>
-            <button type="button" data-t="owners">摊主</button>
-            <button type="button" data-t="ov">概况</button>
-          </div>
-          <input type="search" class="only-search" id="onlySearch" placeholder="搜索摊位号或摊主…" oninput="renderOnlyBooths('all')">
-        </div>
-        <div id="onlyListPane"></div>
-        <div id="onlyGoodsPane" style="display:none;"></div>
-        <div id="onlyOwnersPane" style="display:none;"></div>
-        <div id="onlyOvPane" style="display:none;">
-          <div class="only-ov">
-            <h4>整体情况</h4>
-            ${esc(event.description || '暂无说明')}
-            <div class="only-kv" style="margin-top:10px;">
-              <div class="row"><span class="k">时间</span><span>${formatDate(event.date)}${event.endDate ? ' ~ ' + formatDate(event.endDate) : ''}</span></div>
-              <div class="row"><span class="k">地点</span><span>${esc(event.location || '—')}</span></div>
-              <div class="row"><span class="k">摊位数</span><span>${boothModels.length}</span></div>
-              <div class="row"><span class="k">关联周边</span><span>${allGoodsN}</span></div>
-            </div>
-          </div>
-        </div>
-      `;
-
-      window._only = { event, boothModels, relatedWorks, circleMap, displayedWorks };
+        <div class="od-wrap">
+          <div class="od-event"><img src="${esc(event.coverImage || '')}" alt=""><div><div class="kicker">ONLY · 专场</div><h1>${esc(event.title)}</h1><div class="meta"><span>${formatDate(event.date)}${event.endDate && event.endDate !== event.date ? ' ~ ' + formatDate(event.endDate) : ''}</span><span>${esc(event.location || '')}</span></div></div><div class="stats"><div class="stat"><b>${boothModels.length}</b><span>摊位</span></div><div class="stat"><b>${ownerN}</b><span>摊主</span></div><div class="stat"><b>${allGoodsN}</b><span>周边</span></div></div></div>
+          <div class="od-head"><h2>摊位目录</h2><span>共 ${boothModels.length} 个摊位 · ${allGoodsN} 件周边</span></div>
+          <div class="od-tools"><div class="od-filters"><button class="od-filter on" data-filter="all">全部</button><button class="od-filter" data-filter="promo">有宣传图</button></div><label class="od-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="odSearch" placeholder="搜索摊位、摊主…"></label></div>
+          <div class="od-booths" id="odBooths">${boothModels.map(b => `
+            <article class="od-booth" data-booth-card="${esc(b.id)}" data-name="${esc((b.title || '') + ' ' + ownerNames(b))}" data-promo="${b.images.length ? '1' : '0'}">
+              <div class="od-bhead">${b.logo ? `<img class="od-avatar" src="${esc(imgUrl(b.logo, 120))}" alt="">` : `<div class="od-avatar">${esc((ownerNames(b) || '—').charAt(0))}</div>`}<div class="od-info"><div class="od-line"><span class="od-code">${esc(b.code || '待填写')}</span><h2>${esc(b.title || '未命名摊位')}</h2></div><p>${esc(ownerNames(b))}${b.description ? ' · ' + esc(b.description) : ''}</p></div><div class="od-count"><b>${b.goods.length}</b>件周边</div></div>
+              ${b.images.length ? `<div class="od-promos">${b.images.map((img, i) => `<button class="od-promo" type="button" data-open-promo="${esc(b.id)}" data-index="${i}"><img src="${esc(imgUrl(img, 360))}" alt=""><span>宣传图 ${i + 1}/${b.images.length}</span></button>`).join('')}</div>` : ''}
+              <p class="od-desc">${esc(b.description || '摊位信息准备中。')}</p>
+              <div class="od-bfoot"><small>${b.goods.length} 件周边</small><button class="od-open" type="button" data-open-booth="${esc(b.id)}">查看摊位 →</button></div>
+            </article>`).join('')}</div>
+          <div class="od-modal" id="odModal"><div class="od-dialog"><div class="od-dhead" id="odModalHead"></div><div class="od-dbody" id="odModalBody"></div><div class="od-dfoot"><div class="sum">心愿单已加入 <b id="odCount">0</b> 件 · <b id="odTotal">¥0</b></div><button class="od-done" type="button" data-close-modal>完成选购</button></div></div></div>
+        </div>`;      window._only = { event, boothModels, relatedWorks, circleMap, displayedWorks };
       window._onlyCart = loadOnlyCart(event.id);
 
-      document.getElementById('onlyTabs').addEventListener('click', e => {
-        const b = e.target.closest('button[data-t]');
-        if (!b) return;
-        document.querySelectorAll('#onlyTabs button').forEach(x => x.classList.remove('on'));
-        b.classList.add('on');
-        renderOnlyBooths(b.dataset.t);
-      });
       function bindOnlyPaneClicks(el) {
         if (!el) return;
         el.addEventListener('click', e => {
@@ -771,31 +746,69 @@
           }
         });
       }
-      bindOnlyPaneClicks(document.getElementById('onlyListPane'));
-      bindOnlyPaneClicks(document.getElementById('onlyGoodsPane'));
-
-      const claimOverlay = document.getElementById('claimOverlay');
-      document.getElementById('claimClose').addEventListener('click', closeClaimDialog);
-      claimOverlay.addEventListener('click', e => { if (e.target === claimOverlay) closeClaimDialog(); });
-      document.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && claimOverlay.classList.contains('open')) closeClaimDialog();
+      const odModal = document.getElementById('odModal');
+      const odModalBody = document.getElementById('odModalBody');
+      bindOnlyPaneClicks(odModalBody);
+      function closeOnlyBoothModal() {
+        odModal.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+      function openOnlyBoothModal(boothId) {
+        const b = boothModels.find(x => String(x.id) === String(boothId));
+        if (!b) return;
+        const names = (b.owners || []).map(o => o.name).filter(Boolean).join('、') || '未填写';
+        const avatar = b.logo
+          ? `<img class="od-avatar" src="${esc(imgUrl(b.logo, 160))}" alt="">`
+          : `<div class="od-avatar">${esc(names.charAt(0))}</div>`;
+        document.getElementById('odModalHead').innerHTML = `${avatar}<div class="od-dtitle"><div class="od-line"><span class="od-code">${esc(b.code || '待填写')}</span><h2>${esc(b.title || '未命名摊位')}</h2></div><p>摊主 · ${esc(names)} · ${b.goods.length} 件周边</p></div><button class="od-close" type="button" data-close-modal>×</button>`;
+        const promos = (b.images || []).length
+          ? `<div class="od-dpromos">${b.images.map((img, i) => `<button class="od-promo" type="button" data-modal-promo="${esc(b.id)}" data-index="${i}"><img src="${esc(imgUrl(img, 480))}" alt=""><span>宣传图 ${i + 1}/${b.images.length}</span></button>`).join('')}</div>`
+          : '';
+        odModalBody.innerHTML = `${promos}<div class="od-ddesc">${esc(b.description || '摊位信息准备中。')}</div><div class="od-dsec"><h3>全部周边</h3><span>${b.goods.length} 件 · 点击加入心愿单</span></div>${boothGoodsSectionsHtml(b, window._onlyCart || {})}`;
+        odModal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        renderOnlyCartUI();
+      }
+      rootEl.addEventListener('click', e => {
+        const open = e.target.closest('[data-open-booth]');
+        if (open) { e.preventDefault(); openOnlyBoothModal(open.dataset.openBooth); return; }
+        const close = e.target.closest('[data-close-modal]');
+        if (close) { e.preventDefault(); closeOnlyBoothModal(); return; }
+        const promo = e.target.closest('[data-open-promo], [data-modal-promo]');
+        if (promo) {
+          e.preventDefault();
+          const bid = promo.dataset.openPromo || promo.dataset.modalPromo;
+          const b = boothModels.find(x => String(x.id) === String(bid));
+          if (b && b.images.length && typeof openLightbox === 'function') openLightbox(b.images, Number(promo.dataset.index) || 0);
+          return;
+        }
+        const filter = e.target.closest('.od-filter');
+        if (filter) {
+          rootEl.querySelectorAll('.od-filter').forEach(x => x.classList.toggle('on', x === filter));
+          filterOnlyBoothCards();
+        }
       });
-
-      renderOnlyBooths('all');
+      odModal.addEventListener('click', e => { if (e.target === odModal) closeOnlyBoothModal(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && odModal.classList.contains('open')) closeOnlyBoothModal(); });
+      function filterOnlyBoothCards() {
+        const q = String(document.getElementById('odSearch')?.value || '').trim().toLowerCase();
+        const onlyPromo = document.querySelector('.od-filter.on')?.dataset.filter === 'promo';
+        rootEl.querySelectorAll('[data-booth-card]').forEach(card => {
+          const matchQ = !q || (card.dataset.name || '').toLowerCase().includes(q);
+          const matchPromo = !onlyPromo || card.dataset.promo === '1';
+          card.style.display = matchQ && matchPromo ? '' : 'none';
+        });
+      }
+      const odSearch = document.getElementById('odSearch');
+      if (odSearch) odSearch.addEventListener('input', filterOnlyBoothCards);
       renderOnlyCartUI();
       document.getElementById('onlyCartBar').style.display = 'flex';
       document.body.classList.add('has-only-cart');
+      const claimOverlay = document.getElementById('claimOverlay');
+      document.getElementById('claimClose')?.addEventListener('click', closeClaimDialog);
+      claimOverlay?.addEventListener('click', e => { if (e.target === claimOverlay) closeClaimDialog(); });
       openOnlyBoothFromHash();
-      if (typeof onLangChange === 'function') {
-        onLangChange(() => {
-          try {
-            const tab = document.querySelector('#onlyTabs button.on')?.dataset.t || 'all';
-            renderOnlyBooths(tab);
-            renderOnlyCartUI();
-            applyTranslations();
-          } catch {}
-        });
-      }
+      if (typeof onLangChange === 'function') onLangChange(() => location.reload());
     }
 
     // 支持 #only-booth-<id> 直接展开并定位（作者后台「前台预览」用）
@@ -804,15 +817,8 @@
       if (!hash.startsWith('#only-booth-')) return;
       const boothId = decodeURIComponent(hash.slice('#only-booth-'.length));
       if (!boothId) return;
-      if (!window._onlyOpenBooths) window._onlyOpenBooths = new Set();
-      window._onlyOpenBooths.add(boothId);
-      const el = document.getElementById('only-booth-' + boothId);
-      if (el) {
-        el.classList.add('open');
-        setTimeout(() => {
-          try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch { el.scrollIntoView(); }
-        }, 80);
-      }
+      const btn = [...document.querySelectorAll('[data-open-booth]')].find(el => el.dataset.openBooth === boothId);
+      if (btn) setTimeout(() => btn.click(), 80);
     }
 
     function findClaimEntry(workId) {
@@ -1344,6 +1350,10 @@
       const hint = document.getElementById('ocHint');
       if (cEl) cEl.textContent = count;
       if (tEl) tEl.textContent = money(total);
+      const odC = document.getElementById('odCount');
+      const odT = document.getElementById('odTotal');
+      if (odC) odC.textContent = count;
+      if (odT) odT.textContent = money(total);
       if (hint) {
         if (!count) {
           hint.textContent = tText('only.cartHint', '把要买的周边加进现场清单');
@@ -1486,8 +1496,7 @@
       if (!confirm('确定清空现场购物清单？')) return;
       window._onlyCart = {};
       saveOnlyCart(window._only.event.id, {});
-      const tab = document.querySelector('#onlyTabs button.on')?.dataset.t || 'all';
-      renderOnlyBooths(tab);
+      patchOnlyQtyUI([...document.querySelectorAll('[data-work-qty]')].map(row => row.dataset.workQty));
       renderOnlyCartUI();
       showToast('已清空清单');
     });
