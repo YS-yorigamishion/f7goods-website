@@ -9,12 +9,19 @@ function loadPinGeometry() {
   if (pinPromise) return pinPromise;
   pinPromise = new Promise((resolve) => {
     new OBJLoader().load(PIN_MODEL_URL, (root) => {
-      let mesh = null;
-      root.traverse((obj) => {
-        if (obj.isMesh && /(^|_)pin($|_)/i.test(obj.name || '')) mesh = obj;
-      });
+      const meshes = [];
+      root.traverse((obj) => { if (obj.isMesh && obj.geometry) meshes.push(obj); });
+      let mesh = meshes.find((obj) => /(^|_)pin($|_)/i.test(obj.name || '')) || null;
       if (!mesh) {
-        root.traverse((obj) => { if (!mesh && obj.isMesh) mesh = obj; });
+        let best = Infinity;
+        meshes.forEach((obj) => {
+          const g = obj.geometry;
+          g.computeBoundingBox();
+          const s = g.boundingBox.getSize(new THREE.Vector3());
+          // The pin is the thin, wide plate; the badge body is almost square.
+          const score = s.y / Math.max(s.x, s.z, 0.0001);
+          if (score < best) { best = score; mesh = obj; }
+        });
       }
       if (!mesh || !mesh.geometry) { resolve(null); return; }
       const geo = mesh.geometry.clone();
@@ -129,24 +136,13 @@ function makeContourShape(points, scale = 1) {
 }
 
 function makeFallbackShape(aspect, scale = 1) {
-  const shape = new THREE.Shape();
-  if (aspect >= 0.78 && aspect <= 1.28) {
-    shape.absarc(0, 0, scale / 2, 0, Math.PI * 2, false);
-    return shape;
-  }
   const w = aspect >= 1 ? scale : scale * aspect;
   const h = aspect >= 1 ? scale / aspect : scale;
-  const r = Math.min(w, h) * 0.13;
-  const x = -w / 2, y = -h / 2;
-  shape.moveTo(x + r, y);
-  shape.lineTo(x + w - r, y);
-  shape.quadraticCurveTo(x + w, y, x + w, y + r);
-  shape.lineTo(x + w, y + h - r);
-  shape.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  shape.lineTo(x + r, y + h);
-  shape.quadraticCurveTo(x, y + h, x, y + h - r);
-  shape.lineTo(x, y + r);
-  shape.quadraticCurveTo(x, y, x + r, y);
+  const shape = new THREE.Shape();
+  shape.moveTo(-w / 2, -h / 2);
+  shape.lineTo(w / 2, -h / 2);
+  shape.lineTo(w / 2, h / 2);
+  shape.lineTo(-w / 2, h / 2);
   shape.closePath();
   return shape;
 }
@@ -188,7 +184,7 @@ export async function mount(container, options = {}) {
 
   const metal = new THREE.MeshStandardMaterial({ color: 0xcbd3da, metalness: 0.82, roughness: 0.28 });
   const sideMetal = new THREE.MeshStandardMaterial({ color: 0x9da8b2, metalness: 0.9, roughness: 0.34 });
-  const pinMetal = new THREE.MeshStandardMaterial({ color: 0xc7d0d8, metalness: 0.95, roughness: 0.23 });
+  const pinMetal = new THREE.MeshStandardMaterial({ color: 0xc7d0d8, metalness: 0.92, roughness: 0.28, side: THREE.DoubleSide });
 
   let bodyGroup = null;
   let currentSrc = '';
@@ -268,10 +264,13 @@ export async function mount(container, options = {}) {
       transparent: true,
       alphaTest: 0.02,
       side: THREE.DoubleSide,
-      toneMapped: false
+      toneMapped: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2
     });
     const front = new THREE.Mesh(frontGeo, frontMat);
-    front.position.z = depth / 2 + 0.085;
+    front.position.z = depth / 2 + 0.0165;
     bodyGroup.add(front);
     currentTexture = texture;
 
@@ -337,5 +336,7 @@ export async function mount(container, options = {}) {
   await setImage(options.image || '');
   return viewer;
 }
+
+
 
 
