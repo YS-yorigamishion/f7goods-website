@@ -60,6 +60,7 @@
 
       try {
         await loadCategoriesFromAPI();
+        if (window.F7Tags) await F7Tags.load();
         const [work, circles, allEvents, allProjects] = await Promise.all([
           F7API.getWork(id),
           F7API.getCircles(),
@@ -137,6 +138,7 @@
         const galleryImages = (work.images || []).concat(work.moreImages || []);
         const authorLine = workCircles.map(c => escapeHtml(c.name)).filter(Boolean).join(' · ');
         const catLabel = workCategoryLabel(work);
+        const tagGroups = window.F7Tags ? F7Tags.group(work.tags, work.tagCategories) : { character: [], type: [] };
         container.innerHTML = `
           <div class="wd-page">
             <div class="wd-crumb">
@@ -189,7 +191,7 @@
                   ${primaryEvent ? `<div class="wd-meta-row wd-event-row"><span>参与活动</span><b><a class="wd-event-link" href="/event-detail.html?id=${encodeURIComponent(primaryEvent.id)}">${escapeHtml(primaryEvent.title)}</a></b></div>` : ''}
                   ${contactEntry ? `<div class="wd-meta-row"><span>联系方式</span><b>${contactEntry.isUrl ? `<a class="wd-contact-link" href="${escapeHtml(contactEntry.value)}" target="_blank" rel="noopener noreferrer">${escapeHtml(contactEntry.label)}</a>` : escapeHtml(contactEntry.value)}</b></div>` : ''}
                   ${work.createdAt ? `<div class="wd-meta-row"><span>更新时间</span><b>${formatDate(work.createdAt)}</b></div>` : ''}
-                  ${Array.isArray(work.tags) && work.tags.length ? `<div class="wd-tags-row"><span>标签</span><div class="wd-tags">${work.tags.map(tag => `<a class="wd-tag" href="/search.html?q=${encodeURIComponent(tag)}">${escapeHtml(tag)}</a>`).join('')}</div></div>` : ''}
+                  ${(tagGroups.character.length || tagGroups.type.length) ? `<div class="wd-tags-row"><span>标签</span><div class="wd-tags wd-tag-groups">${tagGroups.character.length ? `<div class="wd-tag-group"><em>角色</em>${tagGroups.character.map(tag => `<a class="wd-tag" href="/search.html?q=${encodeURIComponent(tag)}">${escapeHtml(tag)}</a>`).join('')}</div>` : ''}${tagGroups.type.length ? `<div class="wd-tag-group"><em>类型</em>${tagGroups.type.map(tag => `<a class="wd-tag" href="/search.html?q=${encodeURIComponent(tag)}">${escapeHtml(tag)}</a>`).join('')}</div>` : ''}</div></div>` : ''}
                 </div>
 
                 ${work.isCommissioned ? `<div class="wd-commission">约稿作品${work.commissionedBy ? ' ' + escapeHtml(work.commissionedBy) : ''}</div>` : ''}
@@ -515,5 +517,6 @@
 
     loadWork();
   </script>
+<script src="/js/tag-categories.js"></script>
 </body>
 </html>

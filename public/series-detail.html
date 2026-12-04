@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
@@ -252,8 +252,24 @@ async function clearSeriesWishlist() {
     document.title = `${s.name} — 系列周边 | f7goods`;
     document.querySelector('meta[name="description"]')?.setAttribute('content', `${s.name}，${s.owner?.name || ''} 的作品系列。`);
     const platformStatus = s.status === 'zhaomuzhong' ? '开团中' : ((typeof PROJECT_STATUS_LABELS !== 'undefined' && PROJECT_STATUS_LABELS[s.status]) || '开团中');
-    const autoTags = [...new Set(seriesWorks.flatMap(w => Array.isArray(w.tags) ? w.tags : []).map(tg => String(tg || '').trim()).filter(Boolean))].slice(0, 12);
-    const tagList = autoTags.length ? autoTags : (Array.isArray(s.tags) ? s.tags : []);
+    if (window.F7Tags) await F7Tags.load();
+    const autoTags = [...new Set(seriesWorks.flatMap(w => Array.isArray(w.tags) ? w.tags : []).map(tg => String(tg || '').trim()).filter(Boolean))];
+    const tagGroups = { character: [], type: [] };
+    const seenSeriesTags = new Set();
+    seriesWorks.forEach(w => (Array.isArray(w.tags) ? w.tags : []).forEach(tag => {
+      const key = window.F7Tags ? F7Tags.normalize(tag) : String(tag).toLowerCase();
+      if (!key || seenSeriesTags.has(key)) return;
+      seenSeriesTags.add(key);
+      const cat = window.F7Tags ? F7Tags.categoryFor(tag, w.tagCategories) : 'type';
+      tagGroups[cat === 'character' ? 'character' : 'type'].push(tag);
+    }));
+    if (!autoTags.length) (Array.isArray(s.tags) ? s.tags : []).forEach(tag => {
+      const key = window.F7Tags ? F7Tags.normalize(tag) : String(tag).toLowerCase();
+      if (!key || seenSeriesTags.has(key)) return;
+      seenSeriesTags.add(key);
+      const cat = window.F7Tags ? F7Tags.categoryFor(tag) : 'type';
+      tagGroups[cat === 'character' ? 'character' : 'type'].push(tag);
+    });
     const startText = s.startDate ? formatDate(s.startDate) : '待定';
     const updateText = s.updatedAt ? formatDate(s.updatedAt) : '';
     const catName = w => (typeof CATEGORIES !== 'undefined' && CATEGORIES[w.category]) || '';
@@ -275,7 +291,7 @@ async function clearSeriesWishlist() {
               ${updateText ? `<span>更新时间<b>${escapeHtml(updateText)}</b></span>` : ''}
             </div>
             ${s.owner ? `<a class="sdx-author" href="/circle-detail.html?id=${encodeURIComponent(s.owner.id)}">${s.owner.logo ? `<img src="${escapeHtml(imgUrl(s.owner.logo, 80))}" alt="">` : `<span class="sdx-author-avatar">${escapeHtml((s.owner.name || '?').charAt(0))}</span>`}<div><div class="sdx-author-name">${escapeHtml(s.owner.name)}</div><div class="sdx-author-sub">系列作者</div></div></a>` : ''}
-            ${tagList.length ? `<div class="sdx-tags tag-list">${tagList.map(tg => `<a class="tag" href="/?tag=${encodeURIComponent(tg)}">${escapeHtml(tg)}</a>`).join('')}</div>` : ''}
+            ${(tagGroups.character.length || tagGroups.type.length) ? `<div class="sdx-tags tag-list sdx-tag-groups">${tagGroups.character.length ? `<div class="sdx-tag-group"><em>角色</em>${tagGroups.character.map(tg => `<a class="tag" href="/?tag=${encodeURIComponent(tg)}">${escapeHtml(tg)}</a>`).join('')}</div>` : ''}${tagGroups.type.length ? `<div class="sdx-tag-group"><em>类型</em>${tagGroups.type.map(tg => `<a class="tag" href="/?tag=${encodeURIComponent(tg)}">${escapeHtml(tg)}</a>`).join('')}</div>` : ''}</div>` : ''}
             <div class="sdx-foot"><span class="sdx-share">${typeof renderShareButton === 'function' ? renderShareButton(s.name, location.href) : ''}</span><a class="sdx-browse" href="#series-works">浏览作品 →</a></div>
           </div>
         </section>
@@ -296,5 +312,6 @@ async function clearSeriesWishlist() {
   }
 })();
 </script>
+<script src="/js/tag-categories.js"></script>
 </body>
 </html>

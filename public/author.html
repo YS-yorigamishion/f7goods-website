@@ -154,6 +154,13 @@
 .auth-form-side{padding:34px 52px 35px;position:relative;display:flex;flex-direction:column;justify-content:center;background:var(--card)}.auth-notice{position:absolute;right:38px;top:24px;background:none;border:0;border-bottom:1px solid var(--line-strong);color:var(--haze);font-size:9px;padding:0 0 1px;cursor:pointer}.auth-notice:hover{color:var(--accent);border-color:var(--accent)}.auth-kicker{font-size:8px;letter-spacing:.18em;color:var(--accent);font-weight:700;margin-bottom:4px}.auth-form-head h2{font:600 34px/1.3 'Noto Serif SC',Georgia,serif;letter-spacing:-.04em;margin:0 0 3px}.auth-form-head p{font-size:10px;color:var(--haze);margin:0}.auth-tabs{display:flex;gap:3px;background:rgba(228,220,208,.33);padding:3px;border-radius:999px;margin:20px 0 17px;width:240px;border:0}.auth-tab{flex:1;height:30px;border:0;border-radius:999px;background:transparent;font-size:10px;color:var(--haze);display:flex;align-items:center;justify-content:center;margin:0;padding:0}.auth-tab.active{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 2px 6px rgba(58,48,39,.07);border:0}.auth-error,.auth-success{border:0;border-radius:5px;font-size:8px;padding:6px 8px;margin-bottom:8px}.auth-error{background:rgba(217,79,92,.07);color:var(--accent)}.auth-success{background:rgba(61,139,110,.08);color:#3d8b6e}.auth-field{margin-bottom:13px}.auth-field label{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:var(--muted);margin-bottom:4px}.auth-field label em{font-style:normal;color:var(--accent)}.auth-input-wrap{height:44px;border:1px solid var(--line);background:rgba(255,252,247,.8);border-radius:6px;display:flex;align-items:center;gap:7px;padding:0 9px;transition:.15s}.auth-input-wrap:focus-within{border-color:rgba(217,79,92,.55);box-shadow:0 0 0 3px rgba(217,79,92,.055)}.auth-input-wrap svg{width:12px;height:12px;fill:none;stroke:#9b8f82;stroke-width:1.6;flex:0 0 12px}.auth-input-wrap input{border:0;outline:0;background:transparent;width:100%;min-width:0;font-size:12px;color:var(--ink)}.auth-input-wrap input::placeholder{color:#afa396}.auth-eye{border:0;background:transparent;color:#a99e91;padding:0;font-size:8px;white-space:nowrap;flex:0 0 auto;cursor:pointer}.auth-submit{width:100%;height:44px;border:0;border-radius:6px;background:var(--accent);color:#fff;font-size:11px;font-weight:600;box-shadow:0 7px 16px rgba(217,79,92,.16);margin-top:4px;cursor:pointer;transition:.18s}.auth-submit:hover{background:#e15f6a;transform:translateY(-1px)}.auth-helper{font-size:8px;color:var(--haze);text-align:center;line-height:1.7;margin:8px 0 0}.auth-back{display:flex;align-items:center;justify-content:center;gap:4px;font-size:9px;color:var(--haze);margin-top:10px;text-decoration:none}.auth-back:hover{color:var(--accent)}.auth-register-note{font-size:7px;color:var(--haze);line-height:1.65;text-align:center;margin-top:6px}
 @media(max-width:760px){#authScreen.auth-page{padding:0;display:block}.auth-pass{width:100%;max-width:none;min-height:100vh;border:0;border-radius:0;grid-template-columns:1fr;box-shadow:none}.auth-stub{min-height:180px;padding:20px 22px 17px}.auth-stub:after{right:0;top:auto;bottom:-7px;left:0;width:auto;height:14px;background:radial-gradient(circle at 8px 7px,var(--paper) 5px,transparent 5.5px) 0 0/18px 14px repeat-x}.auth-stub-kicker{margin-top:22px}.auth-stub h1{font-size:29px;margin:4px 0}.auth-stub p{font-size:8px;max-width:250px}.auth-pass-code{display:none}.auth-vertical{right:12px;top:42%;font-size:6px}.auth-form-side{padding:24px 20px 34px;justify-content:flex-start}.auth-notice{right:20px;top:18px}.auth-tabs{width:190px;margin:15px 0 14px}.auth-form-head h2{font-size:25px}}
 @media(max-width:380px){.auth-stub h1{font-size:26px}.auth-form-head h2{font-size:24px}}
+</style><style>
+.wf-tag-cat-editor{margin-top:9px;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;background:rgba(245,241,233,.45)}
+.wf-tag-cat-editor:empty{display:none}
+.wf-tag-cat-head{font-size:9px;color:var(--haze);margin-bottom:5px}
+.wf-tag-cat-row{display:flex;align-items:center;gap:8px;padding:3px 0}
+.wf-tag-cat-row span{flex:1;font-size:10px;color:var(--ink)}
+.wf-tag-cat-row select{height:25px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--muted);font-size:9px;padding:0 4px}
 </style></head>
 <body>
   <!-- Auth Screen -->
@@ -1114,6 +1121,34 @@
       });
     }
 
+    function initWorkTagCategoryEditor(initial) {
+      const editor = document.getElementById('wfTagCategoryEditor');
+      const box = document.getElementById('wfTagsBox');
+      if (!editor || !box) return;
+      window._wfTagCatOverrides = Object.assign({}, initial || {});
+      if (window._wfTagCatObserver) window._wfTagCatObserver.disconnect();
+      const render = () => {
+        const tags = (typeof getTagChipValues === 'function') ? getTagChipValues('wfTags') : [];
+        if (!tags.length) { editor.innerHTML = ''; return; }
+        editor.innerHTML = '<div class="wf-tag-cat-head">标签分类（可覆盖后台设置）</div>' + tags.map(tag => {
+          const key = window.F7Tags ? F7Tags.normalize(tag) : String(tag).toLowerCase();
+          const value = window._wfTagCatOverrides[key] || '';
+          const auto = (window.F7Tags ? F7Tags.categoryFor(tag) : 'type') === 'character' ? '角色' : '类型';
+          return `<div class="wf-tag-cat-row"><span>${escapeHtml(tag)}</span><select data-tag="${encodeURIComponent(tag)}" onchange="setWorkTagCategory(decodeURIComponent(this.dataset.tag),this.value)"><option value=""${!value ? ' selected' : ''}>自动（${auto}）</option><option value="character"${value === 'character' ? ' selected' : ''}>角色</option><option value="type"${value === 'type' ? ' selected' : ''}>类型</option></select></div>`;
+        }).join('');
+      };
+      render();
+      window._wfTagCatObserver = new MutationObserver(render);
+      window._wfTagCatObserver.observe(box, { childList: true, subtree: true });
+    }
+
+    function setWorkTagCategory(tag, value) {
+      const key = window.F7Tags ? F7Tags.normalize(tag) : String(tag).toLowerCase();
+      if (!key) return;
+      if (!window._wfTagCatOverrides) window._wfTagCatOverrides = {};
+      if (value === 'character' || value === 'type') window._wfTagCatOverrides[key] = value;
+      else delete window._wfTagCatOverrides[key];
+    }
     function markAddedCommonTags(root) {
       const scope = root || document;
       const selected = new Set(
@@ -3068,10 +3103,12 @@
         : (allEvents || []).filter(e => (e.relatedWorks || []).includes(workId)).map(e => e.id);
       work._relatedProjects = (allProjects || []).filter(p => (p.works || []).includes(workId)).map(p => p.id);
 
+      if (window.F7Tags) await F7Tags.load();
       body.innerHTML = await buildWorkFormHTML(work, works);
       initTagChipBoxes(body);
       markAddedCommonTags(body);
       initWorkEditorUI(body);
+      initWorkTagCategoryEditor(work.tagCategories);
     }
 
     async function openAuthorWorkForm() {
@@ -3089,10 +3126,12 @@
           if (Array.isArray(works) && works.length) authorWorksData = works;
         } catch (e) {}
       }
+      if (window.F7Tags) await F7Tags.load();
       body.innerHTML = await buildWorkFormHTML({}, authorWorksData);
       initTagChipBoxes(body);
       markAddedCommonTags(body);
       initWorkEditorUI(body);
+      initWorkTagCategoryEditor({});
 
       // Check for saved draft
       const draft = FormDraft.load('work');
@@ -3177,7 +3216,7 @@
               <div class="wf-field"><label>标题 <b>*</b><small id="wfTitleCount">${(w.title || '').length} / 40</small></label><input class="form-input wf-title-input" id="wfTitle" maxlength="40" value="${escapeHtml(w.title || '')}" placeholder="例如：九周年限定色纸"></div>
               <div class="wf-field"><label>分类</label><div class="wf-chips" id="wfCategoryChips">${selectedCatChips}</div><select class="wf-hidden" id="wfCategory">${catEntries.map(([k,v]) => `<option value="${escapeHtml(k)}"${k===selectedCategory?' selected':''}>${escapeHtml(v)}</option>`).join('')}</select></div>
               <div class="wf-field wf-custom-category" id="wfCustomCategoryField" style="${selectedCategory === 'qita' ? '' : 'display:none;'}"><label>自定义分类 <small>会加入作品标签，可留空</small></label><input class="form-input" id="wfCustomCategory" maxlength="30" value="${escapeHtml(w.customCategory || '')}" placeholder="例如：亚克力摆件"><div class="wf-tag-hint">填写后会同时加入标签；留空默认加入「其它」；不填也可以保存</div></div>
-              <div class="wf-field"><label>标签</label><div class="tag-chip-box" id="wfTagsBox" data-for="wfTags"></div><input type="hidden" id="wfTags" value="${(w.tags||[]).map(t => String(t).replace(/"/g,'&quot;')).join(', ')}"><div class="wf-tag-hint">输入后回车或逗号添加；中英文逗号、顿号均可</div>${renderCommonTagsHtml(worksForTagCount, 'wfTagsBox')}</div>
+              <div class="wf-field"><label>标签</label><div class="tag-chip-box" id="wfTagsBox" data-for="wfTags"></div><input type="hidden" id="wfTags" value="${(w.tags||[]).map(t => String(t).replace(/"/g,'&quot;')).join(', ')}"><div class="wf-tag-hint">输入后回车或逗号添加；中英文逗号、顿号均可</div>${renderCommonTagsHtml(worksForTagCount, 'wfTagsBox')}<div class="wf-tag-cat-editor" id="wfTagCategoryEditor"></div></div>
             </section>
 
             <section class="wf-section">
@@ -3408,6 +3447,12 @@
         tags = tags.filter(t => !same(t, oldAutoTag));
       }
       if (newAutoTag && !tags.some(t => same(t, newAutoTag))) tags.push(newAutoTag);
+      const tagCategories = {};
+      const tagOverrides = window._wfTagCatOverrides || {};
+      tags.forEach(tag => {
+        const key = window.F7Tags ? F7Tags.normalize(tag) : String(tag).toLowerCase();
+        if (tagOverrides[key] === 'character' || tagOverrides[key] === 'type') tagCategories[key] = tagOverrides[key];
+      });
       const data = {
         title: document.getElementById('wfTitle').value,
         category,
@@ -3417,6 +3462,7 @@
         releaseDate: document.getElementById('wfReleaseDate').value,
         endDate: document.getElementById('wfEndDate').value,
         tags,
+        tagCategories,
         description: document.getElementById('wfDesc').value,
         images: [...document.querySelectorAll('#wfImagesPreview img')].map(img => img.src),
         moreImages: [...document.querySelectorAll('#wfMoreImagesPreview img')].map(img => img.src),
@@ -6516,5 +6562,6 @@
     }, 30000);
     loadLang(_lang, true).finally(() => checkAuthorAuth());
   </script>
+<script src="/js/tag-categories.js"></script>
 </body>
 </html>

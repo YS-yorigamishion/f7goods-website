@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const multer = require('multer');
@@ -536,7 +536,7 @@ function withFileLock(file, fn) {
 const LIST_JSON_FILES = new Set([
   'works.json', 'circles.json', 'events.json', 'projects.json', 'updates.json',
   'announcements.json', 'contact.json', 'edit-log.json', 'author-notifications.json',
-  'author-announcements.json', 'uploads-trash.json', 'trash.json', 'series.json'
+  'author-announcements.json', 'uploads-trash.json', 'trash.json', 'series.json', 'tags.json'
 ]);
 
 // Helper: read/write JSON files
@@ -1767,7 +1767,7 @@ app.put('/api/author/works/batch', authorAuthMiddleware, async (req, res) => {
 
   const circleId = req.author.circleId;
   const idSet = new Set(ids);
-  const allowed = ['title', 'description', 'category', 'status', 'price', 'releaseDate', 'endDate', 'tags', 'customCategory', 'images', 'moreImages', 'socialLinks', 'isCommissioned', 'commissionedBy', 'relatedEvents'];
+  const allowed = ['title', 'description', 'category', 'status', 'price', 'releaseDate', 'endDate', 'tags', 'tagCategories', 'customCategory', 'images', 'moreImages', 'socialLinks', 'isCommissioned', 'commissionedBy', 'relatedEvents'];
   const updates = {};
   allowed.forEach(field => {
     if (data[field] !== undefined) updates[field] = data[field];
@@ -1892,7 +1892,7 @@ app.put('/api/author/works/:id', authorAuthMiddleware, async (req, res) => {
   const oldMoreImages = work.moreImages || [];
 
   // Only allow updating specific fields
-  const allowed = ['title', 'description', 'category', 'status', 'price', 'releaseDate', 'endDate', 'tags', 'customCategory', 'images', 'moreImages', 'socialLinks', 'isCommissioned', 'commissionedBy', 'relatedEvents'];
+  const allowed = ['title', 'description', 'category', 'status', 'price', 'releaseDate', 'endDate', 'tags', 'tagCategories', 'customCategory', 'images', 'moreImages', 'socialLinks', 'isCommissioned', 'commissionedBy', 'relatedEvents'];
   const updates = {};
   allowed.forEach(field => {
     if (req.body[field] !== undefined) updates[field] = req.body[field];
@@ -2019,7 +2019,7 @@ app.post('/api/author/works/batch-create', authorAuthMiddleware, async (req, res
   const globalRequireApproval = settings.site?.requireWorkApproval !== false;
   const requireApproval = authorRequireApproval && globalRequireApproval;
 
-  const allowedFields = ['title', 'titleEn', 'category', 'price', 'status', 'releaseDate', 'endDate', 'tags', 'customCategory', 'description', 'images', 'moreImages', 'isCommissioned', 'commissionedBy', 'socialLinks'];
+  const allowedFields = ['title', 'titleEn', 'category', 'price', 'status', 'releaseDate', 'endDate', 'tags', 'tagCategories', 'customCategory', 'description', 'images', 'moreImages', 'isCommissioned', 'commissionedBy', 'socialLinks'];
   const created = [];
   const now = new Date().toISOString();
 
@@ -2071,7 +2071,7 @@ app.post('/api/author/works', authorAuthMiddleware, async (req, res) => {
   const globalRequireApproval = settings.site?.requireWorkApproval !== false;
   const requireApproval = authorRequireApproval && globalRequireApproval;
   // Whitelist allowed fields to prevent mass assignment
-  const allowedFields = ['title', 'titleEn', 'category', 'price', 'status', 'releaseDate', 'endDate', 'tags', 'customCategory', 'description', 'images', 'moreImages', 'isCommissioned', 'commissionedBy', 'socialLinks', 'relatedEvents'];
+  const allowedFields = ['title', 'titleEn', 'category', 'price', 'status', 'releaseDate', 'endDate', 'tags', 'tagCategories', 'customCategory', 'description', 'images', 'moreImages', 'isCommissioned', 'commissionedBy', 'socialLinks', 'relatedEvents'];
   const workData = {};
   allowedFields.forEach(field => {
     if (req.body[field] !== undefined) workData[field] = req.body[field];
@@ -3216,7 +3216,7 @@ function approvalStatusLabel(status) {
 // Public keeps the last approved content while a new revision waits for review.
 const WORK_CONTENT_FIELDS = [
   'title', 'titleEn', 'description', 'category', 'status', 'price',
-  'releaseDate', 'endDate', 'tags', 'customCategory', 'images', 'moreImages', 'socialLinks',
+  'releaseDate', 'endDate', 'tags', 'tagCategories', 'customCategory', 'images', 'moreImages', 'socialLinks',
   'isCommissioned', 'commissionedBy'
 ];
 
@@ -3229,6 +3229,80 @@ function pickWorkContent(work) {
   return JSON.parse(JSON.stringify(out));
 }
 
+// ===== Tag category registry =====
+const TAG_ROLE_SEED = `
+米菈, 阿岚, 妮维, 乌鹭, 丽, 薇拉, 濑由衣, 璐璐, 雯梓, 巫殷,
+夏狩, 爱缪莎, 芙罗拉, 赛斯, 珈儿, 艾露比, 赛哈姆, 安, 虎彻, 达格,
+西比尔, 晏华, 穆娅, 莱奥斯, 奥露西娅, 钟函谷, 安托涅瓦, 泰丝拉, 达尔维拉, 伽梨耶,
+幽桐, 羽弥, 千藻诗歌, 瞬, 巴裘拉, 罗纳克, 李若胤, 白, 初音未来, 巡音流歌,
+镜音铃・连, 拉比, 零, 璃璃子, 菲尼克, 尤梨, 柯路诺, 雷克特, 夜, 牧濑红莉栖,
+椎名真由理, 冈部伦太郎, 艾莉兹, 维恩, 屠怯怯, 莉米亚, 初音未来, KAITO, 初音未来, MEIKO,
+伊萨克, 黑尔加, 格蕾莎, 亚修, 青檀, 阮颜, 阮羽, 凛雾, 朵朵, 格雷穆,
+瑟雷斯, 伊斯卡里奥, 朝奈, 韦迪, 阿希莉亚, 重渊, 萝月, 蕾娜, 白歌, 木之本樱,
+月, 李小狼, 木之本樱, 十玖, 奥德里奇, 苍澜, 宝妮, 源千雪, 美咲, 维尔特,
+雷音, 西莉, 司篁, 钟遥, 黑死, 雏雨, 千式, 罗修, 杰诺尔, 四枫院凛,
+片瑚, 星灼, 邵言, 莉娅, 天海奏, 纳华特, 希格莉法, 早川百咏, 摩卡, 安托涅瓦,
+伊薇, 蓝斯, 尤弥尔, 玛赫, 纱夜, 艾斯克, 阿莱克西亚, 不知火, 姑获鸟, 鬼切,
+彼安汀, 观月绫, 艾珂, 冬华, 怜烟, 零, 陆久, 高山雅, 璃璃子, 茵兰,
+瑞吉安, 时鸩, 席琳, 修莉特, 秋彦, 哈尔克, 里见茜, 黑羽莲华, 策划, 暗使安托涅瓦
+`.split(',').map(s => s.trim()).filter(Boolean);
+
+function normalizeTagKey(value) {
+  return String(value || '').normalize('NFKC').trim().toLowerCase()
+    .replace(/[\s\u3000·・•.．,，、_\-—–]/g, '');
+}
+
+function readTagRegistry() {
+  const raw = readJSON('tags.json');
+  if (!Array.isArray(raw)) return [];
+  return raw.map(item => {
+    if (typeof item === 'string') return { name: item, key: normalizeTagKey(item), category: 'type' };
+    const name = String(item?.name || '').trim();
+    return { name, key: normalizeTagKey(name), category: item?.category === 'character' ? 'character' : 'type' };
+  }).filter(x => x.key);
+}
+
+function saveTagRegistry(list) {
+  const seen = new Set();
+  const clean = [];
+  list.forEach(item => {
+    const name = String(item?.name || '').trim();
+    const key = normalizeTagKey(name);
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    clean.push({ name, key, category: item?.category === 'character' ? 'character' : 'type' });
+  });
+  writeJSON('tags.json', clean);
+  return clean;
+}
+
+function ensureTagRegistry() {
+  let list = readTagRegistry();
+  if (!list.length) {
+    list = saveTagRegistry(TAG_ROLE_SEED.map(name => ({ name, category: 'character' })));
+  }
+  // Seed every existing work tag. Unknown author tags default to type.
+  let changed = false;
+  const seen = new Set(list.map(x => x.key));
+  (readJSON('works.json') || []).forEach(w => {
+    (Array.isArray(w.tags) ? w.tags : []).forEach(tag => {
+      const name = String(tag || '').trim();
+      const key = normalizeTagKey(name);
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      list.push({ name, key, category: 'type' });
+      changed = true;
+    });
+  });
+  if (changed) list = saveTagRegistry(list);
+  return list;
+}
+
+function tagCategoryMap() {
+  const map = {};
+  ensureTagRegistry().forEach(item => { map[item.key] = item.category; });
+  return map;
+}
 function isWorkPublic(work) {
   if (!work) return false;
   if (!work.approvalStatus || work.approvalStatus === 'approved') return true;
@@ -4948,11 +5022,61 @@ app.get('/api/admin/works', authMiddleware, async (req, res) => {
   res.json(works);
 });
 
+// Public: tag classification map for work/event/series detail pages
+app.get('/api/tag-categories', (req, res) => {
+  res.json(tagCategoryMap());
+});
+
+// Admin: full tag registry with usage counts
+app.get('/api/admin/tags', authMiddleware, async (req, res) => {
+  const registry = ensureTagRegistry();
+  const counts = new Map();
+  (readJSON('works.json') || []).forEach(w => {
+    (Array.isArray(w.tags) ? w.tags : []).forEach(tag => {
+      const key = normalizeTagKey(tag);
+      if (key) counts.set(key, (counts.get(key) || 0) + 1);
+    });
+  });
+  const tags = registry.map(item => ({ ...item, count: counts.get(item.key) || 0 }))
+    .sort((a, b) => (b.count - a.count) || a.name.localeCompare(b.name, 'zh-CN'));
+  res.json({ tags });
+});
+
+// Admin: add or reclassify a tag
+app.put('/api/admin/tags', authMiddleware, async (req, res) => {
+  const name = String(req.body?.name || '').trim();
+  const category = req.body?.category === 'character' ? 'character' : 'type';
+  const originalKey = String(req.body?.originalKey || '').trim();
+  if (!name) return res.status(400).json({ error: '标签名不能为空' });
+  let list = ensureTagRegistry();
+  const idx = list.findIndex(item => item.key === (originalKey || normalizeTagKey(name)));
+  if (idx >= 0) {
+    list[idx] = { ...list[idx], name, key: normalizeTagKey(name), category };
+  } else {
+    list.push({ name, key: normalizeTagKey(name), category });
+  }
+  list = saveTagRegistry(list);
+  logEdit('管理员', '标签分类', `#${name} → ${category === 'character' ? '角色标签' : '类型标签'}`, '');
+  res.json({ success: true, tags: list });
+});
+
+// Admin: delete an unused tag from the registry
+app.delete('/api/admin/tags/:key', authMiddleware, async (req, res) => {
+  const key = String(req.params.key || '');
+  let list = ensureTagRegistry();
+  const target = list.find(item => item.key === key);
+  if (!target) return res.status(404).json({ error: '标签不存在' });
+  const used = (readJSON('works.json') || []).some(w => (Array.isArray(w.tags) ? w.tags : []).some(tag => normalizeTagKey(tag) === key));
+  if (used) return res.status(400).json({ error: '仍有作品使用该标签，不能删除' });
+  list = list.filter(item => item.key !== key);
+  saveTagRegistry(list);
+  res.json({ success: true });
+});
 app.post('/api/admin/works', authMiddleware, async (req, res) => {
   const works = readJSON('works.json');
   const maxOrder = works.reduce((max, w) => Math.max(max, w.order ?? 0), 0);
   // Whitelist allowed fields
-  const allowedFields = ['title', 'titleEn', 'category', 'price', 'status', 'releaseDate', 'endDate', 'tags', 'customCategory', 'description', 'images', 'moreImages', 'circles', 'isCommissioned', 'commissionedBy', 'socialLinks'];
+  const allowedFields = ['title', 'titleEn', 'category', 'price', 'status', 'releaseDate', 'endDate', 'tags', 'tagCategories', 'customCategory', 'description', 'images', 'moreImages', 'circles', 'isCommissioned', 'commissionedBy', 'socialLinks'];
   const workData = {};
   allowedFields.forEach(field => {
     if (req.body[field] !== undefined) workData[field] = req.body[field];
@@ -5098,7 +5222,7 @@ app.put('/api/admin/works/:id', authMiddleware, async (req, res) => {
   const oldTitle = work.title;
   const beforeEdit = JSON.parse(JSON.stringify(work));
   // Whitelist allowed fields to prevent mass assignment
-  const allowedFields = ['title', 'titleEn', 'category', 'price', 'status', 'releaseDate', 'endDate', 'tags', 'customCategory', 'description', 'images', 'moreImages', 'circles', 'likes', 'wants', 'order', 'isCommissioned', 'commissionedBy', 'socialLinks', 'approvalStatus', 'rejectReason', 'submittedBy'];
+  const allowedFields = ['title', 'titleEn', 'category', 'price', 'status', 'releaseDate', 'endDate', 'tags', 'tagCategories', 'customCategory', 'description', 'images', 'moreImages', 'circles', 'likes', 'wants', 'order', 'isCommissioned', 'commissionedBy', 'socialLinks', 'approvalStatus', 'rejectReason', 'submittedBy'];
   const updates = {};
   allowedFields.forEach(field => {
     if (req.body[field] !== undefined) updates[field] = req.body[field];

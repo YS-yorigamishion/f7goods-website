@@ -1,4 +1,4 @@
-// f7goods Admin Panel JS
+﻿// f7goods Admin Panel JS
 let CATEGORIES = {
   figure: '手办/模型', goods: '周边杂货', doujin: '同人志',
   cd: '音乐CD', apparel: '服饰', other: '其他'
@@ -2191,33 +2191,22 @@ async function loadAdminTags() {
   const tagList = document.getElementById('adminTagList');
   if (tagList) tagList.innerHTML = '<div class="loading"><div class="spinner"></div><p>加载中...</p></div>';
   try {
-    const works = await adminAPI('GET', '/api/admin/works');
+    const [data, works] = await Promise.all([
+      adminAPI('GET', '/api/admin/tags'),
+      adminAPI('GET', '/api/admin/works')
+    ]);
     const allWorks = Array.isArray(works) ? works : (works.items || []);
-    const tagMap = new Map();
-    adminUntaggedWorks = [];
-    allWorks.forEach(w => {
-      const tags = [...new Set((Array.isArray(w.tags) ? w.tags : [])
-        .map(t => String(t || '').trim())
-        .filter(Boolean))];
-      if (!tags.length) {
-        adminUntaggedWorks.push(w);
-        return;
-      }
-      tags.forEach(tag => {
-        const key = tag.toLocaleLowerCase();
-        if (!tagMap.has(key)) tagMap.set(key, { tag, works: [] });
-        const entry = tagMap.get(key);
-        if (!entry.works.some(x => String(x.id) === String(w.id))) entry.works.push(w);
-      });
-    });
-    adminTagData = [...tagMap.values()].sort((a, b) => {
-      if (b.works.length !== a.works.length) return b.works.length - a.works.length;
-      return a.tag.localeCompare(b.tag, 'zh-CN');
-    });
+    adminUntaggedWorks = allWorks.filter(w => !(Array.isArray(w.tags) && w.tags.length));
+    adminTagData = (Array.isArray(data?.tags) ? data.tags : []).map(item => ({
+      name: item.name || '',
+      key: item.key || '',
+      category: item.category === 'character' ? 'character' : 'type',
+      count: Number(item.count) || 0
+    }));
     document.getElementById('tagUniqueCount').textContent = adminTagData.length;
     document.getElementById('taggedWorkCount').textContent = allWorks.length - adminUntaggedWorks.length;
     document.getElementById('untaggedWorkCount').textContent = adminUntaggedWorks.length;
-    renderAdminTagList(adminTagData);
+    filterAdminTags();
   } catch (e) {
     if (tagList) tagList.innerHTML = `<div class="tag-empty">标签加载失败：${escText(e.message || '请稍后重试')}</div>`;
   }
@@ -2227,26 +2216,52 @@ function renderAdminTagList(tags) {
   const el = document.getElementById('adminTagList');
   const hint = document.getElementById('adminTagCountHint');
   if (!el) return;
-  if (hint) hint.textContent = tags.length === adminTagData.length
-    ? `共 ${tags.length} 个标签`
-    : `${tags.length} / ${adminTagData.length} 个标签`;
-  if (!tags.length) {
-    el.innerHTML = '<div class="tag-empty">没有匹配的标签</div>';
-    return;
-  }
-  el.innerHTML = tags.map(({ tag, works }) =>
-    `<span class="tag-cloud-pill" title="${works.length} 件作品">#${escText(tag.replace(/^#/, ''))}<em>${works.length}</em></span>`
-  ).join('');
+  if (hint) hint.textContent = tags.length === adminTagData.length ? `共 ${tags.length} 个标签` : `${tags.length} / ${adminTagData.length} 个标签`;
+  if (!tags.length) { el.innerHTML = '<div class="tag-empty">没有匹配的标签</div>'; return; }
+  el.innerHTML = tags.map(item => `<div class="admin-tag-row"><span class="name">#${escText(item.name)}</span><span class="count">${item.count} 件作品</span><select data-key="${encodeURIComponent(item.key)}" onchange="setAdminTagCategory(decodeURIComponent(this.dataset.key),this.value)"><option value="character"${item.category === 'character' ? ' selected' : ''}>角色标签</option><option value="type"${item.category === 'type' ? ' selected' : ''}>类型标签</option></select><button class="del" type="button" onclick="deleteAdminTag(decodeURIComponent('${encodeURIComponent(item.key)}'))" ${item.count ? 'disabled title="仍有作品使用，不能删除"' : ''}>删除</button></div>`).join('');
 }
 
 function filterAdminTags() {
-  const q = document.getElementById('adminTagSearch').value.trim().toLowerCase();
-  const tags = q
-    ? adminTagData.filter(({ tag }) => tag.toLowerCase().includes(q))
-    : adminTagData;
+  const q = (document.getElementById('adminTagSearch')?.value || '').trim().toLowerCase();
+  const cat = document.getElementById('adminTagCategoryFilter')?.value || 'all';
+  const tags = adminTagData.filter(item => (!q || item.name.toLowerCase().includes(q)) && (cat === 'all' || item.category === cat));
   renderAdminTagList(tags);
 }
 
+async function setAdminTagCategory(key, category) {
+  const item = adminTagData.find(x => x.key === key);
+  if (!item) return;
+  try {
+    await adminAPI('PUT', '/api/admin/tags', { name: item.name, originalKey: item.key, category });
+    item.category = category === 'character' ? 'character' : 'type';
+    showToast('标签分类已更新', 'success');
+    filterAdminTags();
+  } catch (e) {
+    showToast(e.message || '更新失败', 'error');
+    loadAdminTags();
+  }
+}
+
+async function addAdminTag() {
+  const name = (document.getElementById('adminNewTagName')?.value || '').trim();
+  const category = document.getElementById('adminNewTagCategory')?.value || 'type';
+  if (!name) { showToast('请填写标签名称', 'error'); return; }
+  try {
+    await adminAPI('PUT', '/api/admin/tags', { name, category });
+    document.getElementById('adminNewTagName').value = '';
+    showToast('标签已添加', 'success');
+    loadAdminTags();
+  } catch (e) { showToast(e.message || '添加失败', 'error'); }
+}
+
+async function deleteAdminTag(key) {
+  if (!confirm('确定删除这个标签？')) return;
+  try {
+    await adminAPI('DELETE', '/api/admin/tags/' + encodeURIComponent(key));
+    showToast('标签已删除', 'success');
+    loadAdminTags();
+  } catch (e) { showToast(e.message || '删除失败', 'error'); }
+}
 // Export works to Excel
 async function exportAdminWorks() {  showToast('正在获取全部数据...', 'info');
   const allWorks = await adminAPI('GET', '/api/admin/works');

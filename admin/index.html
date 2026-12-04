@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -9,7 +9,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css?v=20260910n">
   <link rel="stylesheet" href="/admin/css/admin.css?v=20261202d">
-</head>
+<style>
+.admin-tag-add{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.admin-tag-add .form-input{width:190px}.admin-tag-add select{width:110px}.admin-tag-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--border);background:var(--card-bg)}.admin-tag-row:first-child{border-radius:var(--radius-sm) var(--radius-sm) 0 0}.admin-tag-row:hover{background:rgba(217,79,92,.035)}.admin-tag-row .name{font-size:.9rem;font-weight:600;color:var(--ink);min-width:0;flex:1}.admin-tag-row .count{font-size:.75rem;color:var(--haze);white-space:nowrap}.admin-tag-row select{height:30px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);font-size:.78rem;padding:0 6px}.admin-tag-row .del{border:0;background:transparent;color:var(--haze);font-size:.75rem;padding:4px 6px}.admin-tag-row .del:hover{color:var(--accent)}.tag-cloud .admin-tag-row{width:100%}
+</style></head>
 <body class="admin-body">
   <!-- Login Screen -->
   <div id="loginScreen" class="login-screen">
@@ -456,7 +458,7 @@
               <p style="margin:0.2rem 0 0;color:var(--haze);font-size:0.85rem;">查看全部已有标签，重复标签合并显示；标签只做索引，不在这里展开作品。</p>
             </div>
             <div style="display:flex;gap:0.5rem;align-items:center;">
-              <input type="search" class="form-input" id="adminTagSearch" placeholder="搜索标签…" style="width:210px;padding:0.4rem 0.8rem;font-size:0.85rem;" oninput="filterAdminTags()">
+              <select class="form-input" id="adminTagCategoryFilter" onchange="filterAdminTags()" style="width:120px;padding:0.4rem 0.8rem;font-size:0.85rem;"><option value="all">全部类别</option><option value="character">角色标签</option><option value="type">类型标签</option></select><input type="search" class="form-input" id="adminTagSearch" placeholder="搜索标签…" style="width:210px;padding:0.4rem 0.8rem;font-size:0.85rem;" oninput="filterAdminTags()">
               <button class="btn" style="background:var(--border);color:var(--ink);font-size:0.85rem;padding:0.4rem 0.8rem;" onclick="loadAdminTags()">刷新</button>
             </div>
           </div>
@@ -466,6 +468,7 @@
             <div class="stat-card"><div class="stat-icon">!</div><div><div class="stat-value" id="untaggedWorkCount">-</div><div class="stat-label">未填写标签的作品</div></div></div>
           </div>
           <div class="admin-card">
+            <div class="admin-tag-add"><input class="form-input" id="adminNewTagName" placeholder="新增标签名称" maxlength="40"><select class="form-input" id="adminNewTagCategory"><option value="type">类型标签</option><option value="character">角色标签</option></select><button class="btn btn-primary" onclick="addAdminTag()">添加标签</button></div>
             <div class="tag-card-head"><h4>全部标签</h4><span id="adminTagCountHint">按作品数排序</span></div>
             <div id="adminTagList" class="tag-cloud"><div class="loading"><div class="spinner"></div><p>加载中...</p></div></div>
           </div>
@@ -1197,5 +1200,6 @@
 
   <script src="/admin/js/admin.js?v=20261202g"></script>
   <script src="/admin/js/admin-work-editor.js?v=20261202b"></script>
+<script src="/js/tag-categories.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -276,7 +276,16 @@
         const weekday = validDate ? '周' + '日一二三四五六'[dObj.getDay()] : '';
         const city = (event.location || '').split('·')[0].trim();
         const daysTo = validDate ? Math.ceil((new Date(event.date + 'T23:59:59') - new Date()) / 86400000) : null;
-        const allTags = [...new Set(relatedWorks.flatMap(w => w.tags || []))];
+        if (window.F7Tags) await F7Tags.load();
+        const tagGroups = { character: [], type: [] };
+        const seenTags = new Set();
+        relatedWorks.forEach(w => (Array.isArray(w.tags) ? w.tags : []).forEach(tag => {
+          const key = window.F7Tags ? F7Tags.normalize(tag) : String(tag).toLowerCase();
+          if (!key || seenTags.has(key)) return;
+          seenTags.add(key);
+          const cat = window.F7Tags ? F7Tags.categoryFor(tag, w.tagCategories) : 'type';
+          tagGroups[cat === 'character' ? 'character' : 'type'].push(tag);
+        }));
         const contactEntries = event.socialLinks ? Object.entries(event.socialLinks).filter(([k, v]) => v && !['contactLabel', 'websiteLabel'].includes(k)) : [];
 
         container.innerHTML = `
@@ -391,7 +400,7 @@
                 </a>`).join('')}
               </div>` : ''}
 
-              ${allTags.length ? `<div class="evd-card evd-tags-card"><h3>${t('works.tags')}</h3><div class="tag-list">${allTags.map(tg => `<a class="tag" href="/?tag=${encodeURIComponent(tg)}">${escapeHtml(tg)}</a>`).join('')}</div></div>` : ''}
+              ${(tagGroups.character.length || tagGroups.type.length) ? `<div class="evd-card evd-tags-card"><h3>${t('works.tags')}</h3><div class="tag-list evd-tag-groups">${tagGroups.character.length ? `<div class="evd-tag-group"><em>角色</em>${tagGroups.character.map(tg => `<a class="tag" href="/?tag=${encodeURIComponent(tg)}">${escapeHtml(tg)}</a>`).join('')}</div>` : ''}${tagGroups.type.length ? `<div class="evd-tag-group"><em>类型</em>${tagGroups.type.map(tg => `<a class="tag" href="/?tag=${encodeURIComponent(tg)}">${escapeHtml(tg)}</a>`).join('')}</div>` : ''}</div></div>` : ''}
             </aside>
           </div>
         `;
@@ -404,5 +413,6 @@
 
     loadEvent();
   </script>
+<script src="/js/tag-categories.js"></script>
 </body>
 </html>
