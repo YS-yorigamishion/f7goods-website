@@ -878,7 +878,7 @@
 
   <script src="/js/api.js?v=20261202a"></script>
   <script src="/js/i18n.js?v=20261118q"></script>
-  <script src="/js/main.js?v=20261204b"></script>
+  <script src="/js/main.js?v=20261204c"></script>
   <script>
     // Apply theme immediately
     if (typeof applyTheme === 'function') applyTheme();
@@ -3161,6 +3161,7 @@
     }
 
     async function openWorkEditModal(workId) {
+      if (typeof FormDraft !== 'undefined' && FormDraft.stopTracking) FormDraft.stopTracking();
       const overlay = document.getElementById('workModalOverlay');
       const body = document.getElementById('workModalBody');
       const title = document.getElementById('workModalTitle');
@@ -3189,6 +3190,7 @@
       markAddedCommonTags(body);
       initWorkEditorUI(body);
       initWorkTagCategoryEditor(work.tagCategories);
+      FormDraft.startTracking('work-edit');
     }
 
     async function openAuthorWorkForm() {
@@ -6524,19 +6526,24 @@
       _currentType: null,
       _hasChanges: false,
       _saveTimer: null,
+      _boundInput: null,
+      _boundChange: null,
 
       // Start tracking a form type
       startTracking(formType) {
+        this.stopTracking();
         this._currentType = formType;
         this._hasChanges = false;
-        // Listen for changes on all form inputs
         const body = document.getElementById('workModalBody');
         if (!body) return;
-        body.addEventListener('input', this._onInput.bind(this));
-        body.addEventListener('change', this._onInput.bind(this));
+        this._boundInput = this._onInput.bind(this);
+        this._boundChange = this._onInput.bind(this);
+        body.addEventListener('input', this._boundInput);
+        body.addEventListener('change', this._boundChange);
       },
 
       _onInput() {
+        if (!this._currentType) return;
         this._hasChanges = true;
         clearTimeout(this._saveTimer);
         this._saveTimer = setTimeout(() => this.save(), 800);
@@ -6599,13 +6606,13 @@
         this._hasChanges = false;
         clearTimeout(this._saveTimer);
         const body = document.getElementById('workModalBody');
-        if (body) {
-          body.removeEventListener('input', this._onInput);
-          body.removeEventListener('change', this._onInput);
-        }
+        if (body && this._boundInput) body.removeEventListener('input', this._boundInput);
+        if (body && this._boundChange) body.removeEventListener('change', this._boundChange);
+        this._boundInput = null;
+        this._boundChange = null;
       },
 
-      hasChanges() { return this._hasChanges; }
+      hasChanges() { return !!this._currentType && this._hasChanges; }
     };
 
     // Override closeWorkModal to check for unsaved changes

@@ -646,8 +646,8 @@ function showConfirm(message, options = {}) {
       <h3 style="margin:0 0 1rem;font-size:1.1rem;">${title}</h3>
       <p style="color:var(--ink);margin:0 0 1.5rem;line-height:1.6;white-space:pre-wrap;">${message}</p>
       <div style="display:flex;gap:0.8rem;justify-content:flex-end;">
-        <button class="btn" id="confirmCancel" style="background:var(--border);color:var(--ink);">${cancelText}</button>
-        <button class="btn" id="confirmOk" style="background:${danger ? 'var(--accent)' : 'var(--accent-alt)'};color:white;">${confirmText}</button>
+        <button class="btn" id="confirmCancel" style="background:var(--paper);border:1px solid var(--line);color:var(--ink);">${cancelText}</button>
+        <button class="btn" id="confirmOk" style="background:var(--accent);border:1px solid var(--accent);color:#fff;">${confirmText}</button>
       </div>
     </div>`;
     document.body.appendChild(overlay);
