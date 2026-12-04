@@ -113,9 +113,11 @@
           : '待定';
         const desc = String(project.description || '').trim();
         const plainDesc = desc.replace(/\s+/g, ' ').trim();
-        const heroLede = plainDesc.length > 118 ? plainDesc.slice(0, 118) + '…' : plainDesc;
-        const firstChar = plainDesc.charAt(0) || '企';
-        const projectYear = dateText.slice(0, 4) || '';
+        const dObj = project.startDate ? new Date(project.startDate + 'T00:00:00') : null;
+        const validDate = dObj && !isNaN(dObj.getTime());
+        const monthDay = validDate ? String(dObj.getMonth() + 1).padStart(2, '0') + '.' + String(dObj.getDate()).padStart(2, '0') : '—';
+        const yearLabel = validDate ? dObj.getFullYear() : '';
+        const weekday = validDate ? '周' + '日一二三四五六'[dObj.getDay()] : '';
         const jobs = (project.recruitJobs || []).filter(j => j && j.title);
         const qqGroup = project.socialLinks && project.socialLinks.qqGroup ? String(project.socialLinks.qqGroup) : '';
         const socialEntries = project.socialLinks
@@ -128,97 +130,47 @@
           if (!key || tg === statusLabel || heroTagSeen.has(key)) return false;
           heroTagSeen.add(key); return true;
         }).slice(0, 4);
-        const sectionNav = [
-          ['pd-about', '企划简介'],
-          project.recruiting ? ['pd-recruit', '正在招募'] : null,
-          (projectSeries || []).length ? ['pd-series', '系列周边'] : null,
-          relatedWorks.length ? ['pd-works', '相关作品'] : null,
-          relatedUpdates.length ? ['pd-updates', '企划动态'] : null,
-          (project.images || []).length ? ['pd-gallery', '企划图集'] : null
-        ].filter(Boolean);
-        const isLong = desc.length > 360;
 
         container.innerHTML = `
-          <div class="pd-crumb"><a href="/projects.html">${t('nav.projects')}</a><span>›</span><b>${escapeHtml(project.title)}</b></div>
-          <section class="pd-hero">
-            <div class="pd-poster">
+          <div class="evd-crumb"><a href="/projects.html">${t('nav.projects')}</a><span>›</span><span>${escapeHtml(project.title)}</span></div>
+
+          <section class="evd-masthead">
+            <div class="evd-poster">
               ${cover ? `<img src="${escapeHtml(imgUrl(cover, 1600))}" alt="${escapeHtml(project.title)}">` : `<div class="pd-poster-empty">${escapeHtml((project.title || '企').charAt(0))}</div>`}
-              <div class="pd-poster-top">
-                ${statusLabel ? `<span class="pd-badge">${escapeHtml(statusLabel)}</span>` : ''}
-                ${catLabel ? `<span class="pd-badge dark">${escapeHtml(catLabel)}</span>` : ''}
-              </div>
-              <div class="pd-poster-foot"><div><div class="no">PROJECT ${escapeHtml(String(project.id || '').replace(/^p/i, '').slice(-6).toUpperCase())} / ${escapeHtml(projectYear)}</div><div class="copy">${escapeHtml(project.title)}</div></div><div class="circle">企划<br>档案</div></div>
             </div>
-            <div class="pd-info">
-              <div class="pd-kicker">PROJECT / ${t('nav.projects')}</div>
-              <div class="pd-title-row"><h1>${escapeHtml(project.title)}</h1><span class="pd-share">${renderShareButton(project.title, location.href)}</span></div>
-              ${heroLede ? `<p class="pd-lede">${escapeHtml(heroLede)}</p>` : ''}
-              <div class="pd-chips">${statusLabel ? `<span class="pd-chip hot">${escapeHtml(statusLabel)}</span>` : ''}${heroTags.map(tg => `<span class="pd-chip">${escapeHtml(tg)}</span>`).join('')}</div>
-              <div class="pd-meta"><div><span>企划周期</span><b>${escapeHtml(dateText)}</b></div><div><span>参与方式</span><b>${project.recruiting ? '公开招募 / 作品投稿' : '作品投稿'}</b></div><div><span>企划组</span><b>${relatedCircles.length ? escapeHtml(relatedCircles.map(c => c.name).filter(Boolean).slice(0, 2).join(' · ')) : '企划组'}</b></div></div>
-              <div class="pd-actions"><a class="pd-btn primary" href="${project.recruiting ? '#pd-recruit' : '#pd-about'}">${project.recruiting ? '查看招募' : '了解企划'} <span>→</span></a><a class="pd-btn" href="#pd-about">企划说明</a><span class="note">${project.updatedAt ? '最后更新 · ' + formatDate(project.updatedAt) : ''}</span></div>
+            <div class="evd-identity">
+              <div class="evd-kicker">同人企划</div>
+              <div class="evd-date"><b>${escapeHtml(monthDay)}</b><div class="evd-ym"><strong>${escapeHtml(String(yearLabel))}${weekday ? ' / ' + weekday : ''}</strong><span>${project.recruiting ? '招募中' : (statusLabel || '企划进行中')}</span></div></div>
+              <h1>${escapeHtml(project.title)}</h1>
+              <div class="evd-chips">${statusLabel ? `<span class="evd-chip">${escapeHtml(statusLabel)}</span>` : ''}${heroTags.map(tg => `<span class="evd-chip">${escapeHtml(tg)}</span>`).join('')}</div>
+              <div class="evd-loc">📅 ${escapeHtml(dateText)}</div>
+              <div class="evd-actions"><a class="evd-btn evd-btn-pink" href="${project.recruiting ? '#pd-recruit' : '#pd-about'}">${project.recruiting ? '查看招募 →' : '了解企划 →'}</a><span class="evd-share">${renderShareButton(project.title, location.href)}</span></div>
             </div>
           </section>
 
-          <nav class="pd-nav"><div class="pd-nav-in">${sectionNav.map(([id, label], i) => `<a class="${i === 0 ? 'on' : ''}" href="#${id}">${label}</a>`).join('')}</div></nav>
-
-          <div class="pd-layout">
-            <main class="pd-main">
-              <section class="pd-panel" id="pd-about">
-                <div class="pd-sec-head"><div><div class="pd-kicker">ABOUT / 企划简介</div><h2>关于这个企划</h2></div><span>READ 01</span></div>
-                ${desc ? `<div class="pd-about${isLong ? ' collapsed' : ''}" id="pdAboutText"><span class="drop">${escapeHtml(firstChar)}</span>${nl2br(desc)}</div>${isLong ? '<button class="pd-more" type="button" onclick="toggleProjectAbout(this)">展开全部 ↓</button>' : ''}` : '<div class="pd-empty">企划组还没有填写简介。</div>'}
-                ${project.contactInfo ? `<div class="pd-contact" style="margin-top:16px"><span>联系方式</span><b style="color:var(--ink);font-weight:400;white-space:pre-wrap">${nl2br(project.contactInfo)}</b></div>` : ''}
+          <div class="evd-layout">
+            <main class="evd-main">
+              <section class="evd-block" id="pd-about">
+                <div class="evd-block-head"><h2>企划介绍</h2>${relatedCircles.length ? `<span>${relatedCircles.length} 位参与作者</span>` : ''}</div>
+                <div class="evd-body">${desc ? nl2br(desc) : '暂无企划简介'}</div>
+                ${project.contactInfo ? `<div class="evd-booth" style="white-space:pre-wrap">${nl2br(project.contactInfo)}</div>` : ''}
+                ${(project.images || []).length ? `<div class="evd-gallery-head"><h3>企划宣图</h3><span>共 ${project.images.length} 张 · 点击查看大图</span></div><div class="evd-thumbs" style="--cols:${Math.min(5, project.images.length)}">${project.images.map((img, i) => `<button type="button" class="evd-thumb" aria-label="查看第 ${i + 1} 张企划宣图" onclick="openLightbox(${JSON.stringify(project.images).replace(/"/g, '&quot;')}, ${i})"><img src="${escapeHtml(imgUrl(img, 400))}" alt="企划宣图 ${i + 1}" loading="lazy"></button>`).join('')}</div>` : ''}
               </section>
 
-              ${project.recruiting ? `
-              <section class="pd-panel pd-open" id="pd-recruit">
-                <div class="pd-call-head"><div><div class="pd-kicker">OPEN CALL / 正在招募</div><h2>一起把这个企划做完</h2><p>${jobs.length} 个方向开放中 · 欢迎加入企划组</p></div><div class="pd-call-count">${String(jobs.length).padStart(2, '0')}<small>OPEN ROLES</small></div></div>
-                ${jobs.length ? `<div class="pd-jobs">${jobs.map((j, i) => `<div class="pd-job"><em>${String(i + 1).padStart(2, '0')}</em><b>${escapeHtml(j.title)}</b><span>招募中${Number(j.count) > 1 ? ' · ' + Number(j.count) + ' 名' : ''}</span></div>`).join('')}</div>` : '<div class="pd-empty">欢迎报名，请联系企划组。</div>'}
-                <div class="pd-call-foot"><div class="qq">报名与咨询${qqGroup ? ' · QQ群 <b>' + escapeHtml(qqGroup) + '</b>' : ''}</div><a class="pd-btn primary" href="#projectContact">联系企划组 <span>→</span></a></div>
-                ${project.recruitNote ? `<div class="pd-note">${nl2br(project.recruitNote)}</div>` : ''}
-              </section>` : ''}
+              ${project.recruiting ? `<section class="evd-block pd-open" id="pd-recruit"><div class="evd-block-head"><h2>正在招募</h2><span>${jobs.length} 个方向开放中</span></div><div class="pd-call-head"><div><div class="pd-kicker">OPEN CALL / 招募</div><h2>一起把这个企划做完</h2><p>欢迎加入企划组，或投稿你的作品。</p></div><div class="pd-call-count">${String(jobs.length).padStart(2, '0')}<small>OPEN ROLES</small></div></div>${jobs.length ? `<div class="pd-jobs">${jobs.map((j, i) => `<div class="pd-job"><em>${String(i + 1).padStart(2, '0')}</em><b>${escapeHtml(j.title)}</b><span>招募中${Number(j.count) > 1 ? ' · ' + Number(j.count) + ' 名' : ''}</span></div>`).join('')}</div>` : ''}<div class="pd-call-foot"><div class="qq">报名与咨询${qqGroup ? ' · QQ群 <b>' + escapeHtml(qqGroup) + '</b>' : ''}</div><a class="pd-btn primary" href="#projectContact">联系企划组 →</a></div>${project.recruitNote ? `<div class="pd-note">${nl2br(project.recruitNote)}</div>` : ''}</section>` : ''}
 
-              ${(projectSeries || []).length ? `
-              <section class="pd-panel" id="pd-series">
-                <div class="pd-sec-head"><div><div class="pd-kicker">SERIES / 系列周边</div><h2>这个企划的系列</h2></div><a href="/projects.html?type=series">查看全部 →</a></div>
-                <div class="pd-series">${projectSeries.map(s => {
-                  const owner = allCircles.find(c => c.id === s.circleId);
-                  const sCover = s.cover || (s.works && s.works[0] && s.works[0].images && s.works[0].images[0]) || '';
-                  return `<a class="pd-series-card" href="/series-detail.html?id=${encodeURIComponent(s.id)}"><div class="pd-series-img">${sCover ? `<img src="${escapeHtml(imgUrl(sCover, 320))}" alt="${escapeHtml(s.name)}" loading="lazy">` : '<span>系列</span>'}<span>${escapeHtml(PROJECT_STATUS_LABELS[s.status] || '进行中')}</span></div><div class="pd-series-body"><b>${escapeHtml(s.name)}</b><p>${(s.works || []).length} 件周边${owner ? ' · ' + escapeHtml(owner.name) : ''}</p><div class="pd-thumbs">${(s.works || []).slice(0, 4).map(w => w.images && w.images[0] ? `<img src="${escapeHtml(imgUrl(w.images[0], 96))}" alt="" loading="lazy">` : '').join('')}</div></div></a>`;
-                }).join('')}</div>
-              </section>` : ''}
+              ${(projectSeries || []).length ? `<section class="evd-block" id="pd-series"><div class="evd-block-head"><h2>系列周边</h2><a href="/projects.html?type=series">查看全部 →</a></div><div class="pd-series">${projectSeries.map(s => { const owner = allCircles.find(c => c.id === s.circleId); const sCover = s.cover || (s.works && s.works[0] && s.works[0].images && s.works[0].images[0]) || ''; return `<a class="pd-series-card" href="/series-detail.html?id=${encodeURIComponent(s.id)}"><div class="pd-series-img">${sCover ? `<img src="${escapeHtml(imgUrl(sCover, 320))}" alt="${escapeHtml(s.name)}" loading="lazy">` : '<span>系列</span>'}<span>${escapeHtml(PROJECT_STATUS_LABELS[s.status] || '进行中')}</span></div><div class="pd-series-body"><b>${escapeHtml(s.name)}</b><p>${(s.works || []).length} 件周边${owner ? ' · ' + escapeHtml(owner.name) : ''}</p><div class="pd-thumbs">${(s.works || []).slice(0, 4).map(w => w.images && w.images[0] ? `<img src="${escapeHtml(imgUrl(w.images[0], 96))}" alt="" loading="lazy">` : '').join('')}</div></div></a>`; }).join('')}</div></section>` : ''}
 
-              ${relatedWorks.length ? `
-              <section class="pd-panel" id="pd-works">
-                <div class="pd-sec-head"><div><div class="pd-kicker">WORKS / 相关作品</div><h2>这个企划的作品</h2></div><span>共 ${relatedWorks.length} 件</span></div>
-                <div class="pd-works">${relatedWorks.slice(0, 8).map(work => `<a class="pd-work" href="/work-detail.html?id=${encodeURIComponent(work.id)}"><div class="pd-work-img">${work.images && work.images[0] ? `<img src="${escapeHtml(imgUrl(work.images[0], 320))}" alt="${escapeHtml(workTitle(work))}" loading="lazy">` : ''}</div><div class="pd-work-body"><b>${escapeHtml(workTitle(work))}</b><span>${escapeHtml(typeof formatPriceLabel === 'function' ? formatPriceLabel(work.price) : (work.price || ''))}</span></div></a>`).join('')}</div>
-              </section>` : ''}
+              ${relatedWorks.length ? `<section class="evd-block" id="pd-works"><div class="evd-block-head"><h2>相关作品 <span>(${relatedWorks.length})</span></h2></div><div class="cards-grid">${relatedWorks.slice(0, 9).map(work => `<a class="card" href="/work-detail.html?id=${encodeURIComponent(work.id)}" style="text-decoration:none;color:inherit"><div class="card-image">${work.images && work.images[0] ? `<img src="${escapeHtml(imgUrl(work.images[0], 320))}" alt="${escapeHtml(workTitle(work))}">` : '<span class="placeholder-icon">🎨</span>'}</div><div class="card-body"><span class="card-tag ${work.status}">${STATUS_LABELS[work.status] || ''}</span><h3 class="card-title" style="font-size:.95rem">${escapeHtml(workTitle(work))}</h3><p class="card-price" style="color:var(--accent);font-weight:700;margin-top:.5rem">${escapeHtml(typeof formatPriceLabel === 'function' ? formatPriceLabel(work.price) : (work.price || ''))}</p></div></a>`).join('')}</div></section>` : ''}
 
-              ${relatedUpdates.length ? `
-              <section class="pd-panel" id="pd-updates">
-                <div class="pd-sec-head"><div><div class="pd-kicker">UPDATES / 企划动态</div><h2>来自企划组与作者</h2></div><a href="/project-updates.html?project=${encodeURIComponent(project.id)}">查看全部 →</a></div>
-                <div class="pd-updates">${relatedUpdates.map(u => { const uCover = u.coverImage || (u.images && u.images[0]) || ''; const names = (u.relatedCircles || []).map(cid => allCircles.find(c => c.id === cid)?.name).filter(Boolean); return `<a class="pd-update" href="/update-detail.html?id=${encodeURIComponent(u.id)}"><div class="pd-update-img">${uCover ? `<img src="${escapeHtml(imgUrl(uCover, 160))}" alt="${escapeHtml(u.title)}" loading="lazy">` : ''}</div><div><b>${escapeHtml(u.title)}</b><p>${escapeHtml(String(u.content || '').replace(/\s+/g, ' ').trim().slice(0, 46))}${names.length ? ' · ' + escapeHtml(names[0]) : ''}</p></div><time>${formatDate(u.publishDate)}</time></a>`; }).join('')}</div>
-              </section>` : ''}
-
-              ${(project.images || []).length ? `
-              <section class="pd-panel" id="pd-gallery">
-                <div class="pd-sec-head"><div><div class="pd-kicker">GALLERY / 企划图集</div><h2>视觉与现场</h2></div><span>${project.images.length} 张</span></div>
-                <div class="pd-gallery">${project.images.slice(0, 3).map((img, i) => `<button type="button" onclick="openLightbox(${JSON.stringify(project.images).replace(/"/g, '&quot;')}, ${i})" aria-label="查看企划图 ${i + 1}"><img src="${escapeHtml(imgUrl(img, 800))}" alt="${escapeHtml(project.title)}" loading="lazy"></button>`).join('')}</div>
-              </section>` : ''}
+              ${relatedUpdates.length ? `<section class="evd-block" id="pd-updates"><div class="evd-block-head"><h2>企划动态</h2><a href="/project-updates.html?project=${encodeURIComponent(project.id)}">查看全部 →</a></div><div class="evd-rel-social-list">${relatedUpdates.map(u => { const ucover = u.coverImage || (u.images && u.images[0]) || ''; const author = (u.relatedCircles || []).map(cid => allCircles.find(c => c.id === cid)).find(Boolean); const authorName = author?.name || u.authorName || '企划组'; const authorLogo = author?.logo || u.authorLogo || ''; const excerpt = String(u.content || '').replace(/\s+/g, ' ').trim(); return `<a class="evd-rel-social-card${ucover ? '' : ' no-cover'}" href="/update-detail.html?id=${encodeURIComponent(u.id)}"><div class="evd-rel-social-main"><div class="evd-rel-social-head">${authorLogo ? `<img class="evd-rel-social-avatar" src="${escapeHtml(imgUrl(authorLogo, 80))}" alt="">` : `<span class="evd-rel-social-avatar">${escapeHtml(authorName.charAt(0))}</span>`}<div class="evd-rel-social-who"><b>${escapeHtml(authorName)}</b><span>${escapeHtml(formatDate(u.publishDate))}</span></div></div><h3>${escapeHtml(u.title)}</h3>${excerpt ? `<p class="evd-rel-social-excerpt">${escapeHtml(excerpt)}</p>` : ''}<div class="evd-rel-social-foot"><span class="evd-rel-social-cat">动态</span></div></div>${ucover ? `<div class="evd-rel-social-cover"><img src="${escapeHtml(imgUrl(ucover, 480))}" alt="${escapeHtml(u.title)}" loading="lazy"></div>` : ''}</a>`; }).join('')}</div></section>` : ''}
             </main>
 
-            <aside class="pd-side">
-              <div class="pd-side-card" id="projectContact">
-                <div class="pd-kicker">PROJECT FILE</div><h3>企划档案</h3>
-                <div class="pd-fact"><span>状态</span><b style="color:var(--accent)">${escapeHtml(statusLabel || '进行中')}</b></div>
-                <div class="pd-fact"><span>类型</span><b>${escapeHtml(catLabel || '企划')}</b></div>
-                <div class="pd-fact"><span>开始</span><b>${project.startDate ? escapeHtml(formatDate(project.startDate)) : '待定'}</b></div>
-                <div class="pd-fact"><span>截止</span><b>${project.endDate ? escapeHtml(formatDate(project.endDate)) : '待定'}</b></div>
-                <div class="pd-fact"><span>参与</span><b>企划组${relatedCircles.length ? ' + ' + relatedCircles.length + ' 位作者' : ''}</b></div>
-                ${socialEntries.length ? `<div class="pd-contact"><span>联系方式</span>${socialEntries.map(([key, val]) => { const isUrl = String(val).startsWith('http'); const label = key === 'qqGroup' ? 'QQ群' : key === 'qq' ? 'QQ' : key === 'website' ? '网站' : key; return `<b>${escapeHtml(label)}${isUrl ? '' : ' · ' + escapeHtml(String(val))}</b>`; }).join('')}</div>` : ''}
-              </div>
-              ${relatedCircles.length ? `<div class="pd-side-card"><h3>参与作者</h3><div class="pd-people">${relatedCircles.map(c => `<a class="pd-person" href="/circle-detail.html?id=${encodeURIComponent(c.id)}">${c.logo ? `<img src="${escapeHtml(imgUrl(c.logo, 80))}" alt="">` : `<i>${escapeHtml((c.name || '?').charAt(0))}</i>`}<b>${escapeHtml(c.name)}</b><small>作者</small></a>`).join('')}</div></div>` : ''}
-              ${relatedEvents.length ? `<div class="pd-side-card"><h3>关联活动</h3>${relatedEvents.map(e => `<a class="pd-person" href="/event-detail.html?id=${encodeURIComponent(e.id)}"><i style="background:rgba(217,79,92,.1)">e</i><b>${escapeHtml(e.title)}</b><small>${escapeHtml(formatDate(e.date))}</small></a>`).join('')}</div>` : ''}
-              ${allTags.length ? `<div class="pd-side-card"><h3>企划标签</h3><div class="pd-side-tags">${allTags.map(tg => `<a href="/?tag=${encodeURIComponent(tg)}">${escapeHtml(tg)}</a>`).join('')}</div></div>` : ''}
+            <aside class="evd-side">
+              ${socialEntries.length ? `<div class="evd-card" id="projectContact"><h3>联系方式</h3>${socialEntries.map(([key, url]) => { const isUrl = String(url).startsWith('http'); const defaultLabel = key === 'qqGroup' ? 'QQ群' : key === 'qq' ? 'QQ' : key === 'website' ? '网站' : key; return `<div class="evd-contact-item"><span>${escapeHtml(defaultLabel)}</span>${isUrl ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">访问 →</a>` : `<b>${escapeHtml(String(url))}</b>`}</div>`; }).join('')}</div>` : ''}
+              ${relatedCircles.length ? `<div class="evd-card"><h3>参与作者</h3>${relatedCircles.map(c => `<a class="evd-mini-link" href="/circle-detail.html?id=${encodeURIComponent(c.id)}">${c.logo ? `<img class="round" src="${escapeHtml(imgUrl(c.logo, 96))}" alt="">` : `<span class="evd-ph round">${escapeHtml((c.name || '?').charAt(0))}</span>`}<div><b>${escapeHtml(c.name)}</b><small>作者</small></div></a>`).join('')}</div>` : ''}
+              ${relatedEvents.length ? `<div class="evd-card"><h3>关联活动</h3>${relatedEvents.map(e => `<a class="evd-mini-link" href="/event-detail.html?id=${encodeURIComponent(e.id)}">${e.coverImage ? `<img src="${escapeHtml(imgUrl(e.coverImage, 96))}" alt="">` : `<span class="evd-ph">活</span>`}<div><b>${escapeHtml(e.title)}</b><small>${escapeHtml(formatDate(e.date))}</small></div></a>`).join('')}</div>` : ''}
+              ${allTags.length ? `<div class="evd-card evd-tags-card"><h3>标签</h3><div class="tag-list">${allTags.map(tg => `<a class="tag" href="/?tag=${encodeURIComponent(tg)}">${escapeHtml(tg)}</a>`).join('')}</div></div>` : ''}
             </aside>
           </div>`;
         initProjectDetailUI(container);      } catch (e) {
