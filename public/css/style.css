@@ -5958,7 +5958,7 @@ body{font-size:17px}
 .wd-tag{display:inline-flex;align-items:center;border:1px solid rgba(196,67,79,.24);border-radius:999px;background:rgba(196,67,79,.06);color:var(--accent);font-size:11px;line-height:1.4;padding:2px 8px;white-space:nowrap;text-decoration:none;transition:background .16s,border-color .16s,color .16s}
 .wd-tag:hover{background:var(--accent);border-color:var(--accent);color:#fff}
 .wd-tag:focus-visible{outline:2px solid rgba(196,67,79,.65);outline-offset:2px}
-@media(max-width:640px){.wd-tags{justify-content:flex-start}.wd-tags-row{gap:9px}}
+@media(max-width:640px){.wd-tags:not(.wd-tag-groups){justify-content:flex-start}.wd-tags-row{gap:9px}}
 
 /* 同人作者：最近更新横向滑动 */
 .cir-latest .cl-author-grid{display:flex!important;grid-template-columns:none!important;flex-wrap:nowrap!important;gap:13px!important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;cursor:grab}.cir-latest .cl-author-grid::-webkit-scrollbar{display:none}.cir-latest .cl-author-grid.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}.cir-latest .cl-author-grid .cl-author-card{flex:0 0 292px!important;width:292px!important;height:auto!important;scroll-snap-align:start}.cir-scroll-hint{display:inline-block;margin-left:6px;color:var(--accent);white-space:nowrap}
@@ -5997,7 +5997,7 @@ body{font-size:17px}
 .wd-tags.wd-tag-groups{align-items:flex-end}
 .wd-tag-groups .wd-tag-group{justify-content:flex-end}
 .sdx-tags.sdx-tag-groups{margin-top:2px}
-@media(max-width:640px){.wd-tags.wd-tag-groups,.wd-tag-groups .wd-tag-group{align-items:flex-start;justify-content:flex-start}}
+@media(max-width:640px){.wd-tags.wd-tag-groups,.wd-tag-groups .wd-tag-group{align-items:flex-end;justify-content:flex-end}}
 
 /* Readability floor for metadata labels */
 .od-code,.od-count,.od-bfoot small,.od-promo span,.od-promos-empty,
