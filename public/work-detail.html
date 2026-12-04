@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -439,6 +439,7 @@
       ctx.textAlign = 'right';
       ctx.fillStyle = '#B9444F';
       ctx.font = `600 36px ${SHARE_SERIF}`;
+      const priceW = ctx.measureText(priceText).width;
       ctx.fillText(priceText, INFO_X + INFO_W, authorY + 10);
       ctx.textAlign = 'left';
       ctx.fillStyle = '#A1968A';
