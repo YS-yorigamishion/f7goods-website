@@ -5976,3 +5976,14 @@ body{font-size:17px}
 .cp-feature-grid .cp-work.big{grid-row:auto!important;grid-column:auto!important;height:176px!important}
 @media(max-width:980px){.cp-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:160px!important}.cp-feature-grid .cp-work.big{height:160px!important}}
 @media(max-width:600px){.cp-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:125px!important;gap:7px!important}.cp-feature-grid .cp-work.big{height:125px!important}}
+
+/* 统一内容卡片悬浮边框为品牌粉色 */
+.card:hover,
+.event-card:hover,
+.event-grid-card:hover,
+.circle-card:hover,
+.cl-upd-card:hover,
+.cl-ev-row:hover,
+.cl-ev-gcard:hover,
+.cl-an-note:hover,
+.cp-member:hover { border-color: var(--accent); }
