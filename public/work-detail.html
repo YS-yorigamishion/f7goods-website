@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -17,7 +17,7 @@
 <style>
 .wd-tags-row .wd-tag-group em{font-size:11px!important;font-weight:400!important;color:var(--haze)!important;min-width:22px!important;line-height:1.5}
 .wd-tags-row .wd-tag-group{gap:7px}
-.wd-tags-row .wd-tag-group .wd-tag{font-size:12px;padding:3px 9px}
+.wd-tags-row .wd-tag-group .wd-tag{font-size:12px;padding:3px 9px}.wd-author-avatar{width:25px;height:25px;flex:0 0 25px;border-radius:50%;overflow:hidden;background:rgba(217,79,92,.08);display:grid;place-items:center;color:var(--accent);font:600 10px var(--serif);text-decoration:none}.wd-author-avatar img{width:100%;height:100%;object-fit:cover}.wd-author-avatar span{font:600 10px var(--serif);color:var(--accent)}
 </style><style>.wd-actions{margin-top:15px!important;margin-bottom:15px!important}.wd-actions + .wd-desc{margin-top:0!important}</style>
 </head>
 <body>
@@ -174,8 +174,8 @@
                   ${isDeadlineSoon(work.endDate) ? `<span class="deadline-badge" style="position:static;font-size:0.7rem;vertical-align:middle;">${t('common.deadlineSoon')}</span>` : ''}
                 </div>
                 <div class="wd-author">
-                  ${workCircles[0]?.logo ? `<img src="${escapeHtml(imgUrl(workCircles[0].logo, 80))}" alt="">` : ''}
-                  <span>${workCircles.length ? `作者 ${workCircles.map(c => `<a class="wd-author-link" href="/circle-detail.html?id=${c.id}">${escapeHtml(c.name)}</a>`).join('、')}` : ''}${catLabel ? `${workCircles.length ? ' · ' : ''}${escapeHtml(catLabel)}` : ''}</span>
+                  ${workCircles[0] ? `<a class="wd-author-avatar" href="/circle-detail.html?id=${encodeURIComponent(workCircles[0].id)}" aria-label="${escapeHtml(workCircles[0].name)}">${workCircles[0].logo ? `<img src="${escapeHtml(imgUrl(workCircles[0].logo, 80))}" alt="">` : `<span>${escapeHtml((workCircles[0].name || '作').charAt(0))}</span>`}</a>` : ''}
+                  <span>${workCircles.length ? `${workCircles.map(c => `<a class="wd-author-link" href="/circle-detail.html?id=${c.id}">${escapeHtml(c.name)}</a>`).join('、')}` : ''}${catLabel ? `${workCircles.length ? ' · ' : ''}${escapeHtml(catLabel)}` : ''}</span>
                 </div>
 
                 <div class="wd-price-row">
