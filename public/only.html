@@ -686,9 +686,9 @@
           <div class="od-head"><h2>摊位目录</h2><span>共 ${boothModels.length} 个摊位 · ${allGoodsN} 件周边</span></div>
           <div class="od-tools"><div class="od-filters"><button class="od-filter on" data-filter="all">全部</button><button class="od-filter" data-filter="promo">有宣传图</button></div><label class="od-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="odSearch" placeholder="搜索摊位、摊主…"></label></div>
           <div class="od-booths" id="odBooths">${boothModels.map(b => `
-            <article class="od-booth" data-booth-card="${esc(b.id)}" data-name="${esc((b.title || '') + ' ' + ownerNames(b))}" data-promo="${b.images.length ? '1' : '0'}">
+            <article class="od-booth" data-booth-card="${esc(b.id)}" data-name="${esc((b.title || '') + ' ' + ownerNames(b))}" data-promo="${(b.images || []).length ? '1' : '0'}">
               <div class="od-bhead">${b.logo ? `<img class="od-avatar" src="${esc(imgUrl(b.logo, 120))}" alt="">` : `<div class="od-avatar">${esc((ownerNames(b) || '—').charAt(0))}</div>`}<div class="od-info"><div class="od-line"><span class="od-code">${esc(b.code || '待填写')}</span><h2>${esc(b.title || '未命名摊位')}</h2></div><p>${esc(ownerNames(b))}${b.description ? ' · ' + esc(b.description) : ''}</p></div><div class="od-count"><b>${b.goods.length}</b>件周边</div></div>
-              ${b.images.length ? `<div class="od-promos">${b.images.map((img, i) => `<button class="od-promo" type="button" data-open-promo="${esc(b.id)}" data-index="${i}"><img src="${esc(imgUrl(img, 360))}" alt=""><span>宣传图 ${i + 1}/${b.images.length}</span></button>`).join('')}</div>` : ''}
+              ${(b.images || []).length ? `<div class="od-promos">${(b.images || []).map((img, i) => `<button class="od-promo" type="button" data-open-promo="${esc(b.id)}" data-index="${i}"><img src="${esc(imgUrl(img, 360))}" alt=""><span>宣传图 ${i + 1}/${(b.images || []).length}</span></button>`).join('')}</div>` : ''}
               <p class="od-desc">${esc(b.description || '摊位信息准备中。')}</p>
               <div class="od-bfoot"><small>${b.goods.length} 件周边</small><button class="od-open" type="button" data-open-booth="${esc(b.id)}">查看摊位 →</button></div>
             </article>`).join('')}</div>
@@ -779,7 +779,7 @@
           e.preventDefault();
           const bid = promo.dataset.openPromo || promo.dataset.modalPromo;
           const b = boothModels.find(x => String(x.id) === String(bid));
-          if (b && b.images.length && typeof openLightbox === 'function') openLightbox(b.images, Number(promo.dataset.index) || 0);
+          if (b && (b.images || []).length && typeof openLightbox === 'function') openLightbox(b.images || [], Number(promo.dataset.index) || 0);
           return;
         }
         const filter = e.target.closest('.od-filter');
