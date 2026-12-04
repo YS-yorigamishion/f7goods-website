@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -223,7 +223,7 @@
                   <button type="button" class="cpdx-bio-toggle" id="cpdxBioToggle">展开</button>
                   <div class="cpdx-stats">
                     <div class="cpdx-stat"><b>${circleWorks.length}</b><span>作品</span></div>
-                    <div class="cpdx-stat"><b>${totalLikes}</b><span>喜爱</span></div>
+                    <div class="cpdx-stat"><b>${totalLikes}</b><span>心愿</span></div>
                     <div class="cpdx-stat"><b>${authorSeries.length}</b><span>作品系列</span></div>
                     <div class="cpdx-stat"><b>${relatedProjects.length}</b><span>参与企划</span></div>
                   </div>
@@ -249,7 +249,7 @@
                 const usedCats = [...new Set(circleWorks.map(w => w.category).filter(Boolean))];
                 const catBtns = CATEGORIES_ORDERED.filter(c => usedCats.includes(c.id));
                 return `
-                <div class="aw-head"><div><div class="aw-kicker">WORKS / 作品档案</div><h2>${t('circles.worksList')}</h2></div><div class="aw-count"><b id="circleWorksCount">${circleWorks.length}</b>件作品</div></div>
+                <div class="aw-head"><div><div class="aw-kicker">WORKS / 作品</div><h2>${t('circles.worksList')}</h2></div><div class="aw-count"><b id="circleWorksCount">${circleWorks.length}</b>件作品</div></div>
                 <div class="aw-tools">
                   <div class="aw-cats">
                     <button class="aw-cat on" onclick="cwCategory='all';this.parentElement.querySelectorAll('.aw-cat').forEach(b=>b.classList.remove('on'));this.classList.add('on');renderCircleWorks();">${t('common.all')}</button>
