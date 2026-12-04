@@ -5991,7 +5991,7 @@ body{font-size:17px}
 /* 标签分类：角色 / 类型 */
 .wd-tag-groups,.evd-tag-groups,.sdx-tag-groups{display:flex;flex-direction:column;gap:6px;align-items:flex-start;width:100%}
 .wd-tag-group,.evd-tag-group,.sdx-tag-group{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
-.wd-tag-group em,.evd-tag-group em,.sdx-tag-group em{font-style:normal;font-size:12.5px;font-weight:400;letter-spacing:.02em;color:var(--ink);flex:0 0 auto;min-width:31px;line-height:1.5}
+.wd-tag-group em,.evd-tag-group em,.sdx-tag-group em{font-style:normal;font-size:11px;font-weight:400;letter-spacing:.02em;color:var(--haze);flex:0 0 auto;min-width:22px;line-height:1.5}
 .wd-tags.wd-tag-groups{align-items:flex-end}
 .wd-tag-groups .wd-tag-group{justify-content:flex-end}
 .sdx-tags.sdx-tag-groups{margin-top:2px}
