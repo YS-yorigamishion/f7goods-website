@@ -463,6 +463,12 @@
 .od-modal{position:fixed;inset:0;background:rgba(34,31,29,.55);display:none;align-items:center;justify-content:center;padding:22px;z-index:1000;backdrop-filter:blur(3px)}.od-modal.open{display:flex}.od-dialog{width:min(960px,100%);max-height:90vh;background:var(--card);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.25)}.od-dhead{position:relative;padding:17px 22px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:var(--card)}.od-dhead .od-avatar{width:50px;height:50px;flex-basis:50px}.od-dtitle{min-width:0;flex:1}.od-dtitle .od-line{display:flex;align-items:center;gap:7px}.od-dtitle h2{font:600 27px/1.35 var(--serif);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.od-dtitle p{font-size:10px;color:var(--haze);margin:1px 0 0}.od-close{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--haze);font-size:18px;line-height:1;flex:0 0 30px}.od-dbody{overflow-y:auto;padding:0 22px 20px}.od-dpromos{display:flex;gap:7px;overflow-x:auto;padding:11px 0 2px;scrollbar-width:thin}.od-dpromos .od-promo{flex:0 0 238px;height:132px}.od-ddesc{font-size:12px;line-height:1.85;color:var(--muted);padding:10px 12px;margin:10px 0 4px;background:rgba(245,241,233,.55);border-radius:7px;white-space:pre-wrap}.od-dsec{display:flex;align-items:center;gap:8px;margin:2px 0 9px;padding-top:10px;border-top:1px solid var(--line)}.od-dsec h3{font:600 19px var(--serif);margin:0}.od-dsec span{font-size:8.5px;color:var(--haze)}.od-dbody .only-goods{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.od-dbody .only-g .img{height:110px}.od-dbody .only-g .name{font-size:12px}.od-dbody .only-g .price{font-size:12px}.od-dbody .only-qtyrow{margin-top:4px}.od-dbody .only-qtyrow button{width:26px;height:26px}.od-dfoot{border-top:1px solid var(--line);background:rgba(245,241,233,.55);padding:10px 22px;display:flex;align-items:center;gap:10px}.od-dfoot .sum{font-size:11px;color:var(--haze)}.od-dfoot .sum b{font:600 16px var(--serif);color:var(--accent)}.od-done{margin-left:auto;height:31px;border:0;border-radius:999px;background:var(--accent);color:#fff;font-size:9.5px;font-weight:600;padding:0 15px}
 @media(max-width:980px){.od-event{grid-template-columns:110px minmax(0,1fr)}.od-event img{width:110px;height:74px}.od-event .stats{display:none}.od-booths{grid-template-columns:1fr}.od-dbody .only-goods{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.od-event{grid-template-columns:72px minmax(0,1fr);gap:9px;padding:9px 10px}.od-event img{width:72px;height:68px}.od-event h1{font-size:18px;white-space:normal;line-height:1.3}.od-event .meta{font-size:8px;gap:6px;flex-wrap:wrap}.od-head h2{font-size:21px}.od-tools{padding:7px;flex-wrap:wrap}.od-filters{width:100%;overflow-x:auto}.od-search{margin-left:0;width:100%}.od-bhead{padding:10px 11px 7px}.od-info h2{font-size:16px}.od-info p{font-size:8.5px}.od-promos{padding:0 11px 7px}.od-promo{flex-basis:142px;height:80px}.od-desc{margin:0 11px 9px;font-size:9.5px}.od-bfoot{padding:8px 11px}.od-modal{padding:0;align-items:flex-end}.od-dialog{max-height:94vh;border-radius:13px 13px 0 0}.od-dhead{padding:12px 14px 10px}.od-dtitle h2{font-size:20px}.od-dbody{padding:0 14px 14px}.od-dpromos .od-promo{flex-basis:180px;height:100px}.od-dbody .only-goods{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.od-dbody .only-g .img{height:94px}.od-dbody .only-g .name{font-size:10.5px}.od-dfoot{padding:8px 14px}}
+</style><style>
+.od-modes{display:flex;gap:4px;background:rgba(228,220,208,.33);padding:3px;border-radius:999px}.od-mode{height:28px;border:0;border-radius:999px;background:transparent;color:var(--haze);font-size:9px;padding:0 12px}.od-mode.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 2px 6px rgba(58,48,39,.07)}
+.od-works{display:none}.od-works.on{display:block}.od-works-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.od-works-grid .only-g{background:var(--card)}.od-works-grid .only-g .img{height:130px}.od-works-grid .only-g .name{font-size:13px}.od-works-grid .only-g .price{font-size:12px}.od-works-empty{display:none;text-align:center;color:var(--haze);font-size:10px;padding:30px 0}.od-works-empty.on{display:block}
+.od-dsearch{display:flex;align-items:center;gap:6px;height:30px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:0 9px;margin:10px 0 0;color:var(--haze)}.od-dsearch svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8}.od-dsearch input{border:0;outline:0;background:transparent;width:100%;font-size:9.5px;color:var(--ink)}
+@media(max-width:980px){.od-works-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.od-modes{width:100%}.od-mode{flex:1}.od-works-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.od-works-grid .only-g .img{height:108px}.od-works-grid .only-g .name{font-size:11px}}
 </style></head>
 <body>
   <nav class="navbar" id="navbar"></nav>
@@ -684,14 +690,15 @@
         <div class="od-wrap">
           <div class="od-event"><img src="${esc(event.coverImage || '')}" alt=""><div><div class="kicker">ONLY · 专场</div><h1>${esc(event.title)}</h1><div class="meta"><span>${formatDate(event.date)}${event.endDate && event.endDate !== event.date ? ' ~ ' + formatDate(event.endDate) : ''}</span><span>${esc(event.location || '')}</span></div></div><div class="stats"><div class="stat"><b>${boothModels.length}</b><span>摊位</span></div><div class="stat"><b>${ownerN}</b><span>摊主</span></div><div class="stat"><b>${allGoodsN}</b><span>周边</span></div></div></div>
           <div class="od-head"><h2>摊位目录</h2><span>共 ${boothModels.length} 个摊位 · ${allGoodsN} 件周边</span></div>
-          <div class="od-tools"><div class="od-filters"><button class="od-filter on" data-filter="all">全部</button><button class="od-filter" data-filter="promo">有宣传图</button></div><label class="od-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="odSearch" placeholder="搜索摊位、摊主…"></label></div>
+          <div class="od-tools"><div class="od-modes"><button class="od-mode on" data-mode="booth">摊位模式</button><button class="od-mode" data-mode="works">作品模式</button></div><label class="od-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="odSearch" placeholder="搜索摊位、摊主、作品标签…"></label></div>
           <div class="od-booths" id="odBooths">${boothModels.map(b => `
-            <article class="od-booth" data-booth-card="${esc(b.id)}" data-name="${esc((b.title || '') + ' ' + ownerNames(b))}" data-promo="${(b.images || []).length ? '1' : '0'}">
+            <article class="od-booth" data-booth-card="${esc(b.id)}" data-name="${esc((b.title || '') + ' ' + ownerNames(b))}" data-tags="${esc((b.goods || []).flatMap(g => Array.isArray(g.tags) ? g.tags : []).join(' '))}" data-promo="${(b.images || []).length ? '1' : '0'}">
               <div class="od-bhead">${b.logo ? `<img class="od-avatar" src="${esc(imgUrl(b.logo, 120))}" alt="">` : `<div class="od-avatar">${esc((ownerNames(b) || '—').charAt(0))}</div>`}<div class="od-info"><div class="od-line"><span class="od-code">${esc(b.code || '待填写')}</span><h2>${esc(b.title || '未命名摊位')}</h2></div><p>${esc(ownerNames(b))}${b.description ? ' · ' + esc(b.description) : ''}</p></div><div class="od-count"><b>${b.goods.length}</b>件周边</div></div>
               ${(b.images || []).length ? `<div class="od-promos">${(b.images || []).map((img, i) => `<button class="od-promo" type="button" data-open-promo="${esc(b.id)}" data-index="${i}"><img src="${esc(imgUrl(img, 360))}" alt=""><span>宣传图 ${i + 1}/${(b.images || []).length}</span></button>`).join('')}</div>` : ''}
               <p class="od-desc">${esc(b.description || '摊位信息准备中。')}</p>
               <div class="od-bfoot"><small>${b.goods.length} 件周边</small><button class="od-open" type="button" data-open-booth="${esc(b.id)}">查看摊位 →</button></div>
             </article>`).join('')}</div>
+          <div class="od-works" id="odWorks"><div class="od-works-grid" id="odWorksGrid"></div><div class="od-works-empty" id="odWorksEmpty">没有匹配的作品</div></div>
           <div class="od-modal" id="odModal"><div class="od-dialog"><div class="od-dhead" id="odModalHead"></div><div class="od-dbody" id="odModalBody"></div><div class="od-dfoot"><div class="sum">心愿单已加入 <b id="odCount">0</b> 件 · <b id="odTotal">¥0</b></div><button class="od-done" type="button" data-close-modal>完成选购</button></div></div></div>
         </div>`;      window._only = { event, boothModels, relatedWorks, circleMap, displayedWorks };
       window._onlyCart = loadOnlyCart(event.id);
@@ -753,9 +760,11 @@
         odModal.classList.remove('open');
         document.body.style.overflow = '';
       }
+      let modalBooth = null;
       function openOnlyBoothModal(boothId) {
         const b = boothModels.find(x => String(x.id) === String(boothId));
         if (!b) return;
+        modalBooth = b;
         const names = (b.owners || []).map(o => o.name).filter(Boolean).join('、') || '未填写';
         const avatar = b.logo
           ? `<img class="od-avatar" src="${esc(imgUrl(b.logo, 160))}" alt="">`
@@ -764,12 +773,25 @@
         const promos = (b.images || []).length
           ? `<div class="od-dpromos">${b.images.map((img, i) => `<button class="od-promo" type="button" data-modal-promo="${esc(b.id)}" data-index="${i}"><img src="${esc(imgUrl(img, 480))}" alt=""><span>宣传图 ${i + 1}/${b.images.length}</span></button>`).join('')}</div>`
           : '';
-        odModalBody.innerHTML = `${promos}<div class="od-ddesc">${esc(b.description || '摊位信息准备中。')}</div><div class="od-dsec"><h3>全部周边</h3><span>${b.goods.length} 件 · 点击加入心愿单</span></div>${boothGoodsSectionsHtml(b, window._onlyCart || {})}`;
+        odModalBody.innerHTML = `${promos}<div class="od-ddesc">${esc(b.description || '摊位信息准备中。')}</div><div class="od-dsec"><h3>全部周边</h3><span>${b.goods.length} 件 · 点击加入心愿单</span></div><label class="od-dsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="odModalSearch" placeholder="搜索作品、作品标签…"></label><div class="only-goods" id="odModalGoods"></div>`;
+        odModalBody.querySelector('#odModalSearch').addEventListener('input', renderModalGoods);
+        renderModalGoods();
         odModal.classList.add('open');
         document.body.style.overflow = 'hidden';
         renderOnlyCartUI();
       }
-      rootEl.addEventListener('click', e => {
+      function renderModalGoods() {
+        if (!modalBooth) return;
+        const q = String(document.getElementById('odModalSearch')?.value || '').trim().toLowerCase();
+        const list = modalBooth.goods.filter(g => {
+          if (!q) return true;
+          const tags = Array.isArray(g.tags) ? g.tags : [];
+          return String(g.title || '').toLowerCase().includes(q) || tags.some(tag => String(tag).toLowerCase().includes(q));
+        });
+        const grid = document.getElementById('odModalGoods');
+        if (!grid) return;
+        grid.innerHTML = list.length ? onlyGoodsCards(list, modalBooth, window._onlyCart || {}) : '<div style="font-size:10px;color:var(--haze);padding:18px 0;grid-column:1/-1;text-align:center;">没有匹配的作品</div>';
+      }      rootEl.addEventListener('click', e => {
         const open = e.target.closest('[data-open-booth]');
         if (open) { e.preventDefault(); openOnlyBoothModal(open.dataset.openBooth); return; }
         const close = e.target.closest('[data-close-modal]');
@@ -790,18 +812,51 @@
       });
       odModal.addEventListener('click', e => { if (e.target === odModal) closeOnlyBoothModal(); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && odModal.classList.contains('open')) closeOnlyBoothModal(); });
-      function filterOnlyBoothCards() {
-        const q = String(document.getElementById('odSearch')?.value || '').trim().toLowerCase();
-        const onlyPromo = document.querySelector('.od-filter.on')?.dataset.filter === 'promo';
-        rootEl.querySelectorAll('[data-booth-card]').forEach(card => {
-          const matchQ = !q || (card.dataset.name || '').toLowerCase().includes(q);
-          const matchPromo = !onlyPromo || card.dataset.promo === '1';
-          card.style.display = matchQ && matchPromo ? '' : 'none';
-        });
+      const allDisplayedWorks = [];
+      const seenDisplayed = new Set();
+      displayedWorks.forEach(w => { if (!seenDisplayed.has(String(w.id))) { seenDisplayed.add(String(w.id)); allDisplayedWorks.push(w); } });
+      let onlyMode = 'booth';
+      const boothTitleEl = rootEl.querySelector('.od-head h2');
+      const boothCountEl = rootEl.querySelector('.od-head span');
+      const boothTitleText = boothTitleEl ? boothTitleEl.textContent : '摊位目录';
+      const boothCountText = boothCountEl ? boothCountEl.textContent : '';
+      function setOnlyMode(mode) {
+        onlyMode = mode === 'works' ? 'works' : 'booth';
+        rootEl.querySelectorAll('.od-mode').forEach(btn => btn.classList.toggle('on', btn.dataset.mode === onlyMode));
+        const booths = document.getElementById('odBooths');
+        const works = document.getElementById('odWorks');
+        if (booths) booths.style.display = onlyMode === 'booth' ? 'grid' : 'none';
+        if (works) works.classList.toggle('on', onlyMode === 'works');
+        const input = document.getElementById('odSearch');
+        if (input) input.placeholder = onlyMode === 'booth' ? '搜索摊位、摊主、作品标签…' : '搜索作品、作品标签…';
+        if (boothTitleEl) boothTitleEl.textContent = onlyMode === 'booth' ? boothTitleText : '全部作品';
+        if (boothCountEl) boothCountEl.textContent = onlyMode === 'booth' ? boothCountText : `共 ${allDisplayedWorks.length} 件作品`;
+        applyOnlyModeSearch();
       }
+      function applyOnlyModeSearch() {
+        const q = String(document.getElementById('odSearch')?.value || '').trim().toLowerCase();
+        if (onlyMode === 'booth') {
+          rootEl.querySelectorAll('[data-booth-card]').forEach(card => {
+            const hay = ((card.dataset.name || '') + ' ' + (card.dataset.tags || '')).toLowerCase();
+            card.style.display = !q || hay.includes(q) ? '' : 'none';
+          });
+          return;
+        }
+        const list = allDisplayedWorks.filter(w => {
+          if (!q) return true;
+          const tags = Array.isArray(w.tags) ? w.tags : [];
+          return String(w.title || '').toLowerCase().includes(q) || tags.some(tag => String(tag).toLowerCase().includes(q));
+        });
+        const grid = document.getElementById('odWorksGrid');
+        const empty = document.getElementById('odWorksEmpty');
+        if (grid) grid.innerHTML = list.map(w => onlyGoodsCards([w], null, window._onlyCart || {})).join('');
+        if (empty) empty.classList.toggle('on', list.length === 0);
+      }
+      rootEl.querySelectorAll('.od-mode').forEach(btn => btn.addEventListener('click', () => setOnlyMode(btn.dataset.mode)));
       const odSearch = document.getElementById('odSearch');
-      if (odSearch) odSearch.addEventListener('input', filterOnlyBoothCards);
-      renderOnlyCartUI();
+      if (odSearch) odSearch.addEventListener('input', applyOnlyModeSearch);
+      bindOnlyPaneClicks(document.getElementById('odWorksGrid'));
+      setOnlyMode('booth');      renderOnlyCartUI();
       document.getElementById('onlyCartBar').style.display = 'flex';
       document.body.classList.add('has-only-cart');
       const claimOverlay = document.getElementById('claimOverlay');
