@@ -145,13 +145,13 @@
         const galleryImages = (work.images || []).concat(work.moreImages || []);
         const authorLine = workCircles.map(c => escapeHtml(c.name)).filter(Boolean).join(' · ');
         const catLabel = workCategoryLabel(work);
-        const flat3DNames = /明信片|拍立得|色纸|卡片|海报|纸制品/;
+        const flat3DNames = /明信片|拍立得|色纸|卡片|海报|纸制品|贴纸/;
         const images3D = Array.isArray(work.images3D) && work.images3D.length
           ? work.images3D.filter(Boolean)
           : (work.image3D ? [work.image3D] : []);
         const image3D = images3D[0] || '';
         const work3DSrc = image3D || mainImg || galleryImages[0] || '';
-        const isFlat3D = work.category === 'mingxinpian' || work.category === 'pailide' ||
+        const isFlat3D = work.category === 'mingxinpian' || work.category === 'pailide' || work.category === 'tirzhi' || work.category === 'tiezhi' ||
           flat3DNames.test(String(work.customCategory || '')) ||
           flat3DNames.test(String(catLabel || ''));
         const can3D = images3D.length > 0 || (galleryImages.length > 0 && isFlat3D);
