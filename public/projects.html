@@ -178,7 +178,7 @@
     let allProjects = [];
     let allSeries = [];
     let allCircles = [];
-    let currentStatus = 'all';
+    let currentStatus = new URLSearchParams(location.search).get('status') || 'all';
     let currentCategory = new URLSearchParams(location.search).get('category') || 'all';
     let currentFollowFilter = false;
 
