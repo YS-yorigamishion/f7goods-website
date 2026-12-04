@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -34,7 +34,7 @@
 .cpdx-contact{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:9px;color:var(--haze);flex-wrap:wrap}
 .cpdx-contact-chip{border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted);background:var(--paper);text-decoration:none}.cpdx-contact a.cpdx-contact-chip{color:var(--accent);border-color:rgba(217,79,92,.24);background:rgba(217,79,92,.05)}
 .cpdx-platforms{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;font-size:9px;color:var(--haze)}
-.cpdx-platforms em,.cpdx-platform{font-style:normal;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:1px 7px;color:var(--muted);text-decoration:none}.cpdx-platform:hover{color:var(--accent);border-color:rgba(217,79,92,.28)}.cpdx-commission-note{font-size:9px;line-height:1.7;color:var(--haze);margin-top:7px;padding-top:7px;border-top:1px dashed var(--line)}
+.cpdx-platforms em,.cpdx-platform{font-style:normal;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:1px 7px;color:var(--muted);text-decoration:none}.cpdx-platform:hover{color:var(--accent);border-color:rgba(217,79,92,.28)}.cpdx-meta{display:flex;flex-direction:column;gap:5px;margin-top:10px}.cpdx-meta-row{display:flex;align-items:flex-start;gap:8px}.cpdx-meta-label{flex:0 0 44px;font-size:9px;line-height:22px;color:var(--haze)}.cpdx-meta-values{display:flex;flex-wrap:wrap;gap:6px;min-width:0}.cpdx-meta-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:2px 8px;font-size:9px;color:var(--muted);line-height:1.6;text-decoration:none}.cpdx-meta-chip b{font-weight:500;color:var(--ink)}.cpdx-meta-chip i{font-style:normal;color:var(--accent);font-size:9px}.cpdx-meta-chip:hover{border-color:var(--line-strong);color:var(--ink)}.cpdx-commission-note{font-size:9px;line-height:1.7;color:var(--haze);margin-top:7px;padding-top:7px;border-top:1px dashed var(--line)}
 .cpdx-preview{position:relative;height:176px;border-radius:9px;overflow:hidden;background:#e8dfd2;align-self:center}.cpdx-preview img{width:100%;height:100%;object-fit:cover;display:block}.cpdx-preview:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(25,21,18,.3),transparent 50%)}.cpdx-preview span{position:absolute;left:10px;bottom:9px;z-index:1;font-size:8px;letter-spacing:.1em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35)}
 .cpdx-tabs-mount{border-top:1px solid var(--line);padding:0 23px}
 .cpdx-tabs-mount .cp-tabs{margin:0;border:0;padding:0;display:flex;overflow-x:auto;scrollbar-width:none}.cpdx-tabs-mount .cp-tabs::-webkit-scrollbar{display:none}.cpdx-tabs-mount .cp-tabs button{height:39px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-size:10.5px;padding:0 13px;white-space:nowrap}.cpdx-tabs-mount .cp-tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
@@ -194,9 +194,9 @@
           ? headerContacts.map(([key, value]) => {
               const label = key === 'website' ? (circle.socialLinks.websiteLabel || headerSocialMap[key] || key) : (circle.socialLinks.contactLabel || headerSocialMap[key] || key);
               if (String(value).startsWith('http')) {
-                return `<a class="cpdx-contact-chip" href="${escapeHtml(value)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)} →</a>`;
+                return `<a class="cpdx-meta-chip" href="${escapeHtml(value)}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(label)}</span><i>↗</i></a>`;
               }
-              return `<span class="cpdx-contact-chip">${escapeHtml(label)}</span><b>${escapeHtml(value)}</b>`;
+              return `<span class="cpdx-meta-chip"><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b></span>`;
             }).join('')
           : '<span class="cpdx-contact-chip">联系方式</span><b>暂未公开</b>';
         container.innerHTML = `
@@ -226,9 +226,8 @@
                     <div class="cpdx-stat"><b>${authorSeries.length}</b><span>作品系列</span></div>
                     <div class="cpdx-stat"><b>${relatedProjects.length}</b><span>参与企划</span></div>
                   </div>
-                  <div class="cpdx-contact">${headerContactHtml}</div>
+                  <div class="cpdx-meta"><div class="cpdx-meta-row"><span class="cpdx-meta-label">联系方式</span><div class="cpdx-meta-values">${headerContactHtml}</div></div><div class="cpdx-meta-row"><span class="cpdx-meta-label">活跃平台</span><div class="cpdx-meta-values">${platforms.length ? platforms.map(p => /^https?:\/\//i.test(p.url) ? `<a class="cpdx-meta-chip" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(p.name)}</span><i>↗</i></a>` : `<span class="cpdx-meta-chip">${escapeHtml(p.name)}</span>`).join('') : `<span class="cpdx-meta-chip">暂未填写</span>`}</div></div></div>
                   ${commissionOpen && circle.commissionNote ? `<div class="cpdx-commission-note">接稿说明：${escapeHtml(circle.commissionNote)}</div>` : ''}
-                  <div class="cpdx-platforms"><span>活跃平台</span>${platforms.length ? platforms.map(p => /^https?:\/\//i.test(p.url) ? `<a class="cpdx-platform" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.name)} ↗</a>` : `<em>${escapeHtml(p.name)}</em>`).join('') : '<em>暂未填写</em>'}</div>
                 </div>
                 <div class="cpdx-preview">${cover ? `<img src="${escapeHtml(imgUrl(cover, 640))}" alt="${escapeHtml(circle.name)}">` : ''}<span>精选作品 / ${escapeHtml((coverWork && workTitle(coverWork)) || '作者头像')}</span></div>
               </div>
