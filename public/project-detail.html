@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -15,47 +15,27 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css?v=20261118n">
   <style>
-    #projectDetail .ev-hero{width:100%;max-width:100%;box-sizing:border-box;min-height:470px;border-radius:14px;margin:0}
-    #projectDetail .ev-hero.has-cover{min-height:470px}
-    #projectDetail .ev-hero-body{padding:28px 30px 27px;position:relative}
-    #projectDetail .ev-hero-row{margin:0 0 8px;padding:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-    #projectDetail .ev-hero-row .ev-chip{display:inline-block;font-size:10px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.23);color:#fff}
-    #projectDetail .ev-hero-share{margin-left:auto;position:static;z-index:2}
-    #projectDetail .ev-hero h1{font-size:clamp(32px,4.1vw,48px);line-height:1.28;letter-spacing:-.03em;margin:0 0 9px;max-width:820px}
-    #projectDetail .ev-hero-meta{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:rgba(248,242,233,.8)}
-    #projectDetail .detail-content{grid-template-columns:minmax(0,1fr) 320px;gap:23px;margin-top:17px}
-    #projectDetail .detail-main{min-width:0}
-    #projectDetail .detail-main > h3{font-family:var(--serif);font-size:19px!important;line-height:1.5;margin:1.7rem 0 .85rem!important;padding-bottom:9px;border-bottom:1px solid var(--line)}
-    #projectDetail .detail-main > h3:first-child{margin-top:0!important}
-    #projectDetail .project-description{font-size:14px;line-height:2;color:#3e3833;white-space:pre-wrap}
-    #projectDetail .project-recruit{border:1px solid rgba(217,79,92,.25)!important;background:rgba(217,79,92,.04)!important;border-radius:9px!important;padding:14px 16px!important;margin-bottom:22px!important}
-    #projectDetail .project-recruit-title{font-family:var(--serif);font-size:16px;font-weight:600;color:var(--accent);margin-bottom:8px}
-    #projectDetail .project-join{display:inline-flex;align-items:center;gap:4px;margin-top:11px;border:1px solid rgba(217,79,92,.3);background:rgba(217,79,92,.07);border-radius:999px;color:var(--accent);font-size:10px;padding:4px 10px}
-    #projectDetail .sidebar-card h3{font-size:13px}
-    #projectDetail .info-row,#projectDetail .sidebar-card{font-size:10px}
-    #projectDetail .detail-page{padding-top:23px}
-    @media(max-width:980px){#projectDetail .ev-hero,#projectDetail .ev-hero.has-cover{min-height:390px}#projectDetail .ev-hero h1{font-size:38px}#projectDetail .detail-content{grid-template-columns:1fr}}
-    @media(max-width:700px){#projectDetail .ev-hero,#projectDetail .ev-hero.has-cover{aspect-ratio:auto;min-height:340px;border-radius:9px}#projectDetail .ev-hero-body{padding:18px 17px 18px}#projectDetail .ev-hero h1{font-size:30px;line-height:1.35}#projectDetail .ev-hero-share{display:none}#projectDetail .detail-main > h3{font-size:16px!important}#projectDetail .project-description{font-size:12.5px;line-height:1.95}}
-    /* 企划招募条 */
-    #projectDetail .prc{position:relative;border:1px solid rgba(217,79,92,.22);border-radius:11px;background:linear-gradient(105deg,rgba(217,79,92,.075),rgba(217,79,92,.018) 58%,rgba(217,180,124,.075));padding:15px 17px;display:grid;grid-template-columns:156px minmax(0,1fr) 174px;gap:16px;align-items:center;overflow:hidden;margin-bottom:22px}
-    #projectDetail .prc:before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
-    #projectDetail .prc-kicker{font-size:7.5px;letter-spacing:.18em;color:var(--accent);font-weight:700;margin-bottom:2px}
-    #projectDetail .prc-head h3{font:600 20px/1.3 var(--serif);margin:0;color:var(--ink)}
-    #projectDetail .prc-head p{font-size:8.5px;color:var(--haze);margin:2px 0 0}
-    #projectDetail .prc-jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-    #projectDetail .prc-job{position:relative;min-height:67px;background:rgba(255,252,247,.82);border:1px solid rgba(217,79,92,.16);border-radius:8px;padding:9px 10px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
-    #projectDetail .prc-num{font:600 8px var(--sans);letter-spacing:.08em;color:rgba(217,79,92,.55)}
-    #projectDetail .prc-job b{font:600 14px/1.3 var(--serif);display:block;margin:1px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    #projectDetail .prc-status{font-size:7.5px;color:var(--accent);display:flex;align-items:center;gap:4px}
-    #projectDetail .prc-status:before{content:'';width:4px;height:4px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px rgba(217,79,92,.12)}
-    #projectDetail .prc-action{border-left:1px dashed rgba(217,79,92,.23);padding-left:14px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
-    #projectDetail .prc-action span{font-size:8px;color:var(--haze)}
-    #projectDetail .prc-action b{font-size:10px;color:var(--ink);font-weight:500;word-break:break-all}
-    #projectDetail .prc-cta{height:28px;border-radius:999px;background:var(--accent);color:#fff;display:inline-flex;align-items:center;gap:6px;padding:0 11px;font-size:9px;font-weight:600;margin-top:3px}
-    #projectDetail .prc-note{grid-column:1/-1;border-top:1px dashed rgba(217,79,92,.18);padding-top:9px;font-size:9px;line-height:1.8;color:var(--haze);white-space:pre-wrap}
-    #projectDetail .prc-empty{font-size:9px;color:var(--haze);padding:7px 0}
-    @media(max-width:980px){#projectDetail .prc{grid-template-columns:140px minmax(0,1fr)}#projectDetail .prc-action{grid-column:1/-1;border-left:0;padding:9px 0 0;flex-direction:row;align-items:center;gap:8px}#projectDetail .prc-action span{display:none}#projectDetail .prc-cta{margin:0 0 0 auto}}
-    @media(max-width:700px){#projectDetail .prc{padding:14px;grid-template-columns:1fr;gap:11px}#projectDetail .prc-jobs{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#projectDetail .prc-job{min-height:62px;padding:8px}#projectDetail .prc-job b{font-size:12px}#projectDetail .prc-action{flex-direction:row;align-items:center;padding-top:10px}#projectDetail .prc-action b{font-size:9px}#projectDetail .prc-cta{margin-left:auto;height:27px;font-size:8.5px}}  </style>
+#projectDetail{max-width:1120px;margin:0 auto}
+.pd-crumb{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--haze);margin-bottom:14px}.pd-crumb b{font-weight:500;color:var(--muted)}
+.pd-hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 12px 32px rgba(58,48,39,.07)}
+.pd-poster{position:relative;min-height:452px;background:#ddd1c1;overflow:hidden}.pd-poster img{width:100%;height:100%;object-fit:cover}.pd-poster:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,18,15,.02) 45%,rgba(22,18,15,.64))}.pd-poster-empty{width:100%;height:100%;display:grid;place-items:center;font:600 90px var(--serif);color:rgba(217,79,92,.35);background:radial-gradient(circle at 72% 22%,rgba(217,79,92,.16),transparent 58%)}.pd-poster-top{position:absolute;left:17px;top:16px;z-index:2;display:flex;gap:6px;flex-wrap:wrap}.pd-badge{background:rgba(255,253,249,.94);color:var(--accent);border-radius:999px;padding:4px 10px;font-size:8px;font-weight:600;letter-spacing:.08em}.pd-badge.dark{background:rgba(26,21,18,.66);color:#fff;backdrop-filter:blur(6px)}.pd-poster-foot{position:absolute;left:19px;right:19px;bottom:17px;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;color:#fff}.pd-poster-foot .no{font:500 8px var(--sans);letter-spacing:.16em;opacity:.7}.pd-poster-foot .copy{font:500 12px var(--serif);opacity:.9;margin-top:2px}.pd-poster-foot .circle{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.55);display:grid;place-items:center;font:600 9px var(--serif);letter-spacing:.02em;text-align:center;line-height:1.25}
+.pd-info{padding:34px 36px 29px;display:flex;flex-direction:column;justify-content:center}.pd-kicker{font-size:8px;letter-spacing:.2em;color:var(--accent);font-weight:700;margin-bottom:7px}.pd-title-row{display:flex;align-items:flex-start;gap:12px}.pd-info h1{font:600 clamp(33px,3.5vw,46px)/1.24 var(--serif);letter-spacing:-.045em;margin:0;max-width:540px}.pd-share{margin-left:auto;flex:0 0 auto}.pd-share .share-btn,.pd-share button,.pd-share a{width:30px!important;height:30px!important;border:1px solid var(--line)!important;border-radius:50%!important;background:transparent!important;color:var(--muted)!important;display:grid!important;place-items:center!important;padding:0!important;font-size:0!important}.pd-share svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6}
+.pd-lede{font-size:12px;line-height:1.95;color:var(--muted);margin:14px 0 16px;max-width:500px}.pd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}.pd-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 9px;font-size:9px;color:var(--muted)}.pd-chip.hot{border-color:rgba(217,79,92,.25);background:rgba(217,79,92,.06);color:var(--accent);font-weight:600}.pd-chip.hot:before{content:'';width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.pd-meta{border-top:1px solid var(--line);padding-top:13px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px;margin-bottom:18px}.pd-meta span{display:block;font-size:8px;color:var(--haze);margin-bottom:3px}.pd-meta b{font-size:11px;font-weight:500;color:var(--ink);line-height:1.55}.pd-actions{display:flex;align-items:center;gap:8px}.pd-btn{height:34px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:10px;padding:0 15px;display:inline-flex;align-items:center;gap:7px;text-decoration:none}.pd-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}.pd-btn.primary:hover{background:var(--accent-dark)}.pd-btn:hover{border-color:var(--accent);color:var(--accent)}.pd-actions .note{margin-left:auto;font-size:8px;color:var(--haze)}
+.pd-nav{position:sticky;top:64px;z-index:30;background:rgba(245,241,233,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);margin:18px -24px 24px;padding:0 24px}.pd-nav-in{max-width:1120px;margin:0 auto;display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}.pd-nav a{font-size:10px;color:var(--haze);padding:12px 0 10px;border-bottom:2px solid transparent;white-space:nowrap;text-decoration:none}.pd-nav a.on,.pd-nav a:hover{color:var(--ink);border-color:var(--accent)}
+.pd-layout{display:grid;grid-template-columns:minmax(0,1fr) 286px;gap:28px;align-items:start}.pd-main{min-width:0}.pd-panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:13px}.pd-sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}.pd-sec-head h2{font:600 22px/1.35 var(--serif);margin:0}.pd-sec-head .pd-kicker{margin-bottom:2px}.pd-sec-head>span,.pd-sec-head>a{font-size:9px;color:var(--haze);text-decoration:none}.pd-sec-head>a{color:var(--accent)}
+.pd-about{font-size:12px;line-height:2;color:var(--muted);white-space:pre-line}.pd-about.collapsed{max-height:255px;overflow:hidden;position:relative}.pd-about.collapsed:after{content:'';position:absolute;left:0;right:0;bottom:0;height:55px;background:linear-gradient(transparent,var(--card))}.pd-about .drop{float:left;font:600 44px/.9 var(--serif);color:var(--accent);margin:5px 9px 0 0}.pd-more{display:inline-flex;margin-top:9px;border:0;background:transparent;color:var(--accent);font-size:9px;padding:0}
+.pd-open{background:linear-gradient(125deg,rgba(217,79,92,.075),rgba(217,180,124,.05) 70%,rgba(217,79,92,.025));border-color:rgba(217,79,92,.23);position:relative;overflow:hidden}.pd-open:before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}.pd-call-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:13px}.pd-call-head h2{font:600 23px var(--serif);margin:0 0 3px}.pd-call-head p{font-size:9px;color:var(--haze);margin:0}.pd-call-count{font:600 32px/1 var(--serif);color:var(--accent);text-align:right}.pd-call-count small{display:block;font:400 8px var(--sans);color:var(--haze);letter-spacing:.08em;margin-top:3px}.pd-jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.pd-job{background:rgba(255,253,249,.78);border:1px solid rgba(217,79,92,.15);border-radius:8px;padding:10px 11px;min-height:70px}.pd-job em{font:500 8px var(--sans);font-style:normal;letter-spacing:.12em;color:rgba(217,79,92,.55)}.pd-job b{display:block;font:600 14px var(--serif);margin:2px 0 5px}.pd-job span{font-size:8px;color:var(--accent);display:flex;align-items:center;gap:4px}.pd-job span:before{content:'';width:4px;height:4px;border-radius:50%;background:var(--accent)}.pd-call-foot{display:flex;align-items:center;gap:9px;margin-top:11px;padding-top:9px;border-top:1px dashed rgba(217,79,92,.18)}.pd-call-foot .qq{font-size:9px;color:var(--haze)}.pd-call-foot .qq b{color:var(--ink);font-weight:500}.pd-call-foot .pd-btn{margin-left:auto}.pd-note{grid-column:1/-1;border-top:1px dashed rgba(217,79,92,.18);padding-top:9px;font-size:9px;line-height:1.8;color:var(--haze);white-space:pre-wrap}
+.pd-series{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pd-series-card{background:var(--card);border:1px solid var(--line);border-radius:9px;overflow:hidden;transition:.18s;text-decoration:none}.pd-series-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 19px rgba(58,48,39,.06)}.pd-series-img{height:112px;background:#e8dfd1;position:relative;overflow:hidden}.pd-series-img img{width:100%;height:100%;object-fit:cover}.pd-series-img span{position:absolute;left:7px;top:7px;background:rgba(255,253,249,.92);color:var(--accent);border-radius:999px;font-size:7px;padding:2px 6px}.pd-series-body{padding:8px 9px 9px}.pd-series-body b{font:600 13px var(--serif);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pd-series-body p{font-size:8px;color:var(--haze);margin:2px 0 6px}.pd-thumbs{display:flex;gap:3px}.pd-thumbs img{width:26px;height:26px;object-fit:cover;border-radius:3px}
+.pd-works{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.pd-work{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;text-decoration:none;transition:.18s}.pd-work:hover{border-color:var(--accent);transform:translateY(-1px)}.pd-work-img{height:112px;background:#e9dfd0;overflow:hidden}.pd-work-img img{width:100%;height:100%;object-fit:cover}.pd-work-body{padding:7px 8px 8px}.pd-work-body b{display:block;font:600 12px/1.4 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pd-work-body span{display:block;font-size:8px;color:var(--accent);margin-top:2px}
+.pd-updates{display:flex;flex-direction:column;gap:6px}.pd-update{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:11px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px;text-decoration:none;transition:.16s}.pd-update:hover{border-color:var(--accent)}.pd-update-img{width:62px;height:47px;border-radius:5px;overflow:hidden;background:#e9dfd0}.pd-update-img img{width:100%;height:100%;object-fit:cover}.pd-update b{display:block;font:600 13px var(--serif);margin-bottom:2px}.pd-update p{font-size:9px;color:var(--haze);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pd-update time{font-size:8px;color:var(--haze);white-space:nowrap}
+.pd-gallery{display:grid;grid-template-columns:1.3fr .7fr .7fr;gap:6px}.pd-gallery button{border:0;padding:0;border-radius:6px;overflow:hidden;background:#e9dfd0;height:130px}.pd-gallery button:first-child{height:130px}.pd-gallery img{width:100%;height:100%;object-fit:cover;transition:.35s}.pd-gallery button:hover img{transform:scale(1.04)}
+.pd-side{position:sticky;top:108px}.pd-side-card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:16px 16px 13px;margin-bottom:9px}.pd-side-card h3{font:600 16px var(--serif);margin:0 0 10px}.pd-side-card .pd-kicker{margin-bottom:1px}.pd-fact{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:9px}.pd-fact span{color:var(--haze)}.pd-fact b{font-weight:500;color:var(--ink);text-align:right}.pd-contact{margin-top:9px;background:rgba(245,241,233,.7);border-radius:7px;padding:7px 8px}.pd-contact span{display:block;font-size:7px;color:var(--haze);letter-spacing:.1em}.pd-contact b{display:block;font-size:10px;font-weight:500;margin-top:2px;color:var(--accent);text-decoration:none}.pd-people{display:flex;flex-direction:column;gap:2px;margin-top:3px}.pd-person{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid rgba(228,220,207,.65);text-decoration:none;color:inherit}.pd-person:last-child{border:0}.pd-person img,.pd-person i{width:23px;height:23px;border-radius:50%;object-fit:cover;background:var(--paper);display:grid;place-items:center;font:600 8px var(--serif);color:var(--accent);font-style:normal;flex:0 0 23px}.pd-person b{font-size:9px;font-weight:500}.pd-person small{margin-left:auto;font-size:7px;color:var(--haze)}.pd-side-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.pd-side-tags a{font-size:8px;border:1px solid rgba(217,79,92,.2);background:rgba(217,79,92,.05);color:var(--accent);padding:2px 7px;border-radius:999px;text-decoration:none}
+.pd-empty{font-size:10px;color:var(--haze);padding:6px 0}
+@media(max-width:980px){.pd-hero{grid-template-columns:1fr}.pd-poster{min-height:330px}.pd-info{padding:26px 24px}.pd-layout{grid-template-columns:1fr}.pd-side{position:static;display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start}.pd-side-card{margin:0}.pd-works{grid-template-columns:repeat(3,minmax(0,1fr))}.pd-nav{margin-left:-16px;margin-right:-16px;padding:0 16px}}
+@media(max-width:700px){#projectDetail{max-width:none}.pd-crumb{font-size:9px}.pd-hero{border-radius:10px}.pd-poster{min-height:238px}.pd-info{padding:20px 17px 19px}.pd-info h1{font-size:30px}.pd-lede{font-size:11px;line-height:1.85;margin-top:11px}.pd-meta{grid-template-columns:1fr 1fr;gap:8px}.pd-meta span{font-size:7px}.pd-meta b{font-size:10px}.pd-actions{flex-wrap:wrap}.pd-actions .note{display:none}.pd-nav{margin:14px -14px 16px;padding:0 14px;top:64px}.pd-nav-in{gap:18px}.pd-nav a{font-size:9px;padding:10px 0 8px}.pd-panel{padding:16px 14px;border-radius:9px;margin-bottom:8px}.pd-sec-head h2{font-size:19px}.pd-jobs{grid-template-columns:1fr;gap:5px}.pd-job{min-height:auto;display:flex;align-items:center;gap:8px;padding:8px 10px}.pd-job b{margin:0;font-size:13px}.pd-job span{margin-left:auto}.pd-call-count{font-size:27px}.pd-call-foot{flex-wrap:wrap}.pd-call-foot .pd-btn{margin-left:0}.pd-series{grid-template-columns:1fr 1fr;gap:6px}.pd-series-img{height:100px}.pd-works{grid-template-columns:1fr 1fr;gap:6px}.pd-work-img{height:116px}.pd-update{grid-template-columns:50px minmax(0,1fr);gap:8px}.pd-update-img{width:50px;height:46px}.pd-update time{display:none}.pd-gallery{grid-template-columns:1fr 1fr}.pd-gallery button:first-child{grid-column:1/-1;height:145px}.pd-side{grid-template-columns:1fr}.pd-about{font-size:11px;line-height:1.95}.pd-about.collapsed{max-height:225px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
 </head>
 <body>
   <nav class="navbar" id="navbar"></nav>
@@ -125,200 +105,148 @@
 
         document.getElementById('detailSkeleton')?.remove();
         const container = document.getElementById('projectDetail');
-        const cover = project.coverImage || '';
+        const cover = project.coverImage || (project.images || [])[0] || '';
         const statusLabel = project.status ? (PROJECT_STATUS_LABELS[project.status] || '') : '';
         const catLabel = PROJECT_CATEGORIES[project.category] || '';
         const dateText = project.startDate
-          ? formatDate(project.startDate) + (project.endDate && project.endDate !== project.startDate ? ' ~ ' + formatDate(project.endDate) : '')
-          : '';
+          ? formatDate(project.startDate) + (project.endDate && project.endDate !== project.startDate ? ' — ' + formatDate(project.endDate) : '')
+          : '待定';
+        const desc = String(project.description || '').trim();
+        const plainDesc = desc.replace(/\s+/g, ' ').trim();
+        const heroLede = plainDesc.length > 118 ? plainDesc.slice(0, 118) + '…' : plainDesc;
+        const firstChar = plainDesc.charAt(0) || '企';
+        const projectYear = dateText.slice(0, 4) || '';
+        const jobs = (project.recruitJobs || []).filter(j => j && j.title);
+        const qqGroup = project.socialLinks && project.socialLinks.qqGroup ? String(project.socialLinks.qqGroup) : '';
+        const socialEntries = project.socialLinks
+          ? Object.entries(project.socialLinks).filter(([k, v]) => v && !['contactLabel', 'websiteLabel'].includes(k))
+          : [];
+        const allTags = [...new Set([...(project.tags || []), ...relatedWorks.flatMap(w => w.tags || [])])];
+        const sectionNav = [
+          ['pd-about', '企划简介'],
+          project.recruiting ? ['pd-recruit', '正在招募'] : null,
+          (projectSeries || []).length ? ['pd-series', '系列周边'] : null,
+          relatedWorks.length ? ['pd-works', '相关作品'] : null,
+          relatedUpdates.length ? ['pd-updates', '企划动态'] : null,
+          (project.images || []).length ? ['pd-gallery', '企划图集'] : null
+        ].filter(Boolean);
+        const isLong = desc.length > 360;
+
         container.innerHTML = `
-          <div class="detail-breadcrumb">
-            <a href="/projects.html">${t('nav.projects')}</a>
-            <span>›</span>
-            <span>${escapeHtml(project.title)}</span>
-          </div>
-          <div class="ev-hero ${cover ? 'has-cover' : ''}" ${cover ? `style="background-image:url('${escapeHtml(imgUrl(cover, 1600))}');background-size:cover;background-position:center;"` : ''}>
-            <div class="ev-hero-shade"></div>
-            <div class="ev-hero-body">
-              <div class="ev-hero-row">
-                ${statusLabel ? `<span class="ev-chip">${escapeHtml(statusLabel)}</span>` : ''}
-                ${catLabel ? `<span class="ev-chip">${escapeHtml(catLabel)}</span>` : ''}
-                <span class="ev-hero-share">${renderShareButton(project.title, location.href)}</span>
+          <div class="pd-crumb"><a href="/projects.html">${t('nav.projects')}</a><span>›</span><b>${escapeHtml(project.title)}</b></div>
+          <section class="pd-hero">
+            <div class="pd-poster">
+              ${cover ? `<img src="${escapeHtml(imgUrl(cover, 1600))}" alt="${escapeHtml(project.title)}">` : `<div class="pd-poster-empty">${escapeHtml((project.title || '企').charAt(0))}</div>`}
+              <div class="pd-poster-top">
+                ${statusLabel ? `<span class="pd-badge">${escapeHtml(statusLabel)}</span>` : ''}
+                ${catLabel ? `<span class="pd-badge dark">${escapeHtml(catLabel)}</span>` : ''}
               </div>
-              <h1>${escapeHtml(project.title)}</h1>
-              ${dateText ? `<div class="ev-hero-meta"><span>${escapeHtml(dateText)}</span></div>` : ''}
+              <div class="pd-poster-foot"><div><div class="no">PROJECT ${escapeHtml(String(project.id || '').replace(/^p/i, '').slice(-6).toUpperCase())} / ${escapeHtml(projectYear)}</div><div class="copy">${escapeHtml(project.title)}</div></div><div class="circle">企划<br>档案</div></div>
             </div>
-          </div>
-          <div class="detail-content">
-            <div class="detail-main">
-              ${project.recruiting ? (() => {
-                const jobs = (project.recruitJobs || []).filter(j => j && j.title);
-                const openings = jobs.reduce((sum, j) => sum + (Number(j.count) > 1 ? Number(j.count) : 1), 0);
-                const qqGroup = project.socialLinks && project.socialLinks.qqGroup ? String(project.socialLinks.qqGroup) : '';
-                const jobCards = jobs.map((j, i) => `<div class="prc-job"><span class="prc-num">${String(i + 1).padStart(2, '0')}</span><b>${escapeHtml(j.title)}</b><span class="prc-status">招募中${Number(j.count) > 1 ? ' ×' + Number(j.count) : ''}</span></div>`).join('');
-                return `
-                <div class="prc">
-                  <div class="prc-head"><div class="prc-kicker">OPEN CALL</div><h3>正在招募</h3><p><b>${jobs.length}</b> 个角色开放中${openings > jobs.length ? ` · ${openings} 个名额` : ''}</p></div>
-                  ${jobs.length ? `<div class="prc-jobs">${jobCards}</div>` : '<div class="prc-empty">欢迎报名，请联系企划组。</div>'}
-                  <div class="prc-action"><span>报名与咨询</span>${qqGroup ? `<b>QQ群 ${escapeHtml(qqGroup)}</b>` : ''}<a class="prc-cta" href="#projectContact">联系企划组 <span>→</span></a></div>
-                  ${project.recruitNote ? `<div class="prc-note">${nl2br(project.recruitNote)}</div>` : ''}
-                </div>`;
-              })() : ''}
+            <div class="pd-info">
+              <div class="pd-kicker">PROJECT / ${t('nav.projects')}</div>
+              <div class="pd-title-row"><h1>${escapeHtml(project.title)}</h1><span class="pd-share">${renderShareButton(project.title, location.href)}</span></div>
+              ${heroLede ? `<p class="pd-lede">${escapeHtml(heroLede)}</p>` : ''}
+              <div class="pd-chips">${statusLabel ? `<span class="pd-chip hot">${escapeHtml(statusLabel)}</span>` : ''}${catLabel ? `<span class="pd-chip">${escapeHtml(catLabel)}</span>` : ''}${(project.tags || []).slice(0, 4).map(tg => `<span class="pd-chip">${escapeHtml(tg)}</span>`).join('')}</div>
+              <div class="pd-meta"><div><span>企划周期</span><b>${escapeHtml(dateText)}</b></div><div><span>参与方式</span><b>${project.recruiting ? '公开招募 / 作品投稿' : '作品投稿'}</b></div><div><span>企划组</span><b>${relatedCircles.length ? escapeHtml(relatedCircles.map(c => c.name).filter(Boolean).slice(0, 2).join(' · ')) : '企划组'}</b></div></div>
+              <div class="pd-actions"><a class="pd-btn primary" href="${project.recruiting ? '#pd-recruit' : '#pd-about'}">${project.recruiting ? '查看招募' : '了解企划'} <span>→</span></a><a class="pd-btn" href="#pd-about">企划说明</a><span class="note">${project.updatedAt ? '最后更新 · ' + formatDate(project.updatedAt) : ''}</span></div>
+            </div>
+          </section>
 
-              ${(projectSeries || []).length > 0 ? `
-                <h3 style="margin:0 0 1rem;font-size:1.1rem;">系列周边 (${projectSeries.length})</h3>
-                <div class="project-series-grid">
-                  ${projectSeries.map(s => {
-                    const owner = allCircles.find(c => c.id === s.circleId);
-                    const cover = s.cover || (s.works?.[0]?.images && s.works[0].images[0]) || '';
-                    return `<div class="project-series-card" role="link" tabindex="0" onclick="location.href='/series-detail.html?id=${encodeURIComponent(s.id)}'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();location.href='/series-detail.html?id=${encodeURIComponent(s.id)}'}">
-                      <div class="project-series-cover">${cover ? `<img src="${escapeHtml(imgUrl(cover, 320))}" alt="${escapeHtml(s.name)}" loading="lazy" onerror="this.style.display='none';this.parentElement.textContent='系列'">` : '<span>系列</span>'}</div>
-                      <div class="project-series-body">
-                        <div class="project-series-title"><a href="/series-detail.html?id=${encodeURIComponent(s.id)}" onclick="event.stopPropagation()"><b>${escapeHtml(s.name)}</b></a><small>${escapeHtml(PROJECT_STATUS_LABELS[project.status] || '进行中')} · ${s.works.length} 件</small></div>
-                        ${owner ? `<a class="project-series-author" href="/circle-detail.html?id=${encodeURIComponent(owner.id)}" onclick="event.stopPropagation()">${escapeHtml(owner.name)}</a>` : ''}
-                        ${s.startDate || s.endDate ? `<div class="project-series-dates">${s.startDate ? formatDate(s.startDate) : '待定'} → ${s.endDate ? formatDate(s.endDate) : '待定'}</div>` : ''}
-                        <div class="project-series-thumbs">${s.works.slice(0, 4).map(w => `<a href="/work-detail.html?id=${encodeURIComponent(w.id)}" title="${escapeHtml(workTitle(w))}" onclick="event.stopPropagation()">${w.images?.[0] ? `<img src="${escapeHtml(imgUrl(w.images[0], 96))}" alt="" loading="lazy">` : ''}</a>`).join('')}</div>
-                      </div>
-                    </div>`;
-                  }).join('')}
-                </div>
-              ` : ''}
+          <nav class="pd-nav"><div class="pd-nav-in">${sectionNav.map(([id, label], i) => `<a class="${i === 0 ? 'on' : ''}" href="#${id}">${label}</a>`).join('')}</div></nav>
 
-              <h3 style="margin-bottom:1rem;font-size:1.1rem;">${t('projects.description')}</h3>
-              <p class="project-description">${nl2br(project.description)}</p>
+          <div class="pd-layout">
+            <main class="pd-main">
+              <section class="pd-panel" id="pd-about">
+                <div class="pd-sec-head"><div><div class="pd-kicker">ABOUT / 企划简介</div><h2>关于这个企划</h2></div><span>READ 01</span></div>
+                ${desc ? `<div class="pd-about${isLong ? ' collapsed' : ''}" id="pdAboutText"><span class="drop">${escapeHtml(firstChar)}</span>${nl2br(desc)}</div>${isLong ? '<button class="pd-more" type="button" onclick="toggleProjectAbout(this)">展开全部 ↓</button>' : ''}` : '<div class="pd-empty">企划组还没有填写简介。</div>'}
+                ${project.contactInfo ? `<div class="pd-contact" style="margin-top:16px"><span>联系方式</span><b style="color:var(--ink);font-weight:400;white-space:pre-wrap">${nl2br(project.contactInfo)}</b></div>` : ''}
+              </section>
 
-              ${project.images && project.images.length > 0 ? `
-                <h3 style="margin:2rem 0 1rem;font-size:1.1rem;">${t('projects.projectImages')}</h3>
-                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;">
-                  ${project.images.map((img, i) => `<img src="${escapeHtml(imgUrl(img, 800))}" alt="${escapeHtml(project.title)}" class="clickable-img" style="width:100%;border-radius:8px;" onclick="openLightbox(${JSON.stringify(project.images).replace(/"/g, '&quot;')}, ${i})">`).join('')}
-                </div>
-              ` : ''}
+              ${project.recruiting ? `
+              <section class="pd-panel pd-open" id="pd-recruit">
+                <div class="pd-call-head"><div><div class="pd-kicker">OPEN CALL / 正在招募</div><h2>一起把这个企划做完</h2><p>${jobs.length} 个方向开放中 · 欢迎加入企划组</p></div><div class="pd-call-count">${String(jobs.length).padStart(2, '0')}<small>OPEN ROLES</small></div></div>
+                ${jobs.length ? `<div class="pd-jobs">${jobs.map((j, i) => `<div class="pd-job"><em>${String(i + 1).padStart(2, '0')}</em><b>${escapeHtml(j.title)}</b><span>招募中${Number(j.count) > 1 ? ' · ' + Number(j.count) + ' 名' : ''}</span></div>`).join('')}</div>` : '<div class="pd-empty">欢迎报名，请联系企划组。</div>'}
+                <div class="pd-call-foot"><div class="qq">报名与咨询${qqGroup ? ' · QQ群 <b>' + escapeHtml(qqGroup) + '</b>' : ''}</div><a class="pd-btn primary" href="#projectContact">联系企划组 <span>→</span></a></div>
+                ${project.recruitNote ? `<div class="pd-note">${nl2br(project.recruitNote)}</div>` : ''}
+              </section>` : ''}
 
-              ${project.contactInfo ? `
-                <h3 style="margin:2rem 0 1rem;font-size:1.1rem;">${t('projects.contactMethod')}</h3>
-                <p style="line-height:1.8;color:var(--ink);">${nl2br(project.contactInfo)}</p>
-              ` : ''}
+              ${(projectSeries || []).length ? `
+              <section class="pd-panel" id="pd-series">
+                <div class="pd-sec-head"><div><div class="pd-kicker">SERIES / 系列周边</div><h2>这个企划的系列</h2></div><a href="/projects.html?type=series">查看全部 →</a></div>
+                <div class="pd-series">${projectSeries.map(s => {
+                  const owner = allCircles.find(c => c.id === s.circleId);
+                  const sCover = s.cover || (s.works && s.works[0] && s.works[0].images && s.works[0].images[0]) || '';
+                  return `<a class="pd-series-card" href="/series-detail.html?id=${encodeURIComponent(s.id)}"><div class="pd-series-img">${sCover ? `<img src="${escapeHtml(imgUrl(sCover, 320))}" alt="${escapeHtml(s.name)}" loading="lazy">` : '<span>系列</span>'}<span>${escapeHtml(PROJECT_STATUS_LABELS[s.status] || '进行中')}</span></div><div class="pd-series-body"><b>${escapeHtml(s.name)}</b><p>${(s.works || []).length} 件周边${owner ? ' · ' + escapeHtml(owner.name) : ''}</p><div class="pd-thumbs">${(s.works || []).slice(0, 4).map(w => w.images && w.images[0] ? `<img src="${escapeHtml(imgUrl(w.images[0], 96))}" alt="" loading="lazy">` : '').join('')}</div></div></a>`;
+                }).join('')}</div>
+              </section>` : ''}
+
+              ${relatedWorks.length ? `
+              <section class="pd-panel" id="pd-works">
+                <div class="pd-sec-head"><div><div class="pd-kicker">WORKS / 相关作品</div><h2>这个企划的作品</h2></div><span>共 ${relatedWorks.length} 件</span></div>
+                <div class="pd-works">${relatedWorks.slice(0, 8).map(work => `<a class="pd-work" href="/work-detail.html?id=${encodeURIComponent(work.id)}"><div class="pd-work-img">${work.images && work.images[0] ? `<img src="${escapeHtml(imgUrl(work.images[0], 320))}" alt="${escapeHtml(workTitle(work))}" loading="lazy">` : ''}</div><div class="pd-work-body"><b>${escapeHtml(workTitle(work))}</b><span>${escapeHtml(typeof formatPriceLabel === 'function' ? formatPriceLabel(work.price) : (work.price || ''))}</span></div></a>`).join('')}</div>
+              </section>` : ''}
 
               ${relatedUpdates.length ? `
-              <section class="rel-upd-section">
-                <div class="rel-upd-head">
-                  <div class="rel-upd-title"><h3>企划动态 <span>UPDATES</span><b>${allRelatedUpdates.length} 条</b></h3><p>企划组与参与作者的最新消息</p></div>
-                  ${allRelatedUpdates.length ? `<a class="rel-upd-more" href="/project-updates.html?project=${encodeURIComponent(project.id)}">查看全部 →</a>` : ''}
-                </div>
-                <div class="rel-upd-grid">
-                  ${relatedUpdates.map(u => {
-                    const cover = u.coverImage || (u.images && u.images[0]) || '';
-                    const names = (u.relatedCircles || []).map(cid => allCircles.find(c => c.id === cid)?.name).filter(Boolean);
-                    const catLabel = (typeof UPDATE_CATEGORIES !== 'undefined' && UPDATE_CATEGORIES[u.category]) || '动态';
-                    const excerpt = String(u.content || '').replace(/\s+/g, ' ').trim();
-                    return `<a class="card rel-upd-card" href="/update-detail.html?id=${encodeURIComponent(u.id)}">
-                      <div class="card-image">${cover ? `<img src="${escapeHtml(imgUrl(cover, 360))}" alt="${escapeHtml(u.title)}" loading="lazy">` : `<span class="placeholder-icon">📰</span>`}<span class="rel-upd-tag">${escapeHtml(catLabel)}</span></div>
-                      <div class="card-body">
-                        <div class="rel-upd-meta">${formatDate(u.publishDate)}${names.length ? ' · ' + escapeHtml(names[0]) : ''}</div>
-                        <h3 class="card-title">${escapeHtml(u.title)}</h3>
-                        <p class="rel-upd-excerpt">${escapeHtml(excerpt)}</p>
-                        <div class="rel-upd-foot"><span>${names.length ? '参与作者动态' : '动态'}</span><span class="go">阅读 →</span></div>
-                      </div>
-                    </a>`;
-                  }).join('')}
-                </div>
-                <p class="rel-upd-note">仅展示关联到本企划的同人动态 · 按发布时间倒序</p>
-              </section>
-              ` : ''}
+              <section class="pd-panel" id="pd-updates">
+                <div class="pd-sec-head"><div><div class="pd-kicker">UPDATES / 企划动态</div><h2>来自企划组与作者</h2></div><a href="/project-updates.html?project=${encodeURIComponent(project.id)}">查看全部 →</a></div>
+                <div class="pd-updates">${relatedUpdates.map(u => { const uCover = u.coverImage || (u.images && u.images[0]) || ''; const names = (u.relatedCircles || []).map(cid => allCircles.find(c => c.id === cid)?.name).filter(Boolean); return `<a class="pd-update" href="/update-detail.html?id=${encodeURIComponent(u.id)}"><div class="pd-update-img">${uCover ? `<img src="${escapeHtml(imgUrl(uCover, 160))}" alt="${escapeHtml(u.title)}" loading="lazy">` : ''}</div><div><b>${escapeHtml(u.title)}</b><p>${escapeHtml(String(u.content || '').replace(/\s+/g, ' ').trim().slice(0, 46))}${names.length ? ' · ' + escapeHtml(names[0]) : ''}</p></div><time>${formatDate(u.publishDate)}</time></a>`; }).join('')}</div>
+              </section>` : ''}
 
-              ${relatedWorks.length > 0 ? `
-                <h3 style="margin:2rem 0 1rem;font-size:1.1rem;">${t('projects.relatedWorks')} (${relatedWorks.length})</h3>
-                <div class="cards-grid">
-                  ${relatedWorks.map(work => `
-                    <a class="card" href="/work-detail.html?id=${work.id}" style="text-decoration:none;color:inherit;">
-                      <div class="card-image">
-                        ${work.images && work.images.length > 0
-                          ? `<img src="${escapeHtml(imgUrl(work.images[0], 320))}" alt="${escapeHtml(workTitle(work))}">`
-                          : '<span class="placeholder-icon">🎨</span>'}
-                      </div>
-                      <div class="card-body">
-                        <span class="card-tag ${work.status}">${STATUS_LABELS[work.status] || ''}</span>
-                        <h3 class="card-title" style="font-size:0.95rem;">${escapeHtml(workTitle(work))}</h3>
-                        <p class="card-price" style="color:var(--accent);font-weight:700;margin-top:0.5rem;">${escapeHtml(typeof formatPriceLabel === 'function' ? formatPriceLabel(work.price) : (work.price || ''))}</p>
-                      </div>
-                    </a>
-                  `).join('')}
-                </div>
-              ` : ''}
-            </div>
-            <div class="detail-sidebar">
-              ${project.socialLinks && Object.keys(project.socialLinks).filter(k => project.socialLinks[k] && !['contactLabel','websiteLabel'].includes(k)).length > 0 ? `
-              <div class="sidebar-card" id="projectContact">
-                <h3>${t('works.contactInfo')}</h3>
-                ${Object.entries(project.socialLinks).filter(([k, url]) => url && !['contactLabel','websiteLabel'].includes(k)).map(([key, url]) => {
-                  const isUrl = url.startsWith('http');
-                  const defaultLabel = key === 'qq' ? t('common.qqContact') : key === 'qqGroup' ? t('common.qqGroup') : key === 'website' ? t('common.visitWebsite') : key;
-                  const label = key === 'website' ? (project.socialLinks.websiteLabel || defaultLabel) : (project.socialLinks.contactLabel || defaultLabel);
-                  return isUrl
-                    ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(233,69,96,0.06);color:var(--accent);border-radius:100px;font-size:0.85rem;text-decoration:none;margin:0.2rem 0;transition:var(--transition);"
-                         onmouseover="this.style.background='rgba(233,69,96,0.12)'" onmouseout="this.style.background='rgba(233,69,96,0.06)'">${escapeHtml(label)}</a>`
-                    : `<div style="display:flex;align-items:center;gap:0.5rem;padding:0.3rem 0;font-size:0.85rem;">
-                         <span style="display:inline-block;padding:0.3rem 0.8rem;background:rgba(15,52,96,0.06);color:var(--accent-alt);border-radius:100px;font-weight:500;">${escapeHtml(label)}</span>
-                         <span style="color:var(--accent);font-weight:500;">${escapeHtml(url)}</span>
-                       </div>`;
-                }).join('')}
+              ${(project.images || []).length ? `
+              <section class="pd-panel" id="pd-gallery">
+                <div class="pd-sec-head"><div><div class="pd-kicker">GALLERY / 企划图集</div><h2>视觉与现场</h2></div><span>${project.images.length} 张</span></div>
+                <div class="pd-gallery">${project.images.slice(0, 3).map((img, i) => `<button type="button" onclick="openLightbox(${JSON.stringify(project.images).replace(/"/g, '&quot;')}, ${i})" aria-label="查看企划图 ${i + 1}"><img src="${escapeHtml(imgUrl(img, 800))}" alt="${escapeHtml(project.title)}" loading="lazy"></button>`).join('')}</div>
+              </section>` : ''}
+            </main>
+
+            <aside class="pd-side">
+              <div class="pd-side-card" id="projectContact">
+                <div class="pd-kicker">PROJECT FILE</div><h3>企划档案</h3>
+                <div class="pd-fact"><span>状态</span><b style="color:var(--accent)">${escapeHtml(statusLabel || '进行中')}</b></div>
+                <div class="pd-fact"><span>类型</span><b>${escapeHtml(catLabel || '企划')}</b></div>
+                <div class="pd-fact"><span>开始</span><b>${project.startDate ? escapeHtml(formatDate(project.startDate)) : '待定'}</b></div>
+                <div class="pd-fact"><span>截止</span><b>${project.endDate ? escapeHtml(formatDate(project.endDate)) : '待定'}</b></div>
+                <div class="pd-fact"><span>参与</span><b>企划组${relatedCircles.length ? ' + ' + relatedCircles.length + ' 位作者' : ''}</b></div>
+                ${socialEntries.length ? `<div class="pd-contact"><span>联系方式</span>${socialEntries.map(([key, val]) => { const isUrl = String(val).startsWith('http'); const label = key === 'qqGroup' ? 'QQ群' : key === 'qq' ? 'QQ' : key === 'website' ? '网站' : key; return `<b>${escapeHtml(label)}${isUrl ? '' : ' · ' + escapeHtml(String(val))}</b>`; }).join('')}</div>` : ''}
               </div>
-              ` : ''}
-              ${relatedEvents.length > 0 ? `
-              <div class="sidebar-card">
-                <h3>${t('projects.relatedEvents')}</h3>
-                ${relatedEvents.map(e => `
-                  <a href="/event-detail.html?id=${e.id}" style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--border);transition:var(--transition);"
-                     onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--ink)'">
-                    ${e.coverImage
-                      ? `<div style="width:36px;height:36px;border-radius:8px;overflow:hidden;flex-shrink:0;"><img src="${escapeHtml(imgUrl(e.coverImage, 96))}" alt="${escapeHtml(e.title)}" style="width:100%;height:100%;object-fit:cover;"></div>`
-                      : `<div style="width:36px;height:36px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:white;font-size:0.9rem;font-weight:700;flex-shrink:0;">📅</div>`}
-                    <div>
-                      <div style="font-weight:600;font-size:0.9rem;">${escapeHtml(e.title)}</div>
-                      <div style="font-size:0.75rem;color:var(--haze);margin-top:0.15rem;">${formatDate(e.date)}${e.location ? ' · ' + escapeHtml(e.location) : ''}</div>
-                    </div>
-                  </a>
-                `).join('')}
-              </div>
-              ` : ''}
-              ${relatedCircles.length > 0 ? `
-              <div class="sidebar-card">
-                <h3>${t('projects.relatedAuthors')}</h3>
-                ${relatedCircles.map(c => `
-                  <a href="/circle-detail.html?id=${c.id}" style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--border);transition:var(--transition);"
-                     onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--ink)'">
-                    ${c.logo
-                      ? `<div style="width:36px;height:36px;border-radius:50%;overflow:hidden;flex-shrink:0;"><img src="${escapeHtml(imgUrl(c.logo, 96))}" alt="${escapeHtml(c.name)}" style="width:100%;height:100%;object-fit:cover;"></div>`
-                      : `<div style="width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:white;font-size:0.9rem;font-weight:700;flex-shrink:0;">${escapeHtml(c.name.charAt(0))}</div>`}
-                    <div>
-                      <div style="font-weight:600;font-size:0.9rem;">${escapeHtml(c.name)}</div>
-                    </div>
-                  </a>
-                `).join('')}
-              </div>
-              ` : ''}
-              ${(() => {
-                const allTags = [...new Set([
-                  ...(project.tags || []),
-                  ...relatedWorks.flatMap(w => w.tags || [])
-                ])];
-                return allTags.length > 0 ? `
-              <div class="sidebar-card sidebar-tags-card">
-                <h3>${t('works.tags')}</h3>
-                <div class="tag-list">
-                  ${allTags.map(t => `<a href="/?tag=${encodeURIComponent(t)}" class="tag" style="text-decoration:none;">${escapeHtml(t)}</a>`).join('')}
-                </div>
-              </div>` : '';
-              })()}
-            </div>
-          </div>
-        `;
-      } catch (e) {
+              ${relatedCircles.length ? `<div class="pd-side-card"><h3>参与作者</h3><div class="pd-people">${relatedCircles.map(c => `<a class="pd-person" href="/circle-detail.html?id=${encodeURIComponent(c.id)}">${c.logo ? `<img src="${escapeHtml(imgUrl(c.logo, 80))}" alt="">` : `<i>${escapeHtml((c.name || '?').charAt(0))}</i>`}<b>${escapeHtml(c.name)}</b><small>作者</small></a>`).join('')}</div></div>` : ''}
+              ${relatedEvents.length ? `<div class="pd-side-card"><h3>关联活动</h3>${relatedEvents.map(e => `<a class="pd-person" href="/event-detail.html?id=${encodeURIComponent(e.id)}"><i style="background:rgba(217,79,92,.1)">e</i><b>${escapeHtml(e.title)}</b><small>${escapeHtml(formatDate(e.date))}</small></a>`).join('')}</div>` : ''}
+              ${allTags.length ? `<div class="pd-side-card"><h3>企划标签</h3><div class="pd-side-tags">${allTags.map(tg => `<a href="/?tag=${encodeURIComponent(tg)}">${escapeHtml(tg)}</a>`).join('')}</div></div>` : ''}
+            </aside>
+          </div>`;
+        initProjectDetailUI(container);      } catch (e) {
         document.getElementById('projectDetail').innerHTML =
           `<div class="empty-state"><div class="icon">!</div><p>${t('common.notFound')}</p></div>`;
       }
     }
 
+    function initProjectDetailUI(root) {
+      const links = [...root.querySelectorAll('.pd-nav a')];
+      const sections = links.map(a => root.querySelector(a.getAttribute('href'))).filter(Boolean);
+      if (!links.length || !sections.length) return;
+      const setActive = id => links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(entries => {
+          entries.forEach(entry => { if (entry.isIntersecting) setActive(entry.target.id); });
+        }, { rootMargin: '-90px 0px -62% 0px' });
+        sections.forEach(section => io.observe(section));
+      }
+      links.forEach(a => a.addEventListener('click', e => {
+        const target = root.querySelector(a.getAttribute('href'));
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setActive(target.id);
+      }));
+    }
+
+    function toggleProjectAbout(btn) {
+      const text = document.getElementById('pdAboutText');
+      if (!text) return;
+      const open = text.classList.toggle('collapsed');
+      btn.textContent = open ? '展开全部 ↓' : '收起 ↑';
+    }
     loadProject();
   </script>
 </body>
