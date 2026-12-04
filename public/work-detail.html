@@ -282,6 +282,22 @@
           let rx = 8;
           let ry = -12;
           let drag = null;
+          const front = document.getElementById('work3dFrontImg');
+          const fitCard = () => {
+            if (!front || !front.naturalWidth || !front.naturalHeight) return;
+            const ratio = Math.max(0.56, Math.min(1.8, front.naturalWidth / front.naturalHeight));
+            const maxW = stage.clientWidth * 0.68;
+            const maxH = stage.clientHeight * 0.68;
+            let w = Math.min(maxW, maxH * ratio);
+            let h = w / ratio;
+            card.style.width = Math.round(w) + 'px';
+            card.style.height = Math.round(h) + 'px';
+            card.style.aspectRatio = 'auto';
+          };
+          if (front) {
+            front.addEventListener('load', fitCard);
+            if (front.complete) fitCard();
+          }
           const applyTransform = () => {
             card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
           };
@@ -296,9 +312,11 @@
               const front = document.getElementById('work3dFrontImg');
               const current = (window._detailGallery || [])[window._detailIndex || 0];
               if (front && current) front.src = imgUrl(current, 1200);
+              fitCard();
               reset();
             }
           };
+          window.addEventListener('resize', fitCard);
           view.addEventListener('click', (e) => e.stopPropagation());
           scene.addEventListener('pointerdown', (e) => {
             if (e.button !== 0) return;
