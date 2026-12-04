@@ -475,11 +475,6 @@
             <div style="font-size:0.8rem;color:var(--haze);margin-top:0.2rem;">总想要数</div>
           </div>
           <div class="mgmt-card" style="padding:1rem;text-align:center;">
-            <div style="font-size:1.5rem;font-weight:700;color:var(--accent-alt);" id="statTotalViews">0</div>
-            <div style="font-size:0.8rem;color:var(--haze);margin-top:0.2rem;">总浏览量</div>
-            <div style="font-size:0.68rem;color:var(--haze);margin-top:0.15rem;" id="statViewsDelta">近 30 天</div>
-          </div>
-          <div class="mgmt-card" style="padding:1rem;text-align:center;">
             <div style="font-size:1.5rem;font-weight:700;color:var(--success);" id="statFollowers">0</div>
             <div style="font-size:0.8rem;color:var(--haze);margin-top:0.2rem;">关注者</div>
           </div>
@@ -502,23 +497,6 @@
               <div id="statusStats" style="font-size:0.8rem;"></div>
             </div>
           </div>
-        </div>
-
-        <div class="mgmt-card" style="margin-top:1rem;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.8rem;flex-wrap:wrap;margin-bottom:0.7rem;">
-            <div><h3 style="margin:0;">浏览量趋势</h3><p style="margin:0.2rem 0 0;color:var(--haze);font-size:0.78rem;">按作品详情页访问统计，不含后台访问。</p></div>
-            <select class="form-input" id="analyticsRange" onchange="loadAuthorAnalytics(this.value)" style="width:auto;font-size:0.8rem;padding:0.3rem 0.6rem;">
-              <option value="7">近 7 天</option>
-              <option value="30" selected>近 30 天</option>
-              <option value="90">近 90 天</option>
-            </select>
-          </div>
-          <div id="viewsTrendChart" style="height:120px;display:flex;align-items:flex-end;gap:3px;padding-top:0.4rem;"></div>
-          <div id="analyticsUpdated" style="color:var(--haze);font-size:0.7rem;text-align:right;margin-top:0.4rem;"></div>
-        </div>
-        <div class="mgmt-card" style="margin-top:1rem;">
-          <h3 style="margin:0 0 0.7rem;">热门作品</h3>
-          <div id="topWorksAnalytics"><div style="color:var(--haze);font-size:0.8rem;padding:0.5rem 0;">加载中...</div></div>
         </div>
       </div>
       <div id="tab-todo" class="mgmt-section active">
@@ -1444,7 +1422,6 @@
       loadAuthorImages();
       loadNotifications();
       refreshApprovalNotifBadge();
-      loadAuthorAnalytics();
       renderAccountChrome();
       const sel = document.getElementById('accountSelect');
       if (sel) sel.value = localStorage.getItem('f7author_actAs') || authorCircleId;
@@ -1464,7 +1441,6 @@
       loadAuthorImages();
       loadNotifications();
       refreshApprovalNotifBadge();
-      loadAuthorAnalytics();
       checkAaPopup();
       // 支持前台入口深链：?tab=my-events&new=1 等
       const deep = new URLSearchParams(location.search);
@@ -1576,6 +1552,8 @@
       authorProfile = await authorAPI('GET', '/api/author/profile');
       if (!authorProfile) return;
       renderAuthorAccountStatus(authorProfile);
+      const followersEl = document.getElementById('statFollowers');
+      if (followersEl) followersEl.textContent = Number(authorProfile.follows) || 0;
       if (typeof cacheAuthorNavProfile === 'function') cacheAuthorNavProfile(authorProfile);
 
       // Title is managed by switchMgmtTab; keep name in account chrome
@@ -1829,51 +1807,6 @@
           .sort((a, b) => b[1] - a[1])
           .map(([status, count]) => `<div style="display:flex;justify-content:space-between;padding:0.2rem 0;"><span>${status}</span><span style="font-weight:600;">${count}</span></div>`)
           .join('') || '<div style="color:var(--haze);">暂无数据</div>';
-      }
-    }
-
-    async function loadAuthorAnalytics(range = 30) {
-      const selected = [7, 30, 90].includes(Number(range)) ? Number(range) : 30;
-      const cardViews = document.getElementById('statTotalViews');
-      const cardFollowers = document.getElementById('statFollowers');
-      const delta = document.getElementById('statViewsDelta');
-      const chart = document.getElementById('viewsTrendChart');
-      const topBox = document.getElementById('topWorksAnalytics');
-      const updated = document.getElementById('analyticsUpdated');
-      if (chart) chart.innerHTML = '<div style="color:var(--haze);font-size:0.78rem;align-self:center;">加载中...</div>';
-      try {
-        const data = await authorAPI('GET', `/api/author/analytics?range=${selected}`);
-        if (!data) return;
-        const totals = data.totals || {};
-        if (cardViews) cardViews.textContent = Number(totals.views) || 0;
-        if (cardFollowers) cardFollowers.textContent = Number(totals.followers) || 0;
-        if (delta) {
-          const prev = Number(totals.previousViews) || 0;
-          const now = Number(totals.rangeViews) || 0;
-          const change = prev > 0 ? Math.round(((now - prev) / prev) * 100) : null;
-          delta.textContent = `近 ${selected} 天 ${now} 次${change === null ? '' : ` · ${change >= 0 ? '+' : ''}${change}%`}`;
-          delta.style.color = change !== null && change < 0 ? 'var(--accent)' : 'var(--haze)';
-        }
-        const daily = Array.isArray(data.daily) ? data.daily : [];
-        const max = Math.max(1, ...daily.map(d => Number(d.views) || 0));
-        if (chart) {
-          chart.innerHTML = daily.map(d => {
-            const h = Math.max(3, Math.round((Number(d.views) || 0) / max * 100));
-            return `<div title="${escapeHtml(d.date)} · ${Number(d.views) || 0} 次" style="flex:1;min-width:2px;height:100%;display:flex;align-items:flex-end;"><span style="display:block;width:100%;height:${h}%;background:${Number(d.views) ? 'var(--accent)' : 'var(--border)'};border-radius:2px 2px 0 0;opacity:${Number(d.views) ? '0.75' : '0.45'};"></span></div>`;
-          }).join('');
-        }
-        const top = Array.isArray(data.topWorks) ? data.topWorks : [];
-        if (topBox) {
-          topBox.innerHTML = top.length ? top.map(w => `<div style="display:flex;align-items:center;gap:0.6rem;padding:0.45rem 0;border-bottom:1px solid var(--border);">
-            <div style="flex:1;min-width:0;"><b style="font-size:0.82rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(w.title)}</b><small style="color:var(--haze);font-size:0.7rem;">❤️ ${Number(w.likes) || 0} · ⭐ ${Number(w.wants) || 0}</small></div>
-            <b style="color:var(--accent);font-size:0.85rem;">${Number(w.views) || 0} 浏览</b>
-            <button type="button" class="ab-pill" style="font-size:0.7rem;padding:0.15rem 0.5rem;" onclick="openWorkEditModal('${escapeHtml(w.id)}')">查看</button>
-          </div>`).join('') : '<div style="color:var(--haze);font-size:0.8rem;padding:0.5rem 0;">暂无浏览数据。作品被访问后会显示在这里。</div>';
-        }
-        if (updated) updated.textContent = '更新于 ' + new Date(data.updatedAt || Date.now()).toLocaleString('zh-CN');
-      } catch (e) {
-        if (chart) chart.innerHTML = '<div style="color:var(--haze);font-size:0.78rem;align-self:center;">浏览量加载失败，请稍后重试。</div>';
-        if (topBox) topBox.innerHTML = '<div style="color:var(--haze);font-size:0.8rem;padding:0.5rem 0;">暂无数据</div>';
       }
     }
 
@@ -5853,7 +5786,6 @@
       const suggestCountEl = document.getElementById('authorTodoSuggestCount');
       if (mustCountEl) mustCountEl.textContent = mustTotal + ' 项';
       if (suggestCountEl) suggestCountEl.textContent = suggestTotal + ' 项';
-      loadAuthorAnalytics(document.getElementById('analyticsRange')?.value || 30);
     }
 
     function renderAuthorSeriesDisplaySetting(profile, seriesList = []) {
@@ -6533,7 +6465,6 @@
       if (content) content.scrollTop = 0;
       toggleMgmtSidebar(false);
       if (tab === 'todo') loadAuthorWorkbench();
-      if (tab === 'overview') loadAuthorAnalytics(document.getElementById('analyticsRange')?.value || 30);
       if (tab === 'profile') loadProfileHomepageSettings();
       if (tab === 'history') loadAuthorHistory();
       if (tab === 'notifications') loadAuthorNotifications();
