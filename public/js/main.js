@@ -455,8 +455,7 @@ function buildNavbar(activePage) {
     { key: 'events', href: '/events.html', label: t('nav.events'), icon: 'cal' },
     { key: 'circles', href: '/circles.html', label: t('nav.circles'), icon: 'user' },
     { key: 'projects', href: '/projects.html', label: t('nav.projects'), icon: 'list' },
-    { key: 'updates', href: '/updates.html', label: t('nav.updates'), icon: 'news' },
-    { key: 'contact', href: '/contact.html', label: t('nav.contact'), icon: 'info' }
+    { key: 'updates', href: '/updates.html', label: t('nav.updates'), icon: 'news' }
   ];
   const icons = {
     grid: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
@@ -540,7 +539,7 @@ function buildFooter() {
         <h4>${t('common.about')}</h4>
         <ul class="footer-links">
           <li><a href="/author.html">${t('common.authorLogin')}</a></li>
-          <li><a href="/contact.html">${t('common.aboutUs')}</a></li>
+
         </ul>
       </div>
       <div class="footer-col">

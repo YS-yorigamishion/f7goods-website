@@ -387,6 +387,9 @@ app.use((req, res, next) => {
   } catch { next(); }
 });
 
+// Contact page is intentionally hidden from navigation and direct access.
+app.get(['/contact.html', '/contact'], (req, res) => res.redirect(301, '/'));
+
 // 静态资源：HTML 禁止缓存；带 ?v= 的资源可长缓存；未带版本的 css/js 短缓存
 app.use(express.static('public', {
   etag: true,
@@ -4726,7 +4729,7 @@ app.get('/sitemap.xml', cacheMiddleware(3600), (req, res) => {
 
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
     xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
-    ['/', '/events.html', '/projects.html', '/updates.html', '/circles.html', '/announcements.html', '/contact.html', '/photowall.html'].forEach(p => {
+    ['/', '/events.html', '/projects.html', '/updates.html', '/circles.html', '/announcements.html', '/photowall.html'].forEach(p => {
       xml += `  <url><loc>${baseUrl}${p}</loc><changefreq>daily</changefreq></url>\n`;
     });
     works.forEach(w => { xml += url(`/work-detail.html?id=${encodeURIComponent(w.id)}`, w.updatedAt || w.createdAt); });
