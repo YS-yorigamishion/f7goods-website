@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -153,7 +153,7 @@
               <div class="pd-kicker">PROJECT / ${t('nav.projects')}</div>
               <div class="pd-title-row"><h1>${escapeHtml(project.title)}</h1><span class="pd-share">${renderShareButton(project.title, location.href)}</span></div>
               ${heroLede ? `<p class="pd-lede">${escapeHtml(heroLede)}</p>` : ''}
-              <div class="pd-chips">${statusLabel ? `<span class="pd-chip hot">${escapeHtml(statusLabel)}</span>` : ''}${catLabel ? `<span class="pd-chip">${escapeHtml(catLabel)}</span>` : ''}${heroTags.map(tg => `<span class="pd-chip">${escapeHtml(tg)}</span>`).join('')}</div>
+              <div class="pd-chips">${statusLabel ? `<span class="pd-chip hot">${escapeHtml(statusLabel)}</span>` : ''}${heroTags.map(tg => `<span class="pd-chip">${escapeHtml(tg)}</span>`).join('')}</div>
               <div class="pd-meta"><div><span>企划周期</span><b>${escapeHtml(dateText)}</b></div><div><span>参与方式</span><b>${project.recruiting ? '公开招募 / 作品投稿' : '作品投稿'}</b></div><div><span>企划组</span><b>${relatedCircles.length ? escapeHtml(relatedCircles.map(c => c.name).filter(Boolean).slice(0, 2).join(' · ')) : '企划组'}</b></div></div>
               <div class="pd-actions"><a class="pd-btn primary" href="${project.recruiting ? '#pd-recruit' : '#pd-about'}">${project.recruiting ? '查看招募' : '了解企划'} <span>→</span></a><a class="pd-btn" href="#pd-about">企划说明</a><span class="note">${project.updatedAt ? '最后更新 · ' + formatDate(project.updatedAt) : ''}</span></div>
             </div>
