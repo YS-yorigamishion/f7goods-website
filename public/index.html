@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -227,6 +227,8 @@
 .board-series-row .board-series-panel .board-strip .card-footer .card-price{font-size:11px!important;font-weight:500!important}
 .board-series-row .board-series-panel .board-strip .card-footer .card-date{font-size:9px!important}
 @media(max-width:600px){.board-series-row .board-series-panel .board-strip .card-title{font-size:12.5px!important}.board-series-row .board-series-panel .board-strip .card-body p{font-size:8.5px!important}}
+</style><style>
+.board-open-nav{display:none;align-items:center;gap:2px;margin-left:6px}.board-open-nav.on{display:flex}.board-open-nav button{width:20px;height:20px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:50%;font-size:13px;line-height:1;display:grid;place-items:center;padding:0}.board-open-nav button:hover{border-color:var(--accent);color:var(--accent)}.board-open-nav span{font-size:8px;color:var(--haze);min-width:22px;text-align:center}.board-series-row .board-series-panel .board-strip .card-title{font-weight:700!important}@media(max-width:700px){.board-open-nav{margin-left:0}}
 </style></head>
 <body>
   <nav class="navbar app-shell" id="navbar"></nav>
@@ -303,7 +305,7 @@
           <div class="board-section-head" style="margin-bottom:8px;">
             <h2>开团周边</h2>
             <span>正在开团 · 待开团</span>
-            <a href="/projects.html?category=zhoubian&status=zhaomuzhong">查看全部 →</a>
+            <a href="/projects.html?category=zhoubian&status=zhaomuzhong">查看全部 →</a><div class="board-open-nav" id="boardOpenSeriesNav"></div>
           </div>
           <div class="board-open-strip" id="boardOpenSeriesStrip"></div>
         </div>
@@ -954,16 +956,20 @@
             if (byStatus) return byStatus;
             return String(b.createdAt || b.startDate || '').localeCompare(String(a.createdAt || a.startDate || ''));
           })
-          .slice(0, 1);
+          .slice(0, 5);
         const seriesRow = document.getElementById('boardSeriesRow');
+        const openNav = document.getElementById('boardOpenSeriesNav');
         if (!activeOpenSeries.length) {
           openPanel.style.display = 'none';
           if (seriesRow) seriesRow.classList.add('is-single');
+          if (openNav) { openNav.classList.remove('on'); openNav.innerHTML = ''; }
         } else {
           openPanel.style.display = '';
           if (seriesRow) seriesRow.classList.remove('is-single');
           openStrip.className = 'board-open-strip is-single';
-          openStrip.innerHTML = activeOpenSeries.map(s => {
+          let openIndex = 0;
+          let openTimer = null;
+          const openCardHtml = s => {
             const owner = allCirclesList.find(c => c.id === s.circleId);
             const cover = s.cover || s.works?.[0]?.images?.[0] || '';
             const isOpen = s.status === 'zhaomuzhong';
@@ -986,10 +992,41 @@
               </div>
               <div class="board-open-foot"><span>${footerText}</span><span class="go">${isOpen ? '进入开团 →' : '查看预告 →'}</span></div>
             </a>`;
-          }).join('');
+          };
+          const renderOpen = () => {
+            openStrip.innerHTML = openCardHtml(activeOpenSeries[openIndex]);
+            if (openNav) {
+              const count = openNav.querySelector('[data-open-count]');
+              if (count) count.textContent = `${openIndex + 1}/${activeOpenSeries.length}`;
+            }
+          };
+          if (openNav) {
+            if (activeOpenSeries.length > 1) {
+              openNav.classList.add('on');
+              openNav.innerHTML = '<button type="button" data-open-prev aria-label="上一个开团">‹</button><span data-open-count>1/' + activeOpenSeries.length + '</span><button type="button" data-open-next aria-label="下一个开团">›</button>';
+              openNav.onclick = e => {
+                const prev = e.target.closest('[data-open-prev]');
+                const next = e.target.closest('[data-open-next]');
+                if (!prev && !next) return;
+                openIndex = (openIndex + (prev ? -1 : 1) + activeOpenSeries.length) % activeOpenSeries.length;
+                renderOpen();
+                if (openTimer) { clearInterval(openTimer); openTimer = setInterval(advanceOpen, 6500); }
+              };
+            } else {
+              openNav.classList.remove('on');
+              openNav.innerHTML = '';
+            }
+          }
+          const advanceOpen = () => {
+            if (document.hidden || activeOpenSeries.length < 2) return;
+            openIndex = (openIndex + 1) % activeOpenSeries.length;
+            renderOpen();
+          };
+          renderOpen();
+          if (openTimer) clearInterval(openTimer);
+          if (activeOpenSeries.length > 1) openTimer = setInterval(advanceOpen, 6500);
         }
       }
-
       const evEl = document.getElementById('boardEventsList');
       if (evEl) {
         // 近期活动：只显示未结束的活动，最近日期优先
