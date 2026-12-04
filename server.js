@@ -4418,8 +4418,34 @@ app.post('/api/admin/pageviews/cleanup', authMiddleware, (req, res) => {
 });
 
 // Admin: dashboard stats (lightweight)
-app.get('/api/admin/stats', authMiddleware, (req, res) => {
-  try {
+app.get('/api/admin/search', authMiddleware, (req, res) => {
+  const q = String(req.query.q || '').trim().toLowerCase();
+  if (q.length < 1) return res.json({ works: [], events: [], circles: [], projects: [], updates: [] });
+  const take = 8;
+  const has = (value) => String(value || '').toLowerCase().includes(q);
+  const circles = readJSON('circles.json');
+  const circleName = (id) => circles.find(c => c.id === id)?.name || '';
+  const map = (items, type, titleKey, extra) => (items || [])
+    .filter(item => has(item[titleKey]) || (extra && has(extra(item))))
+    .slice(0, take)
+    .map(item => ({
+      type,
+      id: item.id,
+      title: item[titleKey] || '未命名',
+      subtitle: type === 'works'
+        ? (item.circles || []).map(circleName).filter(Boolean).join('、')
+        : (item.category || item.status || '')
+    }));
+  res.json({
+    works: map(readJSON('works.json'), 'works', 'title', w => (w.tags || []).join(' ')),
+    events: map(readJSON('events.json'), 'events', 'title', e => e.location),
+    circles: map(circles, 'circles', 'name', c => c.username),
+    projects: map(readJSON('projects.json'), 'projects', 'title', p => (p.tags || []).join(' ')),
+    updates: map(readJSON('updates.json'), 'updates', 'title', u => u.content)
+  });
+});
+
+app.get('/api/admin/stats', authMiddleware, (req, res) => {  try {
     const works = readJSON('works.json');
     const events = readJSON('events.json');
     const circles = readJSON('circles.json');
@@ -5630,7 +5656,7 @@ function sanitizeCircleForAdmin(c) {
 app.get('/api/admin/circles', authMiddleware, async (req, res) => {
   let circles = readJSON('circles.json');
   if (ensureOrder(circles)) await writeJSON('circles.json', circles);
-  circles.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  circles.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
   circles = circles.map(sanitizeCircleForAdmin);
 
   // Pagination (only if page/limit params provided)
@@ -5692,6 +5718,20 @@ app.delete('/api/admin/circles/:id', authMiddleware, async (req, res) => {
   const circles = readJSON('circles.json');
   const circle = circles.find(c => c.id === circleId);
   if (!circle) return res.status(404).json({ error: '作者未找到' });
+  const works = readJSON('works.json');
+  const events = readJSON('events.json');
+  const projects = readJSON('projects.json');
+  const workCount = works.filter(w => (w.circles || []).includes(circleId)).length;
+  const eventCount = events.filter(e => (e.relatedCircles || []).includes(circleId)).length;
+  const projectCount = projects.filter(p => (p.circles || []).includes(circleId)).length;
+  if (workCount || eventCount || projectCount) {
+    return res.status(409).json({
+      error: `该作者仍关联 ${workCount} 件作品、${eventCount} 个活动、${projectCount} 个企划，请先转移或删除关联内容`,
+      works: workCount,
+      events: eventCount,
+      projects: projectCount
+    });
+  }
   await moveToTrash('circle', circle);
   await writeJSON('circles.json', circles.filter(c => c.id !== circleId));
   await logEdit('管理员', '移入回收站', circle.name || circleId, '作者');

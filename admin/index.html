@@ -156,11 +156,11 @@
         </a>
       </div>
     </aside>
-    <div class="sidebar-overlay" id="sidebarOverlay" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleAdminSidebar(false)"></div>
 
     <main class="admin-main">
       <header class="admin-header">
-        <button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="菜单">
+        <button class="mobile-toggle" onclick="toggleAdminSidebar()" aria-label="菜单" aria-expanded="false" aria-controls="sidebar">
           <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <h2 id="pageTitle">仪表盘</h2>
@@ -168,6 +168,7 @@
         <div class="header-search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
           <input type="search" id="adminGlobalSearch" placeholder="搜索作品、作者、活动…" autocomplete="off">
+          <div id="adminGlobalSearchResults" style="display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-lg);z-index:80;max-height:360px;overflow:auto;padding:0.4rem;"></div>
         </div>
         <div class="header-right">
           <button class="header-icon-btn" type="button" onclick="showAdminNotifications()" title="通知" aria-label="通知">
@@ -201,7 +202,7 @@
                 <span class="n" id="statPendingUpdates">0</span><span class="t">待审动态</span>
               </button>
               <button type="button" class="todo-item is-quiet" onclick="navigateTo('circles')">
-                <span class="n" id="statPendingAuthors">0</span><span class="t">已注册作者</span>
+                <span class="n" id="statPendingAuthors">0</span><span class="t">活跃作者</span>
               </button>
             </div>
           </div>

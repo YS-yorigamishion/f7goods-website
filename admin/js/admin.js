@@ -17,6 +17,15 @@ let EVENT_STATUS_ORDERED = [];
 let CIRCLE_CATEGORIES = {};
 
 // Custom confirm dialog
+function toggleAdminSidebar(force) {
+  const side = document.getElementById('sidebar');
+  if (!side) return;
+  const next = typeof force === 'boolean' ? force : !side.classList.contains('open');
+  side.classList.toggle('open', next);
+  document.getElementById('sidebarOverlay')?.classList.toggle('open', next);
+  document.querySelector('.mobile-toggle')?.setAttribute('aria-expanded', next ? 'true' : 'false');
+}
+
 function showConfirm(message, options = {}) {
   return new Promise((resolve) => {
     const { title = '确认', confirmText = '确定', cancelText = '取消', danger = false } = options;
@@ -34,6 +43,65 @@ function showConfirm(message, options = {}) {
     overlay.querySelector('#confirmCancel').onclick = () => { overlay.remove(); resolve(false); };
     overlay.querySelector('#confirmOk').onclick = () => { overlay.remove(); resolve(true); };
     overlay.addEventListener('click', (e) => { if (e.target === overlay) { overlay.remove(); resolve(false); } });
+  });
+}
+
+function showReasonDialog(title = '拒绝原因') {
+  return new Promise((resolve) => {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:10000;display:flex;align-items:center;justify-content:center;padding:1rem;';
+    overlay.innerHTML = `<div style="background:var(--card-bg);border-radius:var(--radius);padding:1.5rem;max-width:440px;width:100%;box-shadow:var(--shadow-lg);">
+      <h3 style="margin:0 0 1rem;font-size:1.1rem;">${escText(title)}</h3>
+      <textarea class="form-input" id="reasonDialogInput" rows="4" placeholder="可填写拒绝原因，作者会在通知中看到" style="width:100%;box-sizing:border-box;"></textarea>
+      <div style="display:flex;gap:0.8rem;justify-content:flex-end;margin-top:1rem;">
+        <button class="btn" id="reasonCancel" style="background:var(--border);color:var(--ink);">取消</button>
+        <button class="btn" id="reasonOk" style="background:var(--accent);color:white;">确认拒绝</button>
+      </div>
+    </div>`;
+    document.body.appendChild(overlay);
+    const input = overlay.querySelector('#reasonDialogInput');
+    input.focus();
+    const close = (value) => { overlay.remove(); resolve(value); };
+    overlay.querySelector('#reasonCancel').onclick = () => close(null);
+    overlay.querySelector('#reasonOk').onclick = () => close(input.value.trim());
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(null); });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(null); });
+  });
+}
+
+function showPasswordResetDialog() {
+  return new Promise((resolve) => {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:10000;display:flex;align-items:center;justify-content:center;padding:1rem;';
+    overlay.innerHTML = `<div style="background:var(--card-bg);border-radius:var(--radius);padding:1.5rem;max-width:400px;width:100%;box-shadow:var(--shadow-lg);">
+      <h3 style="margin:0 0 1rem;font-size:1.1rem;">重置作者密码</h3>
+      <label style="font-size:0.8rem;color:var(--haze);">新密码（至少 8 位）</label>
+      <input class="form-input" id="resetPwInput" type="password" autocomplete="new-password" style="width:100%;box-sizing:border-box;margin-top:0.3rem;">
+      <p id="resetPwError" style="color:var(--accent);font-size:0.78rem;margin:0.4rem 0 0;"></p>
+      <div style="display:flex;gap:0.5rem;justify-content:space-between;margin-top:1rem;">
+        <button class="btn" id="resetPwGenerate" style="background:var(--border);color:var(--ink);">生成随机密码</button>
+        <div style="display:flex;gap:0.5rem;">
+          <button class="btn" id="resetPwCancel" style="background:var(--border);color:var(--ink);">取消</button>
+          <button class="btn" id="resetPwOk" style="background:var(--accent);color:white;">确认重置</button>
+        </div>
+      </div>
+    </div>`;
+    document.body.appendChild(overlay);
+    const input = overlay.querySelector('#resetPwInput');
+    const err = overlay.querySelector('#resetPwError');
+    input.focus();
+    const close = (value) => { overlay.remove(); resolve(value); };
+    overlay.querySelector('#resetPwCancel').onclick = () => close(null);
+    overlay.querySelector('#resetPwGenerate').onclick = () => {
+      input.value = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 8) + '!';
+      input.type = 'text';
+      err.textContent = '';
+    };
+    overlay.querySelector('#resetPwOk').onclick = () => {
+      if (!input.value || input.value.length < 8) { err.textContent = '密码至少 8 位'; return; }
+      close(input.value);
+    };
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(null); });
   });
 }
 
@@ -254,6 +322,7 @@ function navigateTo(page) {
   document.querySelector(`.sidebar-link[data-page="${page}"]`)?.classList.add('active');
   document.querySelectorAll('.admin-page').forEach(p => p.classList.remove('active'));
   document.getElementById(`page-${page}`)?.classList.add('active');
+  if (document.getElementById('sidebar')?.classList.contains('open')) toggleAdminSidebar(false);
 
   const titles = { dashboard: '仪表盘', health: '运维中心', works: '作品管理', tags: '标签管理', events: '活动管理', booths: '摊位管理', circles: '作者管理', projects: '企划管理', updates: '动态管理', carousel: '首页轮播', categories: '分类管理', images: '图片管理', settings: '页面设置', backup: '数据备份', announcements: '公告管理', editlog: '编辑历史', contacts: '联系消息', 'page-stats': '浏览统计', approval: '审核管理', 'author-stats': '作者统计' };
   document.getElementById('pageTitle').textContent = titles[page] || page;
@@ -461,7 +530,7 @@ function showAdminNotifications() {
       <button onclick="document.getElementById('adminNotifOverlay').remove()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--haze);">&times;</button>
     </div>
     ${adminNotifications.length === 0 ? '<p style="color:var(--haze);text-align:center;padding:2rem;">暂无待处理通知</p>' :
-      adminNotifications.map(n => `<div style="display:flex;align-items:center;gap:1rem;padding:0.6rem 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="document.getElementById('adminNotifOverlay').remove();navigateTo('${n.type === 'author' ? 'approval' : n.type === 'work' ? 'works' : n.type + 's'}');">
+      adminNotifications.map(n => `<div style="display:flex;align-items:center;gap:1rem;padding:0.6rem 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="document.getElementById('adminNotifOverlay').remove();navigateTo('approval');">
         <span style="font-size:1.5rem;">${n.type === 'author' ? '🏠' : n.type === 'event' ? '📅' : n.type === 'project' ? '📋' : n.type === 'update' ? '📰' : '🎨'}</span>
         <div style="flex:1;">
           <div style="font-weight:600;">${escapeHtml(n.title)}</div>
@@ -493,7 +562,7 @@ async function loadDashboard() {
     try {
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js';
+        script.src = '/admin/vendor/chart.umd.min.js';
         script.onload = resolve;
         script.onerror = () => reject(new Error('Chart.js CDN load failed'));
         document.head.appendChild(script);
@@ -1745,7 +1814,7 @@ async function approveWork(id) {
 }
 
 async function rejectWork(id) {
-  const reason = prompt('拒绝原因（可选）');
+  const reason = await showReasonDialog();
   const result = await adminAPI('POST', `/api/admin/works/${id}/reject`, { reason });
   if (result && result.success) { showToast('已拒绝', 'success'); loadWorks(); }
 }
@@ -1763,18 +1832,19 @@ function approvalPending(type) {
   return (map[type] || []).filter(x => x.approvalStatus === 'pending');
 }
 
-async function runAdminBatchApproval(type, action, items, itemLabel, reloadFn) {
+async function runAdminBatchApproval(type, action, items, itemLabel, reloadFn, scope = 'all') {
   if (!items || items.length === 0) {
     showToast(`没有待审核的${itemLabel}`, 'error');
     return;
   }
   let reason;
   if (action === 'reject') {
-    reason = prompt('拒绝原因（可选）');
+    reason = await showReasonDialog();
     if (reason === null) return;
   }
   const verb = action === 'approve' ? '批准' : '拒绝';
-  if (!await showConfirm(`确定${verb}全部 ${items.length} 个待审核${itemLabel}？`)) return;
+  const targetLabel = scope === 'selected' ? '选中的' : '全部';
+  if (!await showConfirm(`确定${verb}${targetLabel} ${items.length} 个待审核${itemLabel}？`)) return;
 
   const ids = [...new Set(items.map(x => x.id).filter(Boolean))];
   let ok = 0;
@@ -1805,12 +1875,12 @@ function selectedApprovalItems(type) {
 
 async function batchApproveSelected(type) {
   const labels = { works: '作品', events: '活动', projects: '企划', updates: '动态' };
-  await runAdminBatchApproval(type, 'approve', selectedApprovalItems(type), labels[type] || '内容', loadApprovalPage);
+  await runAdminBatchApproval(type, 'approve', selectedApprovalItems(type), labels[type] || '内容', loadApprovalPage, 'selected');
 }
 
 async function batchRejectSelected(type) {
   const labels = { works: '作品', events: '活动', projects: '企划', updates: '动态' };
-  await runAdminBatchApproval(type, 'reject', selectedApprovalItems(type), labels[type] || '内容', loadApprovalPage);
+  await runAdminBatchApproval(type, 'reject', selectedApprovalItems(type), labels[type] || '内容', loadApprovalPage, 'selected');
 }
 
 async function batchApproveWorks() {
@@ -3112,7 +3182,7 @@ function filterEditableAuthorsList(query) {
 }
 
 async function rejectEvent(id) {
-  const reason = prompt('拒绝原因（可选）');
+  const reason = await showReasonDialog();
   const result = await adminAPI('POST', `/api/admin/events/${id}/reject`, { reason });
   if (result && result.success) { showToast('已拒绝', 'success'); loadEvents(); }
 }
@@ -4280,10 +4350,14 @@ function filterCircleEditorsList(query) {
 }
 
 async function resetAuthorPassword(circleId) {
-  const newPw = prompt('请输入新密码（至少8位）：');
+  const newPw = await showPasswordResetDialog();
   if (!newPw || newPw.length < 8) { if (newPw !== null) showToast('密码至少8位', 'error'); return; }
-  await adminAPI('POST', `/api/admin/circles/${circleId}/reset-password`, { newPassword: newPw });
-  showToast('密码已重置', 'success');
+  try {
+    await adminAPI('POST', `/api/admin/circles/${circleId}/reset-password`, { newPassword: newPw });
+    showToast('密码已重置，该作者需要重新登录', 'success');
+  } catch (e) {
+    showToast(e.message || '密码重置失败', 'error');
+  }
 }
 
 // ===== Operations health / recycle bin =====
@@ -4995,8 +5069,13 @@ async function editCircle(id) {
 
 async function deleteCircle(id) {
   if (!await showConfirm('确定要删除这个作者吗？', { danger: true })) return;
-  await adminAPI('DELETE', `/api/admin/circles/${id}`);
-  loadCircles();
+  try {
+    await adminAPI('DELETE', `/api/admin/circles/${id}`);
+    showToast('作者已移入回收站', 'success');
+    loadCircles();
+  } catch (e) {
+    showToast(e.message || '删除失败，请先处理关联内容', 'error');
+  }
 }
 
 function updateCircleBatchBtn() {
@@ -5014,13 +5093,19 @@ function toggleSelectAllCircles() {
 async function batchDeleteCircles() {
   const checked = document.querySelectorAll('.circle-checkbox:checked');
   if (checked.length === 0) { showToast('请先选择要删除的作者', 'error'); return; }
-  if (!await showConfirm(`确定删除选中的 ${checked.length} 个作者？此操作不可撤销。`, { danger: true })) return;
+  if (!await showConfirm(`确定删除选中的 ${checked.length} 个作者？有关联作品的作者会被保留。`, { danger: true })) return;
   let success = 0;
+  const failed = [];
   for (const cb of checked) {
-    const result = await adminAPI('DELETE', `/api/admin/circles/${cb.value}`);
-    if (result && result.success) success++;
+    try {
+      const result = await adminAPI('DELETE', `/api/admin/circles/${cb.value}`);
+      if (result && result.success) success++;
+      else failed.push(cb.value);
+    } catch (e) {
+      failed.push(cb.value);
+    }
   }
-  showToast(`已删除 ${success} 个作者`, 'success');
+  showToast(failed.length ? `已删除 ${success} 个，${failed.length} 个因关联内容保留` : `已删除 ${success} 个作者`, failed.length ? 'error' : 'success');
   loadCircles();
 }
 
@@ -5206,7 +5291,7 @@ async function approveProject(id) {
 }
 
 async function rejectProject(id) {
-  const reason = prompt('拒绝原因（可选）');
+  const reason = await showReasonDialog();
   const result = await adminAPI('POST', `/api/admin/projects/${id}/reject`, { reason });
   if (result && result.success) { showToast('已拒绝', 'success'); loadProjects(); }
 }
@@ -5922,6 +6007,65 @@ function showToast(message, type = 'info') {
     }, 3000);
   });
 }
+
+// ===== Image Manager =====
+let adminGlobalSearchTimer = null;
+async function searchAdminGlobal(query) {
+  const box = document.getElementById('adminGlobalSearchResults');
+  if (!box) return;
+  const q = String(query || '').trim();
+  if (!q) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  try {
+    const data = await adminAPI('GET', '/api/admin/search?q=' + encodeURIComponent(q));
+    const groups = [
+      ['works', '作品'], ['events', '活动'], ['circles', '作者'],
+      ['projects', '企划'], ['updates', '动态']
+    ];
+    const rows = groups.flatMap(([key, label]) => (data?.[key] || []).map(item => ({ ...item, label })));
+    if (!rows.length) {
+      box.innerHTML = '<div style="padding:0.7rem;color:var(--haze);font-size:0.8rem;">没有找到匹配内容</div>';
+    } else {
+      box.innerHTML = rows.map(item => `<button type="button" onclick="adminGlobalGo('${escAttr(item.type)}','${escAttr(item.id)}')" style="display:flex;width:100%;align-items:center;gap:0.6rem;padding:0.55rem 0.6rem;border:0;border-radius:7px;background:transparent;text-align:left;cursor:pointer;" onmouseover="this.style.background='var(--paper)'" onmouseout="this.style.background='transparent'">
+        <span style="font-size:0.68rem;color:var(--haze);min-width:2.2rem;">${item.label}</span>
+        <b style="font-size:0.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escText(item.title)}</b>
+        ${item.subtitle ? `<small style="color:var(--haze);font-size:0.7rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escText(item.subtitle)}</small>` : ''}
+      </button>`).join('');
+    }
+    box.style.display = 'block';
+  } catch (e) {
+    box.innerHTML = '<div style="padding:0.7rem;color:var(--accent);font-size:0.8rem;">搜索失败，请稍后重试</div>';
+    box.style.display = 'block';
+  }
+}
+function adminGlobalGo(type, id) {
+  const box = document.getElementById('adminGlobalSearchResults');
+  if (box) box.style.display = 'none';
+  const pageMap = { works: 'works', events: 'events', circles: 'circles', projects: 'projects', updates: 'updates' };
+  const fnMap = { works: 'editWork', events: 'editEvent', circles: 'editCircle', projects: 'editProject', updates: 'editUpdate' };
+  navigateTo(pageMap[type] || 'dashboard');
+  const fn = window[fnMap[type]];
+  if (typeof fn === 'function') setTimeout(() => fn(id), 120);
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('adminGlobalSearch');
+  if (!input) return;
+  input.addEventListener('input', () => {
+    clearTimeout(adminGlobalSearchTimer);
+    adminGlobalSearchTimer = setTimeout(() => searchAdminGlobal(input.value), 250);
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const box = document.getElementById('adminGlobalSearchResults');
+      if (box) box.style.display = 'none';
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.header-search')) {
+      const box = document.getElementById('adminGlobalSearchResults');
+      if (box) box.style.display = 'none';
+    }
+  });
+});
 
 // ===== Image Manager =====
 function batchUploadImages() {
@@ -6933,7 +7077,7 @@ async function approveUpdate(id) {
 }
 
 async function rejectUpdate(id) {
-  const reason = prompt('拒绝原因（可选）');
+  const reason = await showReasonDialog();
   const result = await adminAPI('POST', `/api/admin/updates/${id}/reject`, { reason });
   if (result && result.success) { showToast('已拒绝', 'success'); loadUpdates(); }
 }
