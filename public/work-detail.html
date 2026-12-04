@@ -155,7 +155,7 @@
           flat3DNames.test(String(work.customCategory || '')) ||
           flat3DNames.test(String(catLabel || ''));
         const isBadge3D = work.category === 'huizhang';
-        const hasBadgeMask = isBadge3D && /\.(png|webp|svg)(\?|$)/i.test(work3DSrc);
+        const hasBadgeMask = isBadge3D && !!work3DSrc;
         const badgeMaskSrc = hasBadgeMask ? imgUrl(work3DSrc, 1200) : '';
         const can3D = images3D.length > 0 || (galleryImages.length > 0 && (isFlat3D || isBadge3D));
         const cutout3D = images3D.length > 0 && !isFlat3D && !isBadge3D;
