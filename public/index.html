@@ -200,7 +200,26 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" hreflang="zh-CN" href="https://f7goods.com/">
 <link rel="alternate" hreflang="x-default" href="https://f7goods.com/">
-</head>
+<style>
+.board-series-row{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:.35rem;margin-top:.35rem;align-items:stretch}
+.board-series-row.is-single{grid-template-columns:1fr}
+.board-series-row>.board-panel{display:flex;flex-direction:column;min-width:0;height:100%;margin:0!important}
+.board-series-row .board-open-panel{background:var(--card);border-color:var(--line)}
+.board-series-row .board-open-strip{display:block;height:100%}
+.board-series-row .board-open-strip.is-single .board-open-card{height:100%;min-height:250px;grid-template-columns:40% minmax(0,1fr)}
+.board-series-row .board-open-strip.is-single .board-open-cover{height:100%;aspect-ratio:auto}
+.board-series-row .board-open-strip.is-single .board-open-body{padding:20px 20px 0}
+.board-series-row .board-open-strip.is-single .board-open-body h3{font-size:21px}
+.board-series-row .board-open-strip.is-single .board-open-body p{font-size:9.5px}
+.board-series-row .board-series-panel .board-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible;height:100%}
+.board-series-row .board-series-panel .board-strip .card{width:auto;min-width:0;height:100%}
+.board-series-row .board-series-panel .board-strip .card-image{height:128px}
+.board-series-row .board-series-panel .board-strip .card-body{padding:9px 10px}
+.board-series-row .board-series-panel .board-strip .card-title{font-size:13px}
+.board-series-row .board-series-panel .board-strip .card-body p{font-size:8px!important}
+@media(max-width:980px){.board-series-row{grid-template-columns:1fr}.board-series-row .board-open-strip.is-single .board-open-card{min-height:210px}}
+@media(max-width:600px){.board-series-row .board-open-strip.is-single .board-open-card{display:flex;height:auto;min-height:0}.board-series-row .board-open-strip.is-single .board-open-cover{height:auto;aspect-ratio:16/10}.board-series-row .board-open-strip.is-single .board-open-body{padding:9px 10px 0}.board-series-row .board-series-panel .board-strip .card-image{height:112px}}
+</style></head>
 <body>
   <nav class="navbar app-shell" id="navbar"></nav>
 
@@ -271,24 +290,25 @@
         </div>
       </div>
 
-      <div class="board-panel board-open-panel" id="boardOpenSeriesPanel" style="display:none;margin-top:0.35rem;">
-        <div class="board-section-head" style="margin-bottom:8px;">
-          <h2>开团周边</h2>
-          <span>正在开团 · 待开团</span>
-          <a href="/projects.html?category=zhoubian">查看全部 →</a>
+      <div class="board-series-row" id="boardSeriesRow">
+        <div class="board-panel board-open-panel" id="boardOpenSeriesPanel" style="display:none;">
+          <div class="board-section-head" style="margin-bottom:8px;">
+            <h2>开团周边</h2>
+            <span>正在开团 · 待开团</span>
+            <a href="/projects.html?category=zhoubian">查看全部 →</a>
+          </div>
+          <div class="board-open-strip" id="boardOpenSeriesStrip"></div>
         </div>
-        <div class="board-open-strip" id="boardOpenSeriesStrip"></div>
-      </div>
 
-      <div class="board-panel" style="margin-top:0.35rem;">
-        <div class="board-section-head" style="margin-bottom:8px;">
-          <h2>系列周边</h2>
-          <span>最近上传的周边系列</span>
-          <a href="/projects.html?category=zhoubian">查看全部 →</a>
+        <div class="board-panel board-series-panel" id="boardRecentSeriesPanel">
+          <div class="board-section-head" style="margin-bottom:8px;">
+            <h2>系列周边</h2>
+            <span>最近上传的周边系列</span>
+            <a href="/projects.html?category=zhoubian">查看全部 →</a>
+          </div>
+          <div class="board-strip" id="boardSeriesStrip"></div>
         </div>
-        <div class="board-strip" id="boardSeriesStrip"></div>
       </div>
-
       <div class="board-grid" style="margin-top:0.35rem;">
         <div class="board-panel board-span-6">
           <div class="board-section-head" style="margin-bottom:8px;">
@@ -881,9 +901,15 @@
 
       const seriesStrip = document.getElementById('boardSeriesStrip');
       if (seriesStrip) {
+        const seriesToday = new Date().toLocaleDateString('sv-SE');
+        const activeOpenIds = new Set((allSeries || [])
+          .filter(s => s.status === 'weikaiqi' || s.status === 'zhaomuzhong')
+          .filter(s => { const end = String(s.endDate || '').slice(0, 10); return !end || end >= seriesToday; })
+          .map(s => s.id));
         const recentSeries = [...(allSeries || [])]
+          .filter(s => !activeOpenIds.has(s.id))
           .sort((a, b) => String(b.createdAt || b.startDate || '').localeCompare(String(a.createdAt || a.startDate || '')))
-          .slice(0, 5);
+          .slice(0, 2);
         if (!recentSeries.length) {
           seriesStrip.innerHTML = '<div style="padding:1rem 0;color:var(--haze);font-size:12px;">暂无作品系列</div>';
         } else {
@@ -920,12 +946,15 @@
             if (byStatus) return byStatus;
             return String(b.createdAt || b.startDate || '').localeCompare(String(a.createdAt || a.startDate || ''));
           })
-          .slice(0, 4);
+          .slice(0, 1);
+        const seriesRow = document.getElementById('boardSeriesRow');
         if (!activeOpenSeries.length) {
           openPanel.style.display = 'none';
+          if (seriesRow) seriesRow.classList.add('is-single');
         } else {
           openPanel.style.display = '';
-          openStrip.className = 'board-open-strip' + (activeOpenSeries.length === 1 ? ' is-single' : activeOpenSeries.length === 2 ? ' is-double' : activeOpenSeries.length === 3 ? ' is-triple' : '');
+          if (seriesRow) seriesRow.classList.remove('is-single');
+          openStrip.className = 'board-open-strip is-single';
           openStrip.innerHTML = activeOpenSeries.map(s => {
             const owner = allCirclesList.find(c => c.id === s.circleId);
             const cover = s.cover || s.works?.[0]?.images?.[0] || '';
@@ -963,7 +992,7 @@
             return end && String(end).slice(0, 10) >= today;
           })
           .sort((a, b) => String(a.endDate || a.date || a.startDate || '').localeCompare(String(b.endDate || b.date || b.startDate || '')))
-          .slice(0, 4);
+          .slice(0, 1);
         if (!evs.length) {
           evEl.innerHTML = `<div style="padding:0.75rem 0;color:var(--haze);font-size:12px;">${t('home.noEvents')}</div>`;
         } else {
