@@ -538,7 +538,7 @@
       eventsPanel.className = 'cl-tab-panel cp-panel at-panel';
       eventsPanel.setAttribute('role', 'tabpanel');
       eventsPanel.innerHTML = events.length ? `
-        <div class="at-sec-head"><div><div class="at-kicker">EVENTS / 活动档案</div><h2>参与活动</h2></div><div class="at-count"><b>${events.length}</b>场公开活动</div></div>
+        <div class="at-sec-head"><div><div class="at-kicker">EVENTS / 活动</div><h2>参与活动</h2></div><div class="at-count"><b>${events.length}</b>场公开活动</div></div>
         <div class="at-events">${events.map(e => {
           const dp = dateParts(e.date);
           return `<a class="at-event" href="/event-detail.html?id=${encodeURIComponent(e.id)}">
@@ -554,7 +554,7 @@
       projectsPanel.className = 'cl-tab-panel cp-panel at-panel';
       projectsPanel.setAttribute('role', 'tabpanel');
       projectsPanel.innerHTML = projects.length ? `
-        <div class="at-sec-head"><div><div class="at-kicker">PROJECTS / 企划档案</div><h2>参与企划</h2></div><div class="at-count"><b>${projects.length}</b>个企划</div></div>
+        <div class="at-sec-head"><div><div class="at-kicker">PROJECTS / 企划</div><h2>参与企划</h2></div><div class="at-count"><b>${projects.length}</b>个企划</div></div>
         <div class="at-projects">${projects.map(p => `
           <a class="at-project" href="/project-detail.html?id=${encodeURIComponent(p.id)}">
             <div class="at-project-cover">${p.coverImage ? `<img src="${escapeHtml(imgUrl(p.coverImage, 360))}" alt="${escapeHtml(p.title)}" loading="lazy">` : `<div class="at-project-ph">${escapeHtml((p.title || '企').charAt(0))}</div>`}</div>
@@ -568,7 +568,7 @@
       updatesPanel.className = 'cl-tab-panel cp-panel at-panel';
       updatesPanel.setAttribute('role', 'tabpanel');
       updatesPanel.innerHTML = updates.length ? `
-        <div class="at-sec-head"><div><div class="at-kicker">UPDATES / 动态档案</div><h2>最近动态</h2></div><div class="at-count"><b>${updates.length}</b>条动态</div></div>
+        <div class="at-sec-head"><div><div class="at-kicker">UPDATES / 动态</div><h2>最近动态</h2></div><div class="at-count"><b>${updates.length}</b>条动态</div></div>
         <div class="at-timeline">${updates.map(u => {
           const raw = String(u.publishDate || '').slice(0, 10);
           return `<a class="at-update" href="/update-detail.html?id=${encodeURIComponent(u.id)}"><div class="at-update-date"><b>${escapeHtml(raw.slice(5).replace('-', '.'))}</b><span>${escapeHtml(raw.slice(0, 4))}</span></div><i class="at-dot"></i><div class="at-update-main"><b>${escapeHtml(u.title)}</b><span>${(typeof circle !== 'undefined' && circle.name) ? escapeHtml(circle.name) + ' 发布' : '发布'}</span></div><span class="at-update-arrow">→</span></a>`;
