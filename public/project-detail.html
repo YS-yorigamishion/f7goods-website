@@ -152,10 +152,10 @@
 
           <div class="evd-layout">
             <main class="evd-main">
-              ${project.recruiting ? `<section class="evd-block prj-recruit" id="pd-recruit"><div class="evd-block-head"><h2>招募中</h2><span>${jobs.length} 个方向开放</span></div><p class="prj-lead">企划正在招募以下方向，欢迎加入企划组，或投稿你的作品。</p>${jobs.length ? `<div class="prj-roles">${jobs.map(j => `<span class="prj-role"><b>${escapeHtml(j.title)}</b><small>${Number(j.count) > 1 ? Number(j.count) + ' 名' : '1 名'}</small></span>`).join('')}</div>` : ''}<div class="prj-foot"><span>报名与咨询${qqGroup ? ` · QQ群 <b>${escapeHtml(qqGroup)}</b>` : ''}</span><a class="evd-btn evd-btn-pink" href="#projectContact">联系企划组</a></div>${project.recruitNote ? `<div class="prj-note">${nl2br(project.recruitNote)}</div>` : ''}</section>` : ''}
+              ${project.recruiting ? `<section class="evd-block prj-recruit" id="pd-recruit"><div class="evd-block-head"><h2>招募中</h2></div><p class="prj-lead">企划正在招募以下方向，欢迎加入企划组，或投稿你的作品。</p>${jobs.length ? `<div class="prj-roles">${jobs.map(j => `<span class="prj-role"><b>${escapeHtml(j.title)}</b><small>${Number(j.count) > 1 ? Number(j.count) + ' 名' : '1 名'}</small></span>`).join('')}</div>` : ''}<div class="prj-foot"><span>报名与咨询${qqGroup ? ` · QQ群 <b>${escapeHtml(qqGroup)}</b>` : ''}</span><a class="evd-btn evd-btn-pink" href="#projectContact">联系企划组</a></div>${project.recruitNote ? `<div class="prj-note">${nl2br(project.recruitNote)}</div>` : ''}</section>` : ''}
 
               <section class="evd-block" id="pd-about">
-                <div class="evd-block-head"><h2>企划介绍</h2>${relatedCircles.length ? `<span>${relatedCircles.length} 位参与作者</span>` : ''}</div>
+                <div class="evd-block-head"><h2>企划介绍</h2></div>
                 <div class="evd-body">${desc ? nl2br(desc) : '暂无企划简介'}</div>
                 ${project.contactInfo ? `<div class="evd-booth" style="white-space:pre-wrap">${nl2br(project.contactInfo)}</div>` : ''}
                 ${(project.images || []).length ? `<div class="evd-thumbs prj-gallery" style="--cols:${Math.min(5, project.images.length)}">${project.images.map((img, i) => `<button type="button" class="evd-thumb" aria-label="查看第 ${i + 1} 张企划宣图" onclick="openLightbox(${JSON.stringify(project.images).replace(/"/g, '&quot;')}, ${i})"><img src="${escapeHtml(imgUrl(img, 400))}" alt="企划宣图 ${i + 1}" loading="lazy"></button>`).join('')}</div>` : ''}
