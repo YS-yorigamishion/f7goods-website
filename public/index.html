@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -229,6 +229,8 @@
 @media(max-width:600px){.board-series-row .board-series-panel .board-strip .card-title{font-size:12.5px!important}.board-series-row .board-series-panel .board-strip .card-body p{font-size:8.5px!important}}
 </style><style>
 .board-open-nav{display:none;align-items:center;gap:2px;margin-left:6px}.board-open-nav.on{display:flex}.board-open-nav button{width:20px;height:20px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:50%;font-size:13px;line-height:1;display:grid;place-items:center;padding:0}.board-open-nav button:hover{border-color:var(--accent);color:var(--accent)}.board-open-nav span{font-size:8px;color:var(--haze);min-width:22px;text-align:center}.board-series-row .board-series-panel .board-strip .card-title{font-weight:700!important}@media(max-width:700px){.board-open-nav{margin-left:0}}
+</style><style>
+#boardSaleStrip{scrollbar-width:none;-ms-overflow-style:none;padding-bottom:3px}#boardSaleStrip::-webkit-scrollbar{display:none;width:0;height:0}.board-sale-rail{display:none;position:relative;height:3px;background:rgba(228,220,208,.65);border-radius:999px;margin:8px 2px 0;cursor:pointer;overflow:hidden}.board-sale-rail.is-scrollable{display:block}.board-sale-rail span{position:absolute;left:0;top:0;bottom:0;width:20%;background:rgba(217,79,92,.42);border-radius:999px;transition:background .16s}.board-sale-rail:hover span{background:rgba(217,79,92,.62)}
 </style></head>
 <body>
   <nav class="navbar app-shell" id="navbar"></nav>
@@ -290,6 +292,7 @@
             <button type="button" class="linkish" onclick="setHomeView('catalog')" data-i18n="home.viewAll">查看全部 →</button>
           </div>
           <div class="board-strip" id="boardSaleStrip"></div>
+          <div class="board-sale-rail" id="boardSaleRail"><span></span></div>
         </div>
         <div class="board-panel board-span-4" id="boardDeadlinePanel">
           <div class="board-section-head" style="margin-bottom:8px;">
@@ -1037,7 +1040,7 @@
             return end && String(end).slice(0, 10) >= today;
           })
           .sort((a, b) => String(a.endDate || a.date || a.startDate || '').localeCompare(String(b.endDate || b.date || b.startDate || '')))
-          .slice(0, 1);
+          .slice(0, 4);
         if (!evs.length) {
           evEl.innerHTML = `<div style="padding:0.75rem 0;color:var(--haze);font-size:12px;">${t('home.noEvents')}</div>`;
         } else {
@@ -1076,6 +1079,33 @@
           }).join('');
         }
       }
+      initBoardSaleScrollRail();
+    }
+
+    function initBoardSaleScrollRail() {
+      const strip = document.getElementById('boardSaleStrip');
+      const rail = document.getElementById('boardSaleRail');
+      if (!strip || !rail) return;
+      const thumb = rail.firstElementChild;
+      if (!thumb) return;
+      const update = () => {
+        const max = strip.scrollWidth - strip.clientWidth;
+        const scrollable = max > 2;
+        rail.classList.toggle('is-scrollable', scrollable);
+        if (!scrollable) return;
+        const ratio = Math.max(0.08, Math.min(1, strip.clientWidth / strip.scrollWidth));
+        const width = ratio * 100;
+        thumb.style.width = width + '%';
+        thumb.style.left = (max ? (strip.scrollLeft / max) * (100 - width) : 0) + '%';
+      };
+      strip.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+      rail.addEventListener('click', e => {
+        const rect = rail.getBoundingClientRect();
+        const p = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        strip.scrollTo({ left: p * (strip.scrollWidth - strip.clientWidth), behavior: 'smooth' });
+      });
+      update();
     }
 
     function parsePrice(priceStr) {
