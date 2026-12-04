@@ -80,7 +80,7 @@
     .prjf-chip{flex:0 0 auto;border:1px solid transparent;background:transparent;border-radius:999px;padding:5px 11px;font:inherit;font-size:10.5px;color:var(--muted);white-space:nowrap;cursor:pointer}
     .prjf-chip:hover{background:var(--paper);color:var(--ink)}
     .prjf-chip.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(196,67,79,.18)}
-    .prjf-chip b{font-size:8px;font-weight:500;margin-left:2px;opacity:.78}
+    
     .prjf-follow{flex:0 0 auto;margin-left:auto;border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 10px;color:var(--haze);font-size:10px}
     .prjf-follow:hover,.prjf-follow.active{border-color:rgba(196,67,79,.3);color:var(--accent)}
     .prjf-follow.active{background:rgba(196,67,79,.08);font-weight:600}
@@ -310,10 +310,8 @@
 
     function buildFilters() {
       const statusContainer = document.getElementById('statusFilters');
-      const items = [...allProjects, ...allSeries];
-      const countFor = (id) => id === 'all' ? items.length : items.filter(x => (x.status || 'zhaomuzhong') === id).length;
-      statusContainer.innerHTML = `<button type="button" class="prjf-chip${currentStatus === 'all' ? ' active' : ''}" data-status="all">全部 <b>${countFor('all')}</b></button>` +
-        PROJECT_STATUS_ORDERED.filter(s => countFor(s.id) > 0).map(s => `<button type="button" class="prjf-chip${currentStatus === s.id ? ' active' : ''}" data-status="${escapeHtml(s.id)}">${escapeHtml(tCat(s))} <b>${countFor(s.id)}</b></button>`).join('');
+      statusContainer.innerHTML = `<button type="button" class="prjf-chip${currentStatus === 'all' ? ' active' : ''}" data-status="all">全部</button>` +
+        PROJECT_STATUS_ORDERED.map(s => `<button type="button" class="prjf-chip${currentStatus === s.id ? ' active' : ''}" data-status="${escapeHtml(s.id)}">${escapeHtml(tCat(s))}</button>`).join('');
 
       const catSelect = document.getElementById('categorySelect');
       catSelect.innerHTML = `<option value="all">${escapeHtml(t('common.allCategories'))}</option>` +
