@@ -1885,7 +1885,7 @@ app.put('/api/author/works/batch', authorAuthMiddleware, async (req, res) => {
 
   const circleId = req.author.circleId;
   const idSet = new Set(ids);
-  const allowed = ['title', 'description', 'category', 'status', 'price', 'releaseDate', 'endDate', 'tags', 'tagCategories', 'customCategory', 'images', 'moreImages', 'socialLinks', 'isCommissioned', 'commissionedBy', 'relatedEvents'];
+  const allowed = ['title', 'description', 'category', 'status', 'price', 'releaseDate', 'endDate', 'tags', 'tagCategories', 'customCategory', 'images', 'moreImages', 'image3D', 'socialLinks', 'isCommissioned', 'commissionedBy', 'relatedEvents'];
   const updates = {};
   allowed.forEach(field => {
     if (data[field] !== undefined) updates[field] = data[field];
@@ -2010,7 +2010,7 @@ app.put('/api/author/works/:id', authorAuthMiddleware, async (req, res) => {
   const oldMoreImages = work.moreImages || [];
 
   // Only allow updating specific fields
-  const allowed = ['title', 'description', 'category', 'status', 'price', 'releaseDate', 'endDate', 'tags', 'tagCategories', 'customCategory', 'images', 'moreImages', 'socialLinks', 'isCommissioned', 'commissionedBy', 'relatedEvents'];
+  const allowed = ['title', 'description', 'category', 'status', 'price', 'releaseDate', 'endDate', 'tags', 'tagCategories', 'customCategory', 'images', 'moreImages', 'image3D', 'socialLinks', 'isCommissioned', 'commissionedBy', 'relatedEvents'];
   const updates = {};
   allowed.forEach(field => {
     if (req.body[field] !== undefined) updates[field] = req.body[field];
@@ -3335,7 +3335,7 @@ function approvalStatusLabel(status) {
 // Public keeps the last approved content while a new revision waits for review.
 const WORK_CONTENT_FIELDS = [
   'title', 'titleEn', 'description', 'category', 'status', 'price',
-  'releaseDate', 'endDate', 'tags', 'tagCategories', 'customCategory', 'images', 'moreImages', 'socialLinks',
+  'releaseDate', 'endDate', 'tags', 'tagCategories', 'customCategory', 'images', 'moreImages', 'image3D', 'socialLinks',
   'isCommissioned', 'commissionedBy'
 ];
 
@@ -3442,6 +3442,7 @@ function publicWorkView(work) {
   delete view.published;
   if (Array.isArray(view.images)) view.images = view.images.map(normalizeMediaUrl);
   if (Array.isArray(view.moreImages)) view.moreImages = view.moreImages.map(normalizeMediaUrl);
+  if (view.image3D) view.image3D = normalizeMediaUrl(view.image3D);
   if (view.coverImage) view.coverImage = normalizeMediaUrl(view.coverImage);
   if (view.approvalStatus && view.approvalStatus !== 'approved') view.approvalStatus = 'approved';
   return view;
@@ -5248,7 +5249,7 @@ app.post('/api/admin/works', authMiddleware, async (req, res) => {
   const works = readJSON('works.json');
   const maxOrder = works.reduce((max, w) => Math.max(max, w.order ?? 0), 0);
   // Whitelist allowed fields
-  const allowedFields = ['title', 'titleEn', 'category', 'price', 'status', 'releaseDate', 'endDate', 'tags', 'tagCategories', 'customCategory', 'description', 'images', 'moreImages', 'circles', 'isCommissioned', 'commissionedBy', 'socialLinks'];
+  const allowedFields = ['title', 'titleEn', 'category', 'price', 'status', 'releaseDate', 'endDate', 'tags', 'tagCategories', 'customCategory', 'description', 'images', 'moreImages', 'image3D', 'circles', 'isCommissioned', 'commissionedBy', 'socialLinks'];
   const workData = {};
   allowedFields.forEach(field => {
     if (req.body[field] !== undefined) workData[field] = req.body[field];
@@ -5394,7 +5395,7 @@ app.put('/api/admin/works/:id', authMiddleware, async (req, res) => {
   const oldTitle = work.title;
   const beforeEdit = JSON.parse(JSON.stringify(work));
   // Whitelist allowed fields to prevent mass assignment
-  const allowedFields = ['title', 'titleEn', 'category', 'price', 'status', 'releaseDate', 'endDate', 'tags', 'tagCategories', 'customCategory', 'description', 'images', 'moreImages', 'circles', 'likes', 'wants', 'order', 'isCommissioned', 'commissionedBy', 'socialLinks', 'approvalStatus', 'rejectReason', 'submittedBy'];
+  const allowedFields = ['title', 'titleEn', 'category', 'price', 'status', 'releaseDate', 'endDate', 'tags', 'tagCategories', 'customCategory', 'description', 'images', 'moreImages', 'image3D', 'circles', 'likes', 'wants', 'order', 'isCommissioned', 'commissionedBy', 'socialLinks', 'approvalStatus', 'rejectReason', 'submittedBy'];
   const updates = {};
   allowedFields.forEach(field => {
     if (req.body[field] !== undefined) updates[field] = req.body[field];

@@ -3252,6 +3252,7 @@
       const isFree = priceValue === '无料' || priceValue === '免费';
       const images = Array.isArray(w.images) ? w.images : [];
       const moreImages = Array.isArray(w.moreImages) ? w.moreImages : [];
+      const image3D = typeof w.image3D === 'string' ? w.image3D : '';
       const imageCard = (src, extraClass = '') => `<div class="wf-img-card ${extraClass}"><img src="${escapeHtml(src)}" alt=""><button type="button" aria-label="移除图片" onclick="this.parentElement.remove()">&times;</button></div>`;
       const catLabel = (CATEGORIES[selectedCategory] || selectedCategory || '');
       const statusLabel = (STATUS_LABELS[selectedStatus] || selectedStatus || '');
@@ -3284,6 +3285,11 @@
             <div class="wf-pane-label">更多图片 <em>选填</em></div>
             <div id="wfMoreImagesPreview" class="wf-more-list">${moreImages.map(img => imageCard(img)).join('')}</div>
             <button type="button" class="wf-add-more" onclick="openAuthorImageLib('wfMoreImagesPreview')">＋ 添加更多图片</button>
+            <div class="wf-pane-label">3D 预览图 <em>选填</em></div>
+            <div id="wf3DPreview" class="wf-image-list">${image3D ? imageCard(image3D, 'is-cover') : ''}</div>
+            <div id="wf3DEmpty" class="wf-image-empty" style="${image3D ? 'display:none;' : ''}"><span>＋</span><b>选择 3D 预览图</b><small>建议透明背景、正面平铺</small></div>
+            <div class="wf-image-actions"><button type="button" class="wf-small-btn" onclick="openAuthorImageLib('wf3DPreview', true)">从图片库选择</button><span>没有时使用封面图</span></div>
+            <div class="wf-tag-hint">3D 预览优先使用这张图；未设置时回退到正常封面。透明背景或正面平铺效果更好。</div>
             <div class="wf-pane-label">前台预览</div>
             <div class="wf-live-card">
               <div class="wf-live-cover">${coverSrc ? `<img id="wfLiveCover" src="${escapeHtml(coverSrc)}" alt="">` : '<div id="wfLiveCover" class="wf-live-placeholder">封面</div>'}<span class="wf-live-state" id="wfLiveState">${escapeHtml(statusLabel)}</span></div>
@@ -3484,6 +3490,8 @@
       const preview = document.getElementById(previewId);
       if (singleSelect) {
         preview.innerHTML = '<div style="position:relative;display:inline-block;"><img src="'+selected[0]+'" style="width:80px;height:80px;object-fit:cover;border-radius:6px;"><button onclick="this.parentElement.remove()" style="position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:white;border:none;font-size:10px;cursor:pointer;line-height:1;">&times;</button></div>';
+        const empty = document.getElementById('wf3DEmpty');
+        if (empty) empty.style.display = 'none';
       } else {
         selected.forEach(url => {
           const div = document.createElement('div');
@@ -3548,6 +3556,7 @@
         description: document.getElementById('wfDesc').value,
         images: [...document.querySelectorAll('#wfImagesPreview img')].map(img => img.src),
         moreImages: [...document.querySelectorAll('#wfMoreImagesPreview img')].map(img => img.src),
+        image3D: document.querySelector('#wf3DPreview img')?.src || '',
         socialLinks,
         relatedProjects: selectedProjectIds,
         relatedEvents: selectedEventIds,
