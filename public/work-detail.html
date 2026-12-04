@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -308,7 +308,7 @@
 
       const W = 1080, H = 1350;
       const CARD_X = 40, CARD_Y = 40, CARD_W = W - 80, CARD_H = H - 80;
-      const IMG_X = CARD_X + 26, IMG_Y = CARD_Y + 74, IMG_W = CARD_W - 52, IMG_H = 720;
+      const IMG_X = CARD_X + 26, IMG_Y = CARD_Y + 74, IMG_W = CARD_W - 52, IMG_H = 780;
       const INFO_X = CARD_X + 26, INFO_W = CARD_W - 52;
       const statusText = (typeof STATUS_LABELS !== 'undefined' && STATUS_LABELS[work.status]) || '';
       const priceText = typeof formatPriceLabel === 'function' ? formatPriceLabel(work.price) : (work.price || '无料');
@@ -367,7 +367,15 @@
       ctx.clip();
       const img = await shareLoadImg((work.images || [])[0] || '');
       if (img && img.width) {
-        // contain inside the stage so product art is not cropped
+        // soft blurred backdrop, then contain the artwork so it is never cropped
+        const coverRatio = Math.max(IMG_W / img.width, IMG_H / img.height);
+        ctx.save();
+        ctx.globalAlpha = 0.24;
+        ctx.filter = 'blur(26px)';
+        ctx.drawImage(img, IMG_X + (IMG_W - img.width * coverRatio) / 2, IMG_Y + (IMG_H - img.height * coverRatio) / 2, img.width * coverRatio, img.height * coverRatio);
+        ctx.restore();
+        ctx.fillStyle = 'rgba(255,253,249,.52)';
+        ctx.fillRect(IMG_X, IMG_Y, IMG_W, IMG_H);
         const ratio = Math.min(IMG_W / img.width, IMG_H / img.height);
         const dw = img.width * ratio, dh = img.height * ratio;
         ctx.drawImage(img, IMG_X + (IMG_W - dw) / 2, IMG_Y + (IMG_H - dh) / 2, dw, dh);
