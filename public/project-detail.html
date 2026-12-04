@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -36,7 +36,26 @@
     #projectDetail .detail-page{padding-top:23px}
     @media(max-width:980px){#projectDetail .ev-hero,#projectDetail .ev-hero.has-cover{min-height:390px}#projectDetail .ev-hero h1{font-size:38px}#projectDetail .detail-content{grid-template-columns:1fr}}
     @media(max-width:700px){#projectDetail .ev-hero,#projectDetail .ev-hero.has-cover{aspect-ratio:auto;min-height:340px;border-radius:9px}#projectDetail .ev-hero-body{padding:18px 17px 18px}#projectDetail .ev-hero h1{font-size:30px;line-height:1.35}#projectDetail .ev-hero-share{display:none}#projectDetail .detail-main > h3{font-size:16px!important}#projectDetail .project-description{font-size:12.5px;line-height:1.95}}
-  </style>
+    /* 企划招募条 */
+    #projectDetail .prc{position:relative;border:1px solid rgba(217,79,92,.22);border-radius:11px;background:linear-gradient(105deg,rgba(217,79,92,.075),rgba(217,79,92,.018) 58%,rgba(217,180,124,.075));padding:15px 17px;display:grid;grid-template-columns:156px minmax(0,1fr) 174px;gap:16px;align-items:center;overflow:hidden;margin-bottom:22px}
+    #projectDetail .prc:before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+    #projectDetail .prc-kicker{font-size:7.5px;letter-spacing:.18em;color:var(--accent);font-weight:700;margin-bottom:2px}
+    #projectDetail .prc-head h3{font:600 20px/1.3 var(--serif);margin:0;color:var(--ink)}
+    #projectDetail .prc-head p{font-size:8.5px;color:var(--haze);margin:2px 0 0}
+    #projectDetail .prc-jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    #projectDetail .prc-job{position:relative;min-height:67px;background:rgba(255,252,247,.82);border:1px solid rgba(217,79,92,.16);border-radius:8px;padding:9px 10px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+    #projectDetail .prc-num{font:600 8px var(--sans);letter-spacing:.08em;color:rgba(217,79,92,.55)}
+    #projectDetail .prc-job b{font:600 14px/1.3 var(--serif);display:block;margin:1px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #projectDetail .prc-status{font-size:7.5px;color:var(--accent);display:flex;align-items:center;gap:4px}
+    #projectDetail .prc-status:before{content:'';width:4px;height:4px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px rgba(217,79,92,.12)}
+    #projectDetail .prc-action{border-left:1px dashed rgba(217,79,92,.23);padding-left:14px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+    #projectDetail .prc-action span{font-size:8px;color:var(--haze)}
+    #projectDetail .prc-action b{font-size:10px;color:var(--ink);font-weight:500;word-break:break-all}
+    #projectDetail .prc-cta{height:28px;border-radius:999px;background:var(--accent);color:#fff;display:inline-flex;align-items:center;gap:6px;padding:0 11px;font-size:9px;font-weight:600;margin-top:3px}
+    #projectDetail .prc-note{grid-column:1/-1;border-top:1px dashed rgba(217,79,92,.18);padding-top:9px;font-size:9px;line-height:1.8;color:var(--haze);white-space:pre-wrap}
+    #projectDetail .prc-empty{font-size:9px;color:var(--haze);padding:7px 0}
+    @media(max-width:980px){#projectDetail .prc{grid-template-columns:140px minmax(0,1fr)}#projectDetail .prc-action{grid-column:1/-1;border-left:0;border-top:1px dashed rgba(217,79,92,.2);padding:9px 0 0;flex-direction:row;align-items:center;gap:8px}#projectDetail .prc-action span{display:none}#projectDetail .prc-cta{margin:0 0 0 auto}}
+    @media(max-width:700px){#projectDetail .prc{padding:14px;grid-template-columns:1fr;gap:11px}#projectDetail .prc-jobs{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#projectDetail .prc-job{min-height:62px;padding:8px}#projectDetail .prc-job b{font-size:12px}#projectDetail .prc-action{flex-direction:row;align-items:center;border-top:1px dashed rgba(217,79,92,.2);padding-top:10px}#projectDetail .prc-action b{font-size:9px}#projectDetail .prc-cta{margin-left:auto;height:27px;font-size:8.5px}}  </style>
 </head>
 <body>
   <nav class="navbar" id="navbar"></nav>
@@ -134,15 +153,15 @@
             <div class="detail-main">
               ${project.recruiting ? (() => {
                 const jobs = (project.recruitJobs || []).filter(j => j && j.title);
-                const chips = jobs.map(j =>
-                  `<span style="display:inline-block;font-size:0.72rem;border:1px solid rgba(217,79,92,.35);background:rgba(217,79,92,.06);border-radius:999px;padding:2px 8px;margin:0 4px 4px 0;white-space:nowrap;"><b style="color:var(--accent);font-weight:700;">${escapeHtml(j.title)}</b>${(j.count || 1) > 1 ? ' ×' + j.count : ''}</span>`
-                ).join('');
+                const openings = jobs.reduce((sum, j) => sum + (Number(j.count) > 1 ? Number(j.count) : 1), 0);
+                const qqGroup = project.socialLinks && project.socialLinks.qqGroup ? String(project.socialLinks.qqGroup) : '';
+                const jobCards = jobs.map((j, i) => `<div class="prc-job"><span class="prc-num">${String(i + 1).padStart(2, '0')}</span><b>${escapeHtml(j.title)}</b><span class="prc-status">招募中${Number(j.count) > 1 ? ' ×' + Number(j.count) : ''}</span></div>`).join('');
                 return `
-                <div class="project-recruit">
-                  <div class="project-recruit-title">招人中</div>
-                  ${chips ? `<div>${chips}</div>` : '<div style="font-size:0.8rem;color:var(--haze);margin-bottom:0.25rem;">欢迎报名</div>'}
-                  ${project.recruitNote ? `<p style="margin:0.55rem 0 0;font-size:0.85rem;line-height:1.6;color:var(--ink);">${nl2br(project.recruitNote)}</p>` : ''}
-                  <a class="project-join" href="#projectContact">联系企划组 →</a>
+                <div class="prc">
+                  <div class="prc-head"><div class="prc-kicker">OPEN CALL</div><h3>正在招募</h3><p><b>${jobs.length}</b> 个角色开放中${openings > jobs.length ? ` · ${openings} 个名额` : ''}</p></div>
+                  ${jobs.length ? `<div class="prc-jobs">${jobCards}</div>` : '<div class="prc-empty">欢迎报名，请联系企划组。</div>'}
+                  <div class="prc-action"><span>报名与咨询</span>${qqGroup ? `<b>QQ群 ${escapeHtml(qqGroup)}</b>` : ''}<a class="prc-cta" href="#projectContact">联系企划组 <span>→</span></a></div>
+                  ${project.recruitNote ? `<div class="prc-note">${nl2br(project.recruitNote)}</div>` : ''}
                 </div>`;
               })() : ''}
 
