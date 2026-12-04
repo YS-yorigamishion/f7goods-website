@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -5777,8 +5777,6 @@
           const added = [...next].filter(id => !before.has(id));
           window._authorSeriesSelectedWorkIds = next;
           renderAuthorSeriesSelectedWorks();
-          const addedTags = addWorkTagsToTagBox(added, 'authorSeriesTagsBox', window._authorSeriesAvailableWorks || []);
-          if (addedTags) showToast(`已自动填入 ${addedTags} 个作品标签`, 'success');
         }
       });
     }
@@ -5815,11 +5813,10 @@
             <div class="form-row"><div class="form-group"><label>系列状态</label><select class="form-input" id="authorSeriesStatus">${Object.entries(PROJECT_STATUS_LABELS).map(([k, v]) => `<option value="${k}" ${seriesStatus === k ? 'selected' : ''}>${k === 'zhaomuzhong' ? '开团中' : v}</option>`).join('')}</select></div><div class="form-group"><label>分类</label><select class="form-input" id="authorSeriesCategory"><option value="">未分类</option>${Object.entries(PROJECT_CATEGORIES || {}).map(([k, v]) => `<option value="${k}" ${series?.category === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div></div>
             <div class="form-row"><div class="form-group"><label>开始日期</label><input type="date" class="form-input" id="authorSeriesStart" value="${series?.startDate || ''}"></div><div class="form-group"><label>结束日期</label><input type="date" class="form-input" id="authorSeriesEnd" value="${series?.endDate || ''}"></div></div>
             <div class="form-group"><label>系列简介</label><textarea class="form-input" id="authorSeriesDesc" style="min-height:120px;">${escapeHtml(series?.description || '')}</textarea></div>` },
-          { key: 'works', html: `<div class="ab-panel-head"><div><h4>系列作品 <span>WORKS</span></h4><p>选择要归入这个系列的周边</p></div><button type="button" class="btn-sm btn-primary" onclick="openAuthorSeriesWorkPicker('${series?.id || ''}')">+ 选择作品</button></div>
+          { key: 'works', html: `<div class="ab-panel-head"><div><h4>系列作品 <span>WORKS</span></h4><p>选择要归入这个系列的周边；系列标签会自动汇总所选作品的标签</p></div><button type="button" class="btn-sm btn-primary" onclick="openAuthorSeriesWorkPicker('${series?.id || ''}')">+ 选择作品</button></div>
             <div id="authorSeriesSelectedWorks" class="author-series-selected-works"></div>` },
           { key: 'display', html: `<div class="ab-panel-head"><div><h4>展示设置 <span>DISPLAY</span></h4><p>控制系列在作者主页的呈现方式</p></div></div>
             <div class="form-group"><label>系列封面</label><input type="hidden" id="authorSeriesCover" value="${series?.cover ? escapeHtml(series.cover) : ''}"><div id="authorSeriesCoverPreview" class="author-series-cover-preview">${series?.cover ? `<img src="${escapeHtml(imgUrl(series.cover, 240))}" alt="">` : '<span>未设置封面</span>'}</div><div class="ae-pick-actions"><button type="button" class="btn-sm btn-edit" onclick="openAuthorImageLib('authorSeriesCoverPreview', true)">从图片库选择</button><button type="button" class="btn-sm" onclick="document.getElementById('authorSeriesCover').value='';document.getElementById('authorSeriesCoverPreview').innerHTML='<span>未设置封面</span>'">清除</button></div><div class="tag-chip-hint">建议 16:9 或 3:2，展示在系列卡片和详情页顶部。</div></div>
-            <div class="form-group"><label>标签</label><div class="tag-chip-box" id="authorSeriesTagsBox" data-for="authorSeriesTags"></div><input type="hidden" id="authorSeriesTags" value="${(series?.tags || []).map(t => String(t).replace(/"/g,'&quot;')).join(', ')}"><div class="tag-chip-hint">输入后回车或逗号添加，退格删除上一个；中英文逗号、顿号均可</div>${renderCommonTagsHtml(works, 'authorSeriesTagsBox')}</div>
             <div class="form-group"><label>参与方式 / 联系方式</label><textarea class="form-input" id="authorSeriesContact" style="min-height:90px;">${escapeHtml(series?.contactInfo || '')}</textarea></div>
             <label class="ae-check-line"><input type="checkbox" id="authorSeriesVisible" ${series?.visible === false ? '' : 'checked'}> 在作者主页显示这个系列</label>` }
         ],
@@ -6085,11 +6082,10 @@
       const category = document.getElementById('authorSeriesCategory')?.value || '';
       const startDate = document.getElementById('authorSeriesStart')?.value || '';
       const endDate = document.getElementById('authorSeriesEnd')?.value || '';
-      const tags = getTagChipValues('authorSeriesTags');
       const description = document.getElementById('authorSeriesDesc')?.value || '';
       const contactInfo = document.getElementById('authorSeriesContact')?.value || '';
       const workIds = [...(window._authorSeriesSelectedWorkIds || [])].map(String);
-      const body = { name, cover, visible, status, category, startDate, endDate, tags, description, contactInfo, workIds };
+      const body = { name, cover, visible, status, category, startDate, endDate, description, contactInfo, workIds };
       try {
         const result = id
           ? await authorAPI('PUT', `/api/author/series/${id}`, body)

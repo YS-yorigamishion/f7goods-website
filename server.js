@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const multer = require('multer');
@@ -1280,6 +1280,21 @@ function normalizeSeriesStatus(value) {
   return valid.has('zhaomuzhong') ? 'zhaomuzhong' : [...valid][0] || 'zhaomuzhong';
 }
 
+function collectSeriesTags(workIds, worksList) {
+  const wanted = new Set((Array.isArray(workIds) ? workIds : []).map(String));
+  const tags = [];
+  const seen = new Set();
+  (worksList || []).forEach(w => {
+    if (!wanted.has(String(w.id))) return;
+    (Array.isArray(w.tags) ? w.tags : []).forEach(tag => {
+      const value = String(tag || '').trim();
+      if (!value || seen.has(value) || tags.length >= 12) return;
+      seen.add(value);
+      tags.push(value);
+    });
+  });
+  return tags;
+}
 function authorSeriesWorks(circleId, workIds) {
   const works = readJSON('works.json').filter(w => (w.circles || []).includes(circleId));
   if (!Array.isArray(workIds) || !workIds.length) return [];
@@ -1310,7 +1325,7 @@ app.post('/api/author/series', authorAuthMiddleware, async (req, res) => {
     category: String(req.body.category || '').slice(0, 80),
     startDate: String(req.body.startDate || '').slice(0, 20),
     endDate: String(req.body.endDate || '').slice(0, 20),
-    tags: Array.isArray(req.body.tags) ? req.body.tags.map(t => String(t).slice(0, 30)).filter(Boolean).slice(0, 12) : [],
+    tags: collectSeriesTags(workIds, ownWorks),
     description: String(req.body.description || '').slice(0, 5000),
     contactInfo: String(req.body.contactInfo || '').slice(0, 2000),
     workIds,
@@ -1333,7 +1348,8 @@ app.put('/api/author/series/:id', authorAuthMiddleware, async (req, res) => {
   if (index === -1) return res.status(404).json({ error: '系列未找到' });
   const name = String(req.body.name ?? series[index].name).trim().slice(0, 80);
   if (!name) return res.status(400).json({ error: '请填写系列名称' });
-  const ownIds = new Set(readJSON('works.json').filter(w => (w.circles || []).includes(circleId)).map(w => String(w.id)));
+  const ownWorks = readJSON('works.json').filter(w => (w.circles || []).includes(circleId));
+  const ownIds = new Set(ownWorks.map(w => String(w.id)));
   const workIds = [...new Set((Array.isArray(req.body.workIds) ? req.body.workIds : series[index].workIds || []).map(String).filter(id => ownIds.has(id)))];
   series[index] = {
     ...series[index],
@@ -1342,7 +1358,7 @@ app.put('/api/author/series/:id', authorAuthMiddleware, async (req, res) => {
     category: req.body.category !== undefined ? String(req.body.category || '').slice(0, 80) : series[index].category,
     startDate: req.body.startDate !== undefined ? String(req.body.startDate || '').slice(0, 20) : series[index].startDate,
     endDate: req.body.endDate !== undefined ? String(req.body.endDate || '').slice(0, 20) : series[index].endDate,
-    tags: req.body.tags !== undefined && Array.isArray(req.body.tags) ? req.body.tags.map(t => String(t).slice(0, 30)).filter(Boolean).slice(0, 12) : series[index].tags,
+    tags: collectSeriesTags(workIds, ownWorks),
     description: req.body.description !== undefined ? String(req.body.description || '').slice(0, 5000) : series[index].description,
     contactInfo: req.body.contactInfo !== undefined ? String(req.body.contactInfo || '').slice(0, 2000) : series[index].contactInfo,
     workIds,
@@ -1450,7 +1466,7 @@ app.put('/api/admin/series/:id', authMiddleware, async (req, res) => {
     category: req.body.category !== undefined ? String(req.body.category || '').slice(0, 80) : series[index].category,
     startDate: req.body.startDate !== undefined ? String(req.body.startDate || '').slice(0, 20) : series[index].startDate,
     endDate: req.body.endDate !== undefined ? String(req.body.endDate || '').slice(0, 20) : series[index].endDate,
-    tags: req.body.tags !== undefined && Array.isArray(req.body.tags) ? req.body.tags.map(t => String(t).slice(0, 30)).filter(Boolean).slice(0, 12) : series[index].tags,
+    tags: collectSeriesTags(workIds, works),
     description: req.body.description !== undefined ? String(req.body.description || '').slice(0, 5000) : series[index].description,
     contactInfo: req.body.contactInfo !== undefined ? String(req.body.contactInfo || '').slice(0, 2000) : series[index].contactInfo,
     status: req.body.status !== undefined

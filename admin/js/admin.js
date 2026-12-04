@@ -3276,7 +3276,7 @@ function openAdminSeriesModal(id) {
       <div class="form-group"><label>开始日期</label><input type="date" class="form-input" id="adminSeriesStart" value="${escAttr(s.startDate || '')}"></div>
       <div class="form-group"><label>结束日期</label><input type="date" class="form-input" id="adminSeriesEnd" value="${escAttr(s.endDate || '')}"></div>
     </div>
-    <div class="form-group"><label>标签（逗号分隔）</label><input class="form-input" id="adminSeriesTags" value="${escAttr((s.tags || []).join(', '))}"></div>
+    <div class="tag-chip-hint" style="margin:-2px 0 10px;">系列标签由包含作品的标签自动汇总，无需手动填写。</div>
     <div class="form-group"><label>系列简介</label><textarea class="form-input" id="adminSeriesDesc" style="min-height:90px;">${escText(s.description || '')}</textarea></div>
     <div class="form-group"><label>参与方式 / 联系方式</label><textarea class="form-input" id="adminSeriesContact" style="min-height:70px;">${escText(s.contactInfo || '')}</textarea></div>
     <label class="feature-switch"><input type="checkbox" id="adminSeriesVisible" ${s.visible === false ? '' : 'checked'}><span><b>在作者主页显示</b><small>关闭后作者主页和企划系列周边不显示</small></span></label>
@@ -3299,7 +3299,6 @@ function openAdminSeriesModal(id) {
       category: document.getElementById('adminSeriesCategory').value,
       startDate: document.getElementById('adminSeriesStart').value,
       endDate: document.getElementById('adminSeriesEnd').value,
-      tags: document.getElementById('adminSeriesTags').value.split(',').map(t => t.trim()).filter(Boolean),
       description: document.getElementById('adminSeriesDesc').value,
       contactInfo: document.getElementById('adminSeriesContact').value,
       visible: document.getElementById('adminSeriesVisible').checked,
