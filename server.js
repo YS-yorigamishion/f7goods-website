@@ -932,7 +932,7 @@ async function clearEditLogImageUrl(imageUrl) {
 }
 
 // Author notifications system
-async function addAuthorNotification(circleId, type, title, message, rejectReason) {
+async function addAuthorNotification(circleId, type, title, message, rejectReason, itemId, status) {
   let notifications = [];
   try { notifications = readJSON('author-notifications.json'); } catch {}
   if (!Array.isArray(notifications)) notifications = [];
@@ -940,6 +940,8 @@ async function addAuthorNotification(circleId, type, title, message, rejectReaso
     id: 'notif' + Date.now(),
     circleId,
     type, // 'work', 'event', 'project', 'update'
+    itemId: itemId || '',
+    status: status || '',
     title,
     message,
     rejectReason: rejectReason || '',
@@ -1142,6 +1144,72 @@ app.get('/api/author/profile', authorAuthMiddleware, (req, res) => {
   // Return safe fields only
   const { passwordHash, ...safe } = circle;
   res.json(safe);
+});
+
+// Author analytics: pageviews are tracked per work on the public work detail page.
+app.get('/api/author/analytics', authorAuthMiddleware, (req, res) => {
+  const range = [7, 30, 90].includes(Number(req.query.range)) ? Number(req.query.range) : 30;
+  const circles = readJSON('circles.json');
+  const circle = circles.find(c => c.id === req.author.circleId);
+  if (!circle) return res.status(404).json({ error: '作者未找到' });
+
+  const works = (readJSON('works.json') || []).filter(w => (w.circles || []).includes(circle.id));
+  const workIds = new Set(works.map(w => String(w.id)));
+  const itemViews = (pageviews.items && pageviews.items.works) || {};
+  const dates = Array.from({ length: range }, (_, i) => getChinaDateDaysAgo(range - 1 - i));
+  const previousDates = Array.from({ length: range }, (_, i) => getChinaDateDaysAgo((range * 2) - 1 - i));
+  const daily = dates.map(date => ({ date, views: 0 }));
+  const dailyMap = Object.fromEntries(daily.map(item => [item.date, item]));
+  const rangeSet = new Set(dates);
+  const previousSet = new Set(previousDates);
+
+  let totalViews = 0;
+  let rangeViews = 0;
+  let previousViews = 0;
+  Object.entries(itemViews).forEach(([workId, byDate]) => {
+    if (!workIds.has(String(workId)) || !byDate) return;
+    Object.entries(byDate).forEach(([date, count]) => {
+      const n = Number(count) || 0;
+      totalViews += n;
+      if (rangeSet.has(date)) {
+        rangeViews += n;
+        if (dailyMap[date]) dailyMap[date].views += n;
+      }
+      if (previousSet.has(date)) previousViews += n;
+    });
+  });
+
+  const topWorks = works.map(work => {
+    const byDate = itemViews[work.id] || {};
+    let views = 0;
+    Object.entries(byDate).forEach(([date, count]) => {
+      if (rangeSet.has(date)) views += Number(count) || 0;
+    });
+    return {
+      id: work.id,
+      title: work.title || '未命名作品',
+      approvalStatus: work.approvalStatus || 'approved',
+      views,
+      likes: Number(work.likes) || 0,
+      wants: Number(work.wants) || 0
+    };
+  }).sort((a, b) => b.views - a.views || b.likes - a.likes).slice(0, 5);
+
+  res.json({
+    range,
+    totals: {
+      works: works.length,
+      likes: works.reduce((sum, w) => sum + (Number(w.likes) || 0), 0),
+      wants: works.reduce((sum, w) => sum + (Number(w.wants) || 0), 0),
+      followers: Number(circle.follows) || 0,
+      views: totalViews,
+      rangeViews,
+      previousViews
+    },
+    daily,
+    topWorks,
+    updatedAt: new Date().toISOString()
+  });
 });
 
 // Get other author profiles that a group can add as members.
@@ -1557,7 +1625,12 @@ app.post('/api/author/change-password', authorAuthMiddleware, rateLimitMiddlewar
   circles[index].passwordHash = await bcrypt.hash(newPassword, 10);
   circles[index].tokenVersion = (Number(circles[index].tokenVersion) || 1) + 1;
   await writeJSON('circles.json', circles);
-  res.json({ success: true });
+  const token = jwt.sign(
+    { circleId: circles[index].id, role: 'author', ver: circles[index].tokenVersion },
+    JWT_SECRET,
+    { expiresIn: '12h' }
+  );
+  res.json({ success: true, token, message: '密码已修改，其他设备需重新登录' });
 });
 
 // Author: refresh token
@@ -3474,14 +3547,14 @@ async function runBatchApproval(typeKey, action, ids, reason) {
       delete item.rejectReason;
       logEdit('管理员', `批准${conf.label}`, item.title || id, '');
       if (item.submittedBy) {
-        await addAuthorNotification(item.submittedBy, conf.notifType, item.title, '已通过审核');
+        await addAuthorNotification(item.submittedBy, conf.notifType, item.title, '已通过审核', '', item.id, 'approved');
       }
     } else {
       item.approvalStatus = 'rejected';
       if (reasonText) item.rejectReason = reasonText;
       logEdit('管理员', `拒绝${conf.label}`, item.title || id, reasonText);
       if (item.submittedBy) {
-        await addAuthorNotification(item.submittedBy, conf.notifType, item.title, '未通过审核', reasonText);
+        await addAuthorNotification(item.submittedBy, conf.notifType, item.title, '未通过审核', reasonText, item.id, 'rejected');
       }
     }
     processed += 1;
@@ -5262,7 +5335,7 @@ app.post('/api/admin/works/:id/approve', authMiddleware, async (req, res) => {
   logEdit('管理员', '批准作品', work.title || req.params.id, '');
   // Notify author
   if (work.submittedBy) {
-    await addAuthorNotification(work.submittedBy, 'work', work.title, '已通过审核');
+    await addAuthorNotification(work.submittedBy, 'work', work.title, '已通过审核', '', work.id, 'approved');
   }
   res.json({ success: true });
 });
@@ -5279,7 +5352,7 @@ app.post('/api/admin/works/:id/reject', authMiddleware, async (req, res) => {
   await writeJSON('works.json', works);
   logEdit('管理员', '拒绝作品', work.title || req.params.id, req.body.reason || '');
   if (work.submittedBy) {
-    await addAuthorNotification(work.submittedBy, 'work', work.title, '未通过审核', req.body.reason);
+    await addAuthorNotification(work.submittedBy, 'work', work.title, '未通过审核', req.body.reason, work.id, 'rejected');
   }
   res.json({ success: true });
 });
@@ -5460,7 +5533,7 @@ app.post('/api/admin/events/:id/approve', authMiddleware, async (req, res) => {
   logEdit('管理员', '批准活动', events[index].title || req.params.id, '');
   // Notify author
   if (events[index].submittedBy) {
-    addAuthorNotification(events[index].submittedBy, 'event', events[index].title, '已通过审核');
+    addAuthorNotification(events[index].submittedBy, 'event', events[index].title, '已通过审核', '', events[index].id, 'approved');
   }
   res.json({ success: true });
 });
@@ -5479,7 +5552,7 @@ app.post('/api/admin/events/:id/reject', authMiddleware, async (req, res) => {
   logEdit('管理员', '拒绝活动', events[index].title || req.params.id, req.body.reason || '');
   // Notify author
   if (events[index].submittedBy) {
-    addAuthorNotification(events[index].submittedBy, 'event', events[index].title, '未通过审核', req.body.reason);
+    addAuthorNotification(events[index].submittedBy, 'event', events[index].title, '未通过审核', req.body.reason, events[index].id, 'rejected');
   }
   res.json({ success: true });
 });
@@ -5495,7 +5568,7 @@ app.post('/api/admin/projects/:id/approve', authMiddleware, async (req, res) => 
   logEdit('管理员', '批准企划', projects[index].title || req.params.id, '');
   // Notify author
   if (projects[index].submittedBy) {
-    addAuthorNotification(projects[index].submittedBy, 'project', projects[index].title, '已通过审核');
+    addAuthorNotification(projects[index].submittedBy, 'project', projects[index].title, '已通过审核', '', projects[index].id, 'approved');
   }
   res.json({ success: true });
 });
@@ -5511,7 +5584,7 @@ app.post('/api/admin/projects/:id/reject', authMiddleware, async (req, res) => {
   logEdit('管理员', '拒绝企划', projects[index].title || req.params.id, req.body.reason || '');
   // Notify author
   if (projects[index].submittedBy) {
-    addAuthorNotification(projects[index].submittedBy, 'project', projects[index].title, '未通过审核', req.body.reason);
+    addAuthorNotification(projects[index].submittedBy, 'project', projects[index].title, '未通过审核', req.body.reason, projects[index].id, 'rejected');
   }
   res.json({ success: true });
 });
@@ -5527,7 +5600,7 @@ app.post('/api/admin/updates/:id/approve', authMiddleware, async (req, res) => {
   logEdit('管理员', '批准动态', updates[index].title || req.params.id, '');
   // Notify author
   if (updates[index].submittedBy) {
-    addAuthorNotification(updates[index].submittedBy, 'update', updates[index].title, '已通过审核');
+    addAuthorNotification(updates[index].submittedBy, 'update', updates[index].title, '已通过审核', '', updates[index].id, 'approved');
   }
   res.json({ success: true });
 });
@@ -5543,7 +5616,7 @@ app.post('/api/admin/updates/:id/reject', authMiddleware, async (req, res) => {
   logEdit('管理员', '拒绝动态', updates[index].title || req.params.id, req.body.reason || '');
   // Notify author
   if (updates[index].submittedBy) {
-    addAuthorNotification(updates[index].submittedBy, 'update', updates[index].title, '未通过审核', req.body.reason);
+    addAuthorNotification(updates[index].submittedBy, 'update', updates[index].title, '未通过审核', req.body.reason, updates[index].id, 'rejected');
   }
   res.json({ success: true });
 });
