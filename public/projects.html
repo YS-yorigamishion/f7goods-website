@@ -265,7 +265,7 @@
     function seriesCardHtml(s) {
       const owner = allCircles.find(c => c.id === s.circleId);
       const cover = s.cover || s.works?.[0]?.images?.[0] || '';
-      const statusLabel = (s.status || 'zhaomuzhong') === 'zhaomuzhong' ? '正常开团' : (PROJECT_STATUS_LABELS[s.status] || '正常开团');
+      const statusLabel = (s.status || 'zhaomuzhong') === 'zhaomuzhong' ? '开团中' : (PROJECT_STATUS_LABELS[s.status] || '开团中');
       const count = (s.works || []).length;
       return `<a class="prjx-series" href="/series-detail.html?id=${encodeURIComponent(s.id)}">
         <div class="prjx-series-img">

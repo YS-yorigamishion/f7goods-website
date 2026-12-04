@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -5638,7 +5638,7 @@
           const cover = s.cover || s.works?.[0]?.images?.[0] || '';
           return `<label class="awb-series-item"><input type="checkbox" ${s.visible !== false ? 'checked' : ''} onchange="toggleAuthorSeriesVisible('${s.id}',this.checked)">
             <div class="awb-series-cover">${cover ? `<img src="${escapeHtml(imgUrl(cover, 160))}" alt="">` : '<span>系列</span>'}</div>
-            <div class="awb-series-info"><b>${escapeHtml(s.name)}</b><small>${escapeHtml(s.status === 'zhaomuzhong' ? '正常开团' : (PROJECT_STATUS_LABELS[s.status] || '进行中'))} · ${(s.works || []).length} 件</small></div>
+            <div class="awb-series-info"><b>${escapeHtml(s.name)}</b><small>${escapeHtml(s.status === 'zhaomuzhong' ? '开团中' : (PROJECT_STATUS_LABELS[s.status] || '进行中'))} · ${(s.works || []).length} 件</small></div>
           </label>`;
         }).join('')}</div>` : '<p class="author-featured-hint">还没有作品系列，请先在左侧「系列周边」中创建。</p>'}
         <div id="authorSeriesPickerPanel" class="author-series-picker" hidden>
@@ -5812,7 +5812,7 @@
         panels: [
           { key: 'basic', html: `<div class="ab-panel-head"><div><h4>基本信息 <span>BASIC</span></h4><p>系列的公开名称、状态和介绍</p></div></div>
             <div class="form-group"><label>系列名称</label><input class="form-input" id="authorSeriesName" value="${series ? escapeHtml(series.name) : ''}" placeholder="如：2026 新春套组"></div>
-            <div class="form-row"><div class="form-group"><label>系列状态</label><select class="form-input" id="authorSeriesStatus">${Object.entries(PROJECT_STATUS_LABELS).map(([k, v]) => `<option value="${k}" ${seriesStatus === k ? 'selected' : ''}>${k === 'zhaomuzhong' ? '正常开团' : v}</option>`).join('')}</select></div><div class="form-group"><label>分类</label><select class="form-input" id="authorSeriesCategory"><option value="">未分类</option>${Object.entries(PROJECT_CATEGORIES || {}).map(([k, v]) => `<option value="${k}" ${series?.category === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div></div>
+            <div class="form-row"><div class="form-group"><label>系列状态</label><select class="form-input" id="authorSeriesStatus">${Object.entries(PROJECT_STATUS_LABELS).map(([k, v]) => `<option value="${k}" ${seriesStatus === k ? 'selected' : ''}>${k === 'zhaomuzhong' ? '开团中' : v}</option>`).join('')}</select></div><div class="form-group"><label>分类</label><select class="form-input" id="authorSeriesCategory"><option value="">未分类</option>${Object.entries(PROJECT_CATEGORIES || {}).map(([k, v]) => `<option value="${k}" ${series?.category === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div></div>
             <div class="form-row"><div class="form-group"><label>开始日期</label><input type="date" class="form-input" id="authorSeriesStart" value="${series?.startDate || ''}"></div><div class="form-group"><label>结束日期</label><input type="date" class="form-input" id="authorSeriesEnd" value="${series?.endDate || ''}"></div></div>
             <div class="form-group"><label>系列简介</label><textarea class="form-input" id="authorSeriesDesc" style="min-height:120px;">${escapeHtml(series?.description || '')}</textarea></div>` },
           { key: 'works', html: `<div class="ab-panel-head"><div><h4>系列作品 <span>WORKS</span></h4><p>选择要归入这个系列的周边</p></div><button type="button" class="btn-sm btn-primary" onclick="openAuthorSeriesWorkPicker('${series?.id || ''}')">+ 选择作品</button></div>

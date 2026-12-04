@@ -218,7 +218,7 @@
   }
   function seriesCardHtml(s) {
     const cover = s.cover || s.works?.[0]?.images?.[0] || '';
-    const statusLabel = (s.status || 'zhaomuzhong') === 'zhaomuzhong' ? '正常开团' : (PROJECT_STATUS_LABELS[s.status] || '正常开团');
+    const statusLabel = (s.status || 'zhaomuzhong') === 'zhaomuzhong' ? '开团中' : (PROJECT_STATUS_LABELS[s.status] || '开团中');
     const count = (s.works || []).length;
     return `<a class="prjx-series" href="/series-detail.html?id=${encodeURIComponent(s.id)}"><div class="prjx-series-img">${cover ? `<img src="${escapeHtml(imgUrl(cover, 480))}" alt="${escapeHtml(s.name)}" loading="lazy">` : `<span class="prjx-project-initial">${escapeHtml((s.name || '?').slice(0, 2))}</span>`}<span class="prjx-statusbadge">${escapeHtml(statusLabel)}</span></div><div class="prjx-series-body"><h3>${escapeHtml(s.name)}</h3><div class="prjx-series-meta">系列周边 · ${count} 件作品</div><div class="prjx-series-foot"><span>${count} 件作品</span><span class="go">查看系列 →</span></div></div></a>`;
   }

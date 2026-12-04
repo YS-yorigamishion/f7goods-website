@@ -890,7 +890,7 @@
           seriesStrip.innerHTML = recentSeries.map(s => {
             const owner = allCirclesList.find(c => c.id === s.circleId);
             const cover = s.cover || s.works?.[0]?.images?.[0] || '';
-            const statusLabel = s.status === 'zhaomuzhong' ? '正常开团' : ((typeof PROJECT_STATUS_LABELS !== 'undefined' && PROJECT_STATUS_LABELS[s.status]) || '正常开团');
+            const statusLabel = s.status === 'zhaomuzhong' ? '开团中' : ((typeof PROJECT_STATUS_LABELS !== 'undefined' && PROJECT_STATUS_LABELS[s.status]) || '开团中');
             return `<a class="card" href="/series-detail.html?id=${encodeURIComponent(s.id)}" style="text-decoration:none;color:inherit;">
               <div class="card-image">${cover ? `<img src="${escapeHtml(imgUrl(cover, 320))}" srcset="${escapeHtml(imgSrcset(cover))}" sizes="(max-width:768px) 50vw, 260px" alt="${escapeHtml(s.name)}" loading="lazy">` : '<span class="placeholder-icon">系列</span>'}</div>
               <div class="card-body">

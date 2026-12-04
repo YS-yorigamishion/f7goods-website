@@ -251,7 +251,7 @@ async function clearSeriesWishlist() {
       : '';
     document.title = `${s.name} — 系列周边 | f7goods`;
     document.querySelector('meta[name="description"]')?.setAttribute('content', `${s.name}，${s.owner?.name || ''} 的作品系列。`);
-    const platformStatus = s.status === 'zhaomuzhong' ? '正常开团' : ((typeof PROJECT_STATUS_LABELS !== 'undefined' && PROJECT_STATUS_LABELS[s.status]) || '正常开团');
+    const platformStatus = s.status === 'zhaomuzhong' ? '开团中' : ((typeof PROJECT_STATUS_LABELS !== 'undefined' && PROJECT_STATUS_LABELS[s.status]) || '开团中');
     const startText = s.startDate ? formatDate(s.startDate) : '待定';
     const updateText = s.updatedAt ? formatDate(s.updatedAt) : '';
     const catName = w => (typeof CATEGORIES !== 'undefined' && CATEGORIES[w.category]) || '';
@@ -264,7 +264,7 @@ async function clearSeriesWishlist() {
             <span class="sdx-cover-tag">系列周边</span>
           </div>
           <div class="sdx-info">
-            <div class="sdx-kicker">SERIES / 系列档案</div>
+            <div class="sdx-kicker">SERIES / 系列周边</div>
             <h1>${escapeHtml(s.name)}</h1>
             <div class="sdx-chips"><span class="sdx-chip hot">${escapeHtml(platformStatus)}</span>${catLabel ? `<span class="sdx-chip">${escapeHtml(catLabel)}</span>` : ''}</div>
             <div class="sdx-meta">
