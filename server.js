@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const multer = require('multer');
@@ -15,12 +15,14 @@ let NodeCache;
 try { NodeCache = require('node-cache'); } catch (e) { console.warn('node-cache not installed, caching disabled'); }
 
 // Cache setup
-const apiCache = NodeCache ? new NodeCache({ stdTTL: 60, checkperiod: 120 }) : null;
+const apiCache = NodeCache ? new NodeCache({ stdTTL: 60, checkperiod: 120, maxKeys: 500 }) : null;
 
 function cacheMiddleware(duration = 60) {
   return (req, res, next) => {
     if (!apiCache) return next();
-    const key = req.originalUrl;
+    if (Object.keys(req.query || {}).length) return next();
+    const key = req.path;
+    res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
     const cached = apiCache.get(key);
     if (cached) {
       return res.json(cached);
@@ -199,6 +201,7 @@ let mutationQueueTail = Promise.resolve();
 app.use((req, res, next) => {
   if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) return next();
   if (!req.path.startsWith('/api/')) return next();
+  if (/\/upload(\/|$)/.test(req.path)) return next();
   const previous = mutationQueueTail;
   let release;
   mutationQueueTail = new Promise((resolve) => { release = resolve; });
@@ -429,7 +432,9 @@ app.get('/img/:filename', async (req, res) => {
   const src = path.join(UPLOADS_DIR, name);
   if (!fs.existsSync(src)) return res.status(404).end();
   const ext = path.extname(name).toLowerCase();
-  const width = Math.min(Math.max(parseInt(req.query.w, 10) || 640, 32), 2400);
+  const requestedWidth = Math.min(Math.max(parseInt(req.query.w, 10) || 640, 32), 2400);
+  const widthSteps = [96, 160, 240, 320, 480, 640, 800, 1200, 1600];
+  const width = widthSteps.find(w => w >= requestedWidth) || 2400;
   if (!sharp || ['.gif', '.svg'].includes(ext)) {
     return res.sendFile(src);
   }
@@ -474,7 +479,8 @@ const storage = multer.diskStorage({
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
     const baseName = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9一-鿿\-_]/g, '_').substring(0, 60);
-    cb(null, `${Date.now()}-${baseName}${ext}`);
+    const suffix = crypto.randomBytes(5).toString('hex');
+    cb(null, `${Date.now()}-${suffix}-${baseName}${ext}`);
   }
 });
 const fileFilter = (req, file, cb) => {
@@ -490,7 +496,7 @@ const upload = multer({ storage, fileFilter, limits: { fileSize: 10 * 1024 * 102
 async function publishUploadedImage(tmpPath) {
   const name = path.basename(tmpPath);
   const dest = path.join(__dirname, 'uploads', name);
-  await fs.promises.copyFile(tmpPath, dest);
+  await fs.promises.copyFile(tmpPath, dest, fs.constants.COPYFILE_EXCL);
   await fs.promises.unlink(tmpPath).catch(() => {});
   return `/uploads/${name}`;
 }
@@ -742,7 +748,7 @@ function uploadRefOwners(filename, refs) {
 }
 
 // Edit log system
-async function logEdit(user, action, target, details, imageUrl, changes) {
+async function logEdit(user, action, target, details, imageUrl, changes, userId) {
   let log = [];
   try { log = readJSON('edit-log.json'); } catch {}
   if (!Array.isArray(log)) log = [];
@@ -750,6 +756,7 @@ async function logEdit(user, action, target, details, imageUrl, changes) {
     id: 'log' + Date.now(),
     time: new Date().toISOString(),
     user: user || '未知',
+    userId: userId || '',
     action: action || '',
     target: target || '',
     details: details || '',
@@ -980,6 +987,10 @@ function authMiddleware(req, res, next) {
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
     if (decoded.role !== 'admin') return res.status(403).json({ error: '权限不足' });
+    const admin = readJSON('admin.json');
+    if ((Number(decoded.ver) || 0) !== (Number(admin.tokenVersion) || 1)) {
+      return res.status(401).json({ error: '登录状态已失效，请重新登录' });
+    }
     req.user = decoded;
     next();
   } catch {
@@ -997,14 +1008,14 @@ app.post('/api/admin/login', rateLimitMiddleware, async (req, res) => {
   if (!okUser || !okPass) {
     return res.status(401).json({ error: '用户名或密码错误' });
   }
-  const token = jwt.sign({ username, role: 'admin' }, JWT_SECRET, { expiresIn: '12h' });
+  const token = jwt.sign({ username, role: 'admin', ver: Number(admin.tokenVersion) || 1 }, JWT_SECRET, { expiresIn: '12h' });
   res.json({ token });
 });
 
 // ===== Author Auth =====
 // Cache for circles.json used in auth (avoids disk read on every request)
 let circlesAuthCache = { data: null, ts: 0 };
-const CIRCLES_AUTH_TTL = 30000; // 30 seconds
+const CIRCLES_AUTH_TTL = 5000; // 5 seconds
 
 function getCirclesForAuth() {
   const now = Date.now();
@@ -1027,6 +1038,9 @@ function authorAuthMiddleware(req, res, next) {
     const circle = circles.find(c => c.id === decoded.circleId);
     if (!circle || (circle.authorStatus !== 'approved' && circle.authorStatus !== 'active')) {
       return res.status(403).json({ error: '账号已被禁用，请联系管理员', needReapply: true });
+    }
+    if ((Number(decoded.ver) || 0) !== (Number(circle.tokenVersion) || 1)) {
+      return res.status(401).json({ error: '登录状态已失效，请重新登录' });
     }
 
     // Support X-Act-As header for switching author identity
@@ -1108,7 +1122,7 @@ app.post('/api/author/login', rateLimitMiddleware, async (req, res) => {
     return res.status(403).json({ error: '账号已被禁用，请联系管理员' });
   }
 
-  const token = jwt.sign({ circleId: circle.id, role: 'author' }, JWT_SECRET, { expiresIn: '12h' });
+  const token = jwt.sign({ circleId: circle.id, role: 'author', ver: Number(circle.tokenVersion) || 1 }, JWT_SECRET, { expiresIn: '12h' });
   try {
     await mutateJSON('circles.json', list => {
       const target = list.find(c => c.id === circle.id);
@@ -1233,8 +1247,34 @@ app.put('/api/author/profile', authorAuthMiddleware, async (req, res) => {
     updates.featuredWorkIds = [...new Set(ids.map(String).filter(id => validIds.has(id)))].slice(0, 3);
   }
 
+  if (updates.name !== undefined) {
+    updates.name = String(updates.name || '').trim();
+    if (!updates.name) return res.status(400).json({ error: '作者名称不能为空' });
+    if (updates.name !== old.name && circles.some(c => c.id !== old.id && String(c.name || '').trim() === updates.name)) {
+      return res.status(400).json({ error: '该作者名称已被使用' });
+    }
+  }
+
   circles[index] = { ...circles[index], ...updates };
   await writeJSON('circles.json', circles);
+
+  if (updates.name && updates.name !== old.name) {
+    try {
+      let meta = readJSON('uploads-meta.json');
+      let changed = false;
+      Object.keys(meta || {}).forEach(file => {
+        const entry = meta[file];
+        if (entry && !entry.uploaderId && entry.uploader === old.name) {
+          entry.uploaderId = old.id;
+          entry.uploader = updates.name;
+          changed = true;
+        }
+      });
+      if (changed) await writeJSON('uploads-meta.json', meta);
+    } catch (e) {
+      console.error('[profile rename uploads meta]', e.message);
+    }
+  }
 
   // Log specific changes
   const changes = [];
@@ -1256,7 +1296,7 @@ app.put('/api/author/profile', authorAuthMiddleware, async (req, res) => {
   if (updates.platforms !== undefined) changes.push('更新了活跃平台');
   if (updates.commissionStatus !== undefined) changes.push(updates.commissionStatus === 'open' ? '开启了接稿' : '关闭了接稿');
   if (updates.commissionNote !== undefined) changes.push('更新了约稿说明');
-  logEdit(circles[index].name || '作者', '修改资料', '', changes.join('、') || '更新了资料');
+  logEdit(circles[index].name || '作者', '修改资料', '', changes.join('、') || '更新了资料', '', undefined, req.author.circleId);
 
   const { passwordHash, ...safe } = circles[index];
   res.json(safe);
@@ -1515,14 +1555,16 @@ app.post('/api/author/change-password', authorAuthMiddleware, rateLimitMiddlewar
   }
 
   circles[index].passwordHash = await bcrypt.hash(newPassword, 10);
+  circles[index].tokenVersion = (Number(circles[index].tokenVersion) || 1) + 1;
   await writeJSON('circles.json', circles);
   res.json({ success: true });
 });
 
 // Author: refresh token
 app.post('/api/author/refresh-token', authorAuthMiddleware, (req, res) => {
+  const currentCircle = readJSON('circles.json').find(c => c.id === req.author.circleId);
   const newToken = jwt.sign(
-    { circleId: req.author.circleId, role: 'author' },
+    { circleId: req.author.circleId, role: 'author', ver: Number(currentCircle?.tokenVersion) || 1 },
     JWT_SECRET,
     { expiresIn: '12h' }
   );
@@ -1710,7 +1752,7 @@ app.get('/api/author/history', authorAuthMiddleware, (req, res) => {
   try { log = readJSON('edit-log.json'); } catch {}
   if (!Array.isArray(log)) log = [];
 
-  const authorLog = log.filter(entry => entry.user === circle.name);
+  const authorLog = log.filter(entry => entry.userId ? entry.userId === circle.id : entry.user === circle.name);
   res.json(authorLog.reverse().slice(0, 100));
 });
 
@@ -2200,7 +2242,7 @@ app.get('/api/author/images', authorAuthMiddleware, (req, res) => {
   try {
     const files = fs.readdirSync(uploadsDir)
       .filter(f => /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(f))
-      .filter(f => (meta[f]?.uploader || '') === authorName)
+      .filter(f => uploadOwnedByMeta(meta[f], circle?.id, authorName))
       .map(f => ({
         name: f,
         url: '/uploads/' + f,
@@ -2225,7 +2267,7 @@ app.delete('/api/author/images/:filename', authorAuthMiddleware, async (req, res
   const circle = circles.find(c => c.id === req.author.circleId);
   const authorName = circle?.name || '未知作者';
   const safeFilename = path.basename(filename); // Prevent path traversal
-  if ((meta[safeFilename]?.uploader || '') !== authorName) {
+  if (!uploadOwnedByMeta(meta[safeFilename], circle?.id, authorName)) {
     return res.status(403).json({ error: '只能删除自己上传的图片' });
   }
   // Refuse to delete an image still referenced by any work/event/announcement/setting.
@@ -2244,7 +2286,7 @@ app.delete('/api/author/images/:filename', authorAuthMiddleware, async (req, res
     await writeTrashIndex(index);
     delete meta[safeFilename];
     await writeJSON('uploads-meta.json', meta);
-    logEdit(authorName, '删除图片（回收站）', safeFilename, '');
+    logEdit(authorName, '删除图片（回收站）', safeFilename, '', '', undefined, req.author.circleId);
     clearEditLogImageUrl('/uploads/' + safeFilename);
     res.json({ success: true, trashed: true });
   } catch (e) {
@@ -2265,7 +2307,7 @@ app.get('/api/author/images/unused', authorAuthMiddleware, (req, res) => {
   try {
     const referenced = collectAllUploadRefs();
     const allFiles = listUploadFiles()
-      .filter(f => (meta[f]?.uploader || '') === authorName);
+      .filter(f => uploadOwnedByMeta(meta[f], circle?.id, authorName));
 
     const unused = allFiles.filter(f => !referenced.has(f) && !isUploadVariantUsed(f, referenced)).map(f => ({
       name: f,
@@ -3125,6 +3167,7 @@ app.post('/api/admin/circles/:id/reset-password', authMiddleware, rateLimitMiddl
   if (index === -1) return res.status(404).json({ error: '作者未找到' });
 
   circles[index].passwordHash = await bcrypt.hash(newPassword, 10);
+  circles[index].tokenVersion = (Number(circles[index].tokenVersion) || 1) + 1;
   await writeJSON('circles.json', circles);
   res.json({ success: true });
 });
@@ -3276,7 +3319,9 @@ function saveTagRegistry(list) {
   return clean;
 }
 
-function ensureTagRegistry() {
+let tagRegistryCache = { list: null, ts: 0 };
+function ensureTagRegistry(force) {
+  if (!force && tagRegistryCache.list && Date.now() - tagRegistryCache.ts < 30000) return tagRegistryCache.list;
   let list = readTagRegistry();
   if (!list.length) {
     list = saveTagRegistry(TAG_ROLE_SEED.map(name => ({ name, category: 'character' })));
@@ -3295,6 +3340,7 @@ function ensureTagRegistry() {
     });
   });
   if (changed) list = saveTagRegistry(list);
+  tagRegistryCache = { list, ts: Date.now() };
   return list;
 }
 
@@ -3310,10 +3356,17 @@ function isWorkPublic(work) {
   return !!(work.published && (work.approvalStatus === 'pending' || work.approvalStatus === 'rejected'));
 }
 
+function normalizeMediaUrl(url) {
+  return String(url || '').replace(/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(?=\/uploads\/)/i, '');
+}
+
 function publicWorkView(work) {
   const view = work.published ? { ...work, ...work.published } : { ...work };
   delete view.pendingRevision;
   delete view.published;
+  if (Array.isArray(view.images)) view.images = view.images.map(normalizeMediaUrl);
+  if (Array.isArray(view.moreImages)) view.moreImages = view.moreImages.map(normalizeMediaUrl);
+  if (view.coverImage) view.coverImage = normalizeMediaUrl(view.coverImage);
   if (view.approvalStatus && view.approvalStatus !== 'approved') view.approvalStatus = 'approved';
   return view;
 }
@@ -3466,6 +3519,10 @@ function registerBatchApprovalRoutes(typeKey) {
 ['works', 'events', 'projects', 'updates'].forEach(registerBatchApprovalRoutes);
 
 // ===== Public API =====
+app.get('/api/health', (req, res) => {
+  res.json({ ok: true, uptime: Math.round(process.uptime()), version: '1.0.0', time: new Date().toISOString() });
+});
+
 // Works
 app.get('/api/works', cacheMiddleware(60), (req, res) => {
   let works = ensureArray(readJSON('works.json'));
@@ -3915,7 +3972,7 @@ app.get('/api/circles/registrable', (req, res) => {
 app.get('/api/circles/:id', (req, res) => {
   const circles = readJSON('circles.json');
   const circle = circles.find(c => c.id === req.params.id);
-  if (!circle) return res.status(404).json({ error: '作者未找到' });
+  if (!circle || circle.visible === false) return res.status(404).json({ error: '作者未找到' });
   // Remove sensitive fields
   const { passwordHash, username, authorStatus, editableBy, visible, requireApproval, ...safe } = circle;
   res.json(safe);
@@ -4023,8 +4080,14 @@ if (!pageviews.visitors) pageviews.visitors = {};
 if (!pageviews.pages) pageviews.pages = {};
 if (!pageviews.items) pageviews.items = {};
 
-async function savePageviews() {
-  await writeJSON('pageviews.json', pageviews);
+let pageviewSaveTimer = null;
+function savePageviews() {
+  if (pageviewSaveTimer) return;
+  pageviewSaveTimer = setTimeout(() => {
+    pageviewSaveTimer = null;
+    writeJSON('pageviews.json', pageviews).catch(e => console.error('[pageviews save]', e.message));
+  }, 1500);
+  pageviewSaveTimer.unref?.();
 }
 
 // Helper: get current date in China time (Asia/Shanghai)
@@ -4192,16 +4255,19 @@ app.post('/api/pageview', pageviewRateLimit, (req, res) => {
   const today = getChinaDate(); // Use Chinese time
   pageviews.daily[today] = (pageviews.daily[today] || 0) + 1;
 
-  // Per-page category tracking
-  const page = req.body && req.body.page;
-  if (page && typeof page === 'string') {
+  // Per-page category tracking (allowlist prevents unbounded attacker keys)
+  const allowedPageViewPages = new Set(['works', 'events', 'circles', 'projects', 'updates', 'contact', 'search', 'announcements']);
+  const rawPage = req.body && req.body.page;
+  const page = typeof rawPage === 'string' && allowedPageViewPages.has(rawPage) ? rawPage : '';
+  if (page) {
     if (!pageviews.pages[today]) pageviews.pages[today] = {};
     pageviews.pages[today][page] = (pageviews.pages[today][page] || 0) + 1;
   }
 
   // Per-item tracking
-  const itemId = req.body && req.body.itemId;
-  if (page && itemId && typeof page === 'string' && typeof itemId === 'string') {
+  const rawItemId = req.body && req.body.itemId;
+  const itemId = typeof rawItemId === 'string' && rawItemId.length <= 128 && !/[\x00-\x1f]/.test(rawItemId) ? rawItemId : '';
+  if (page && itemId) {
     if (!pageviews.items[page]) pageviews.items[page] = {};
     if (!pageviews.items[page][itemId]) pageviews.items[page][itemId] = {};
     pageviews.items[page][itemId][today] = (pageviews.items[page][itemId][today] || 0) + 1;
@@ -5023,7 +5089,7 @@ app.get('/api/admin/works', authMiddleware, async (req, res) => {
 });
 
 // Public: tag classification map for work/event/series detail pages
-app.get('/api/tag-categories', (req, res) => {
+app.get('/api/tag-categories', cacheMiddleware(300), (req, res) => {
   res.json(tagCategoryMap());
 });
 
@@ -5048,7 +5114,7 @@ app.put('/api/admin/tags', authMiddleware, async (req, res) => {
   const category = req.body?.category === 'character' ? 'character' : 'type';
   const originalKey = String(req.body?.originalKey || '').trim();
   if (!name) return res.status(400).json({ error: '标签名不能为空' });
-  let list = ensureTagRegistry();
+  let list = ensureTagRegistry(true);
   const idx = list.findIndex(item => item.key === (originalKey || normalizeTagKey(name)));
   if (idx >= 0) {
     list[idx] = { ...list[idx], name, key: normalizeTagKey(name), category };
@@ -5056,6 +5122,8 @@ app.put('/api/admin/tags', authMiddleware, async (req, res) => {
     list.push({ name, key: normalizeTagKey(name), category });
   }
   list = saveTagRegistry(list);
+  tagRegistryCache = { list: null, ts: 0 };
+  if (apiCache) apiCache.del('/api/tag-categories');
   logEdit('管理员', '标签分类', `#${name} → ${category === 'character' ? '角色标签' : '类型标签'}`, '');
   res.json({ success: true, tags: list });
 });
@@ -5070,6 +5138,8 @@ app.delete('/api/admin/tags/:key', authMiddleware, async (req, res) => {
   if (used) return res.status(400).json({ error: '仍有作品使用该标签，不能删除' });
   list = list.filter(item => item.key !== key);
   saveTagRegistry(list);
+  tagRegistryCache = { list: null, ts: 0 };
+  if (apiCache) apiCache.del('/api/tag-categories');
   res.json({ success: true });
 });
 app.post('/api/admin/works', authMiddleware, async (req, res) => {
@@ -5661,7 +5731,7 @@ app.post('/api/admin/circles/:id/import', authMiddleware, upload.single('file'),
     projects.forEach(p => projectTitleMap[p.title] = p.id);
 
     const importTitles = new Set();
-    const result = { added: 0, updated: 0, deleted: 0, eventLinks: 0, details: [] };
+    const result = { added: 0, updated: 0, deleted: 0, preserved: 0, eventLinks: 0, details: [] };
 
     const newCircleWorks = rows.map(row => {
       const title = row['作品名称'] || row['标题'] || '';
@@ -5748,15 +5818,12 @@ app.post('/api/admin/circles/:id/import', authMiddleware, upload.single('file'),
       }
     }).filter(Boolean);
 
-    // Find deleted works
-    circleWorks.forEach(w => {
-      if (!importTitles.has(w.title)) {
-        result.deleted++;
-        result.details.push(`删除: ${w.title}`);
-      }
-    });
+    // Keep works that are not present in the sheet; import must be non-destructive.
+    const preservedWorks = circleWorks.filter(w => !importTitles.has(w.title));
+    result.preserved = preservedWorks.length;
+    preservedWorks.forEach(w => result.details.push(`保留: ${w.title}`));
 
-    works = [...otherWorks, ...newCircleWorks];
+    works = [...otherWorks, ...newCircleWorks, ...preservedWorks];
     await writeJSON('works.json', works);
     await writeJSON('events.json', events);
     await writeJSON('projects.json', projects);
@@ -6079,8 +6146,17 @@ app.get('/api/admin/categories', authMiddleware, (req, res) => {
 
 app.put('/api/admin/categories', authMiddleware, async (req, res) => {
   const categories = req.body;
-  if (!categories.works || !categories.projects) {
+  if (!categories || !Array.isArray(categories.works) || !Array.isArray(categories.projects)) {
     return res.status(400).json({ error: '无效的分类数据' });
+  }
+  for (const [key, value] of Object.entries(categories)) {
+    if (Array.isArray(value)) {
+      if (value.some(item => !item || typeof item !== 'object' || typeof item.id !== 'string' || !item.id)) {
+        return res.status(400).json({ error: `分类字段 ${key} 格式错误` });
+      }
+    } else if (value && typeof value === 'object' && key !== 'works' && key !== 'projects') {
+      return res.status(400).json({ error: `分类字段 ${key} 格式错误` });
+    }
   }
   await writeJSON('categories.json', categories);
   res.json({ success: true, categories });
@@ -6106,11 +6182,17 @@ app.post('/api/admin/reorder/:type', authMiddleware, async (req, res) => {
 });
 
 // --- Upload ---
-async function saveUploadMeta(filename, uploader) {
-  let meta = {};
-  try { meta = readJSON('uploads-meta.json'); } catch {}
-  meta[filename] = { uploader, uploadedAt: new Date().toISOString() };
-  await writeJSON('uploads-meta.json', meta);
+async function saveUploadMeta(filename, uploader, uploaderId) {
+  await mutateJSON('uploads-meta.json', meta => {
+    meta[filename] = { uploader, uploaderId: uploaderId || '', uploadedAt: new Date().toISOString() };
+    return meta;
+  });
+}
+
+function uploadOwnedByMeta(entry, circleId, authorName) {
+  if (!entry) return false;
+  if (entry.uploaderId) return entry.uploaderId === circleId;
+  return (entry.uploader || '') === authorName;
 }
 
 app.post('/api/admin/upload', authMiddleware, upload.single('image'), async (req, res) => {
@@ -6119,7 +6201,7 @@ app.post('/api/admin/upload', authMiddleware, upload.single('image'), async (req
     // 管理员上传不压缩，保留原图
     const url = await publishUploadedImage(req.file.path);
     const filename = path.basename(url);
-    await saveUploadMeta(filename, '管理员');
+    await saveUploadMeta(filename, '管理员', 'admin');
     logEdit('管理员', '上传图片', filename, '', url);
     res.json({ url });
   } catch (e) {
@@ -6248,18 +6330,23 @@ app.post('/api/admin/backups', authMiddleware, async (req, res) => {
   }
 });
 
-function sendBackupDownload(req, res) {
+function runTarArchive(args) {
+  const { spawn: spawnTar } = require('child_process');
+  return new Promise((resolve, reject) => {
+    const child = spawnTar('tar', args, { stdio: 'ignore' });
+    child.on('error', reject);
+    child.on('close', code => code === 0 ? resolve() : reject(new Error('tar exited ' + code)));
+  });
+}
+
+async function sendBackupDownload(req, res) {
   const src = resolveBackupPath(req.params.name);
   if (!src) return res.status(400).json({ error: '无效的备份名称' });
   const archiveName = `${req.params.name}.tar.gz`;
   const tmpFile = path.join(__dirname, 'tmp-uploads', archiveName);
   try {
     fs.mkdirSync(path.join(__dirname, 'tmp-uploads'), { recursive: true });
-    const { spawnSync } = require('child_process');
-    const r = spawnSync('tar', ['-czf', tmpFile, '-C', __dirname, req.params.name], { encoding: 'utf8' });
-    if (r.status !== 0) {
-      return res.status(500).json({ error: '备份打包失败' });
-    }
+    await runTarArchive(['-czf', tmpFile, '-C', __dirname, req.params.name]);
     res.download(tmpFile, archiveName, () => {
       try { fs.unlinkSync(tmpFile); } catch {}
     });
@@ -6469,8 +6556,8 @@ app.post('/api/author/upload', authorAuthMiddleware, upload.single('image'), asy
 
     const url = await publishUploadedImage(filePath);
     const publishedName = path.basename(url);
-    await saveUploadMeta(publishedName, authorName);
-    logEdit(authorName, '上传图片', publishedName, '', url);
+    await saveUploadMeta(publishedName, authorName, req.author.circleId);
+    logEdit(authorName, '上传图片', publishedName, '', url, undefined, req.author.circleId);
     res.json({ url });
   } catch (e) {
     console.error('author upload failed:', e.message);
@@ -6615,6 +6702,7 @@ app.post('/api/admin/change-password', authMiddleware, rateLimitMiddleware, asyn
     return res.status(400).json({ error: '原密码错误' });
   }
   admin.passwordHash = await bcrypt.hash(newPassword, 10);
+  admin.tokenVersion = (Number(admin.tokenVersion) || 1) + 1;
   await writeJSON('admin.json', admin);
   res.json({ success: true, message: '密码修改成功' });
 });
@@ -6632,20 +6720,19 @@ app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
     return res.status(400).json({ error: '上传失败: ' + err.message });
   }
-  if (err) {
-    console.error('Unhandled error:', err);
-    return res.status(500).json({ error: '服务器内部错误' });
-  }
-  next();
+  return next(err);
 });
 
 // Central error handler: async route rejections land here.
 app.use((err, req, res, next) => {
-  console.error('[request error]', req.method, req.originalUrl, err && err.stack ? err.stack : err);
   if (res.headersSent) return next(err);
+  const status = Number(err.status || err.statusCode) || 500;
+  if (status >= 500) console.error('[request error]', req.method, req.originalUrl, err && err.stack ? err.stack : err);
   if (req.path.startsWith('/api/')) {
-    return res.status(500).json({ error: '服务器内部错误' });
+    const message = status >= 500 ? '服务器内部错误' : (err.type === 'entity.too.large' ? '请求内容过大' : '请求格式错误');
+    return res.status(status).json({ error: message });
   }
+  if (status < 500) return res.status(status).type('text').send('请求有误');
   res.status(500).type('html').send('<!doctype html><meta charset="utf-8"><title>500</title><p>服务器内部错误，请稍后再试。</p>');
 });
 

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -13,7 +13,7 @@
   <link rel="alternate" type="application/rss+xml" title="f7goods RSS" href="/rss.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css?v=20261118n">
   <style>
     #updatesGrid{display:flex;flex-direction:column;gap:10px}
@@ -23,7 +23,7 @@
     .upd-social-card.no-cover{grid-template-columns:1fr}
     .upd-social-main{min-width:0;display:flex;flex-direction:column}
     .upd-social-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
-    .upd-social-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:rgba(217,79,92,.09);color:var(--accent);display:grid;place-items:center;font:600 12px 'Noto Serif SC',Georgia,serif;flex:0 0 34px}
+    .upd-social-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:rgba(196,67,79,.09);color:var(--accent);display:grid;place-items:center;font:600 12px 'Noto Serif SC',Georgia,serif;flex:0 0 34px}
     .upd-social-who{min-width:0}
     .upd-social-who b{display:block;font:600 12.5px 'Noto Serif SC',Georgia,serif;line-height:1.4;color:var(--ink)}
     .upd-social-who span{display:block;font-size:9px;color:var(--haze);margin-top:1px}
@@ -32,17 +32,17 @@
     .upd-social-cover{width:190px;height:130px;align-self:center;border-radius:8px;overflow:hidden;background:#e9e1d5}
     .upd-social-cover img{width:100%;height:100%;object-fit:cover;display:block}
     .upd-social-foot{display:flex;align-items:center;gap:8px;margin-top:auto;color:var(--haze);font-size:9px}
-    .upd-social-cat{color:var(--accent);border:1px solid rgba(217,79,92,.22);border-radius:999px;padding:1px 7px;font-size:9px}
+    .upd-social-cat{color:var(--accent);border:1px solid rgba(196,67,79,.22);border-radius:999px;padding:1px 7px;font-size:9px}
     .updates-page .upd-toolbar{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px 11px;margin-bottom:20px;box-shadow:0 5px 18px rgba(58,48,39,.035)}
     .upd-toolbar-top{display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--line);padding-bottom:8px}
     .upd-filters{display:flex;align-items:center;gap:3px;min-width:0;overflow-x:auto;flex:1;flex-wrap:nowrap;scrollbar-width:none}
     .upd-filters::-webkit-scrollbar{display:none}
     .upd-toolbar .filter-btn{flex:0 0 auto;border:1px solid transparent;background:transparent;border-radius:999px;padding:5px 11px;font:inherit;font-size:10.5px;color:var(--muted);white-space:nowrap;cursor:pointer}
     .upd-toolbar .filter-btn:hover{background:var(--paper);color:var(--ink)}
-    .upd-toolbar .filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(217,79,92,.18)}
+    .upd-toolbar .filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(196,67,79,.18)}
     #followFilterBtn{flex:0 0 auto;margin-left:auto;border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 10px;color:var(--haze);font-size:10px}
-    #followFilterBtn:hover{border-color:rgba(217,79,92,.3);color:var(--accent)}
-    #followFilterBtn.active{background:rgba(217,79,92,.08);border-color:rgba(217,79,92,.28);color:var(--accent);font-weight:600}
+    #followFilterBtn:hover{border-color:rgba(196,67,79,.3);color:var(--accent)}
+    #followFilterBtn.active{background:rgba(196,67,79,.08);border-color:rgba(196,67,79,.28);color:var(--accent);font-weight:600}
     .upd-toolbar-bottom{display:flex;align-items:center;gap:8px;padding-top:8px}
     .upd-search-wrap{display:flex;align-items:center;gap:7px;flex:1;min-width:0;height:32px;border:1px solid var(--line);border-radius:999px;background:var(--paper);padding:0 11px;color:var(--haze)}
     .upd-search-wrap svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;flex:0 0 13px}

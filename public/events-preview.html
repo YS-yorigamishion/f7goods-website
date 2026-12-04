@@ -6,13 +6,13 @@
   <title>近期活动 — 重设计预览</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <style>
     :root {
       --ink: #22201E;
       --paper: #F6F2EB;
       --card: #FFFCF7;
-      --accent: #D94F5C;
+      --accent: #C4434F;
       --accent-dark: #B83D49;
       --muted: #8A8078;
       --haze: #8A8078;
@@ -127,7 +127,7 @@
       margin-bottom: .6rem; transition: .18s ease;
     }
     .tl-row:hover { border-color: #D4C8B8; box-shadow: var(--shadow-sm); }
-    .tl-row.ongoing { border-color: rgba(217,79,92,.4); }
+    .tl-row.ongoing { border-color: rgba(196,67,79,.4); }
 
     /* Date stub (ticket style) */
     .stub {
@@ -210,7 +210,7 @@
     }
     .cal-day:nth-child(7n) { border-right: none; }
     .cal-day.muted { background: rgba(246,242,235,.6); color: var(--haze); }
-    .cal-day.today { background: rgba(217,79,92,.05); }
+    .cal-day.today { background: rgba(196,67,79,.05); }
     .cal-day .num {
       display: inline-flex; align-items: center; justify-content: center;
       min-width: 20px; height: 20px; border-radius: 999px;
@@ -220,7 +220,7 @@
     .cal-ev {
       display: block; margin-top: .2rem; padding: .1rem .3rem;
       font-size: .64rem; border-radius: 4px; line-height: 1.4;
-      background: rgba(217,79,92,.1); color: var(--accent);
+      background: rgba(196,67,79,.1); color: var(--accent);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .cal-ev.only { background: rgba(74,123,167,.12); color: var(--info); }

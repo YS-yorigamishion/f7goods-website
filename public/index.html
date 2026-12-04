@@ -13,30 +13,30 @@
   <link rel="alternate" type="application/rss+xml" title="f7goods RSS" href="/rss.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css?v=20261118r">
   <link rel="stylesheet" href="/css/filter-card.css?v=20261202d">
   <style>
     .board-avatar{background:#fff}
-    .board-avatar.fallback{background:rgba(217,79,92,.11);color:var(--accent);font-family:'Noto Serif SC',Georgia,serif;font-weight:600;font-size:11px}
+    .board-avatar.fallback{background:rgba(196,67,79,.11);color:var(--accent);font-family:'Noto Serif SC',Georgia,serif;font-weight:600;font-size:11px}
     /* ===== 心愿单：卡片价格旁的加减控件 ===== */
     .cl-w-foot-l { display:inline-flex; align-items:center; justify-content:space-between; gap:0.5rem; min-width:0; flex:1; }
     .cl-w-wish {
       /* position/opacity 等显式复位：避免浏览器缓存的旧 style.css（封面角标版）重新生效 */
       position:static; right:auto; bottom:auto; z-index:auto; opacity:1; transform:none;
       height:30px; padding:0 10px; border-radius:999px; flex-shrink:0;
-      background:transparent; border:1px dashed rgba(217,79,92,0.55);
+      background:transparent; border:1px dashed rgba(196,67,79,0.55);
       font-size:0.72rem; font-weight:600; color:var(--accent);
       display:inline-flex; align-items:center; gap:0.15rem;
       font-family:inherit; cursor:pointer;
       transition:background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
-    .cl-w-wish:hover { background:rgba(217,79,92,0.1); border-color:var(--accent); }
+    .cl-w-wish:hover { background:rgba(196,67,79,0.1); border-color:var(--accent); }
     .cl-w-wish.on {
       opacity:1; transform:none; cursor:default;
       height:32px; padding:0 6px; gap:0.25rem;
-      background:rgba(217,79,92,0.08);
-      border:1px solid rgba(217,79,92,0.4); color:var(--accent);
+      background:rgba(196,67,79,0.08);
+      border:1px solid rgba(196,67,79,0.4); color:var(--accent);
     }
     .cl-w-wish .wq-btn {
       width:24px; height:24px; padding:0; border:none; border-radius:50%;
@@ -181,7 +181,7 @@
     }
     .wl-actions button.alt { background:transparent; border:1px solid var(--line); color:var(--ink); font-weight:500; }
     .wl-actions button.alt:hover { border-color:var(--accent); color:var(--accent); }
-    .wl-actions button.danger { color:var(--accent); border-color:rgba(217,79,92,0.4); }
+    .wl-actions button.danger { color:var(--accent); border-color:rgba(196,67,79,0.4); }
 
     @media (max-width: 480px) {
       /* 窄屏：价格 + 心愿控件独占一行，喜爱/想要另起一行，控件放大便于点按 */
@@ -230,7 +230,7 @@
 </style><style>
 .board-open-nav{display:none;align-items:center;gap:2px;margin-left:6px}.board-open-nav.on{display:flex}.board-open-nav button{width:20px;height:20px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:50%;font-size:13px;line-height:1;display:grid;place-items:center;padding:0}.board-open-nav button:hover{border-color:var(--accent);color:var(--accent)}.board-open-nav span{font-size:8px;color:var(--haze);min-width:22px;text-align:center}.board-series-row .board-series-panel .board-strip .card-title{font-weight:700!important}@media(max-width:700px){.board-open-nav{margin-left:0}}
 </style><style>
-#boardSaleStrip{scrollbar-width:none;-ms-overflow-style:none;padding-bottom:3px}#boardSaleStrip::-webkit-scrollbar{display:none;width:0;height:0}.board-sale-rail{display:none;position:relative;height:14px;background:transparent;margin:4px 2px 0;cursor:pointer;touch-action:none}.board-sale-rail:before{content:"";position:absolute;left:0;right:0;top:5px;height:4px;background:rgba(228,220,208,.7);border-radius:999px}.board-sale-rail span{height:4px!important;top:5px!important;cursor:grab}.board-sale-rail span:active{cursor:grabbing}.board-sale-rail.is-scrollable{display:block}.board-sale-rail span{position:absolute;left:0;top:0;bottom:0;width:20%;background:rgba(217,79,92,.42);border-radius:999px;transition:background .16s}.board-sale-rail:hover span{background:rgba(217,79,92,.62)}
+#boardSaleStrip{scrollbar-width:none;-ms-overflow-style:none;padding-bottom:3px}#boardSaleStrip::-webkit-scrollbar{display:none;width:0;height:0}.board-sale-rail{display:none;position:relative;height:14px;background:transparent;margin:4px 2px 0;cursor:pointer;touch-action:none}.board-sale-rail:before{content:"";position:absolute;left:0;right:0;top:5px;height:4px;background:rgba(228,220,208,.7);border-radius:999px}.board-sale-rail span{height:4px!important;top:5px!important;cursor:grab}.board-sale-rail span:active{cursor:grabbing}.board-sale-rail.is-scrollable{display:block}.board-sale-rail span{position:absolute;left:0;top:0;bottom:0;width:20%;background:rgba(196,67,79,.42);border-radius:999px;transition:background .16s}.board-sale-rail:hover span{background:rgba(196,67,79,.62)}
 </style></head>
 <body>
   <nav class="navbar app-shell" id="navbar"></nav>
@@ -788,6 +788,7 @@
       startBoardFeatureTimer();
     }
 
+    let boardOpenTimer = null;
     function renderBoard() {
       renderBoardFeature();
 
@@ -805,7 +806,7 @@
             const stClass = projectStatusClass(p.status);
             const jobs = (p.recruitJobs || []).filter(j => j && j.title);
             const jobChips = jobs.map(j =>
-              `<span style="display:inline-block;font-size:0.62rem;line-height:1.35;border:1px solid rgba(217,79,92,.3);background:rgba(217,79,92,.06);border-radius:999px;padding:1px 6px;margin-right:3px;white-space:nowrap;"><b style="color:var(--accent);font-weight:700;">${escapeHtml(j.title)}</b>${(j.count || 1) > 1 ? '×' + j.count : ''}</span>`
+              `<span style="display:inline-block;font-size:0.62rem;line-height:1.35;border:1px solid rgba(196,67,79,.3);background:rgba(196,67,79,.06);border-radius:999px;padding:1px 6px;margin-right:3px;white-space:nowrap;"><b style="color:var(--accent);font-weight:700;">${escapeHtml(j.title)}</b>${(j.count || 1) > 1 ? '×' + j.count : ''}</span>`
             ).join('');
             // 看板只展示职位，不展示招人说明（说明放详情页）
             const recruitLine = p.recruiting && jobChips
@@ -945,6 +946,7 @@
 
       const openPanel = document.getElementById('boardOpenSeriesPanel');
       const openStrip = document.getElementById('boardOpenSeriesStrip');
+      if (boardOpenTimer) { clearInterval(boardOpenTimer); boardOpenTimer = null; }
       if (openPanel && openStrip) {
         const today = new Date().toLocaleDateString('sv-SE');
         const activeOpenSeries = [...(allSeries || [])]
@@ -971,7 +973,7 @@
           if (seriesRow) seriesRow.classList.remove('is-single');
           openStrip.className = 'board-open-strip is-single';
           let openIndex = 0;
-          let openTimer = null;
+          if (boardOpenTimer) { clearInterval(boardOpenTimer); boardOpenTimer = null; }
           const openCardHtml = s => {
             const owner = allCirclesList.find(c => c.id === s.circleId);
             const cover = s.cover || s.works?.[0]?.images?.[0] || '';
@@ -1013,7 +1015,7 @@
                 if (!prev && !next) return;
                 openIndex = (openIndex + (prev ? -1 : 1) + activeOpenSeries.length) % activeOpenSeries.length;
                 renderOpen();
-                if (openTimer) { clearInterval(openTimer); openTimer = setInterval(advanceOpen, 6500); }
+                if (boardOpenTimer) { clearInterval(boardOpenTimer); boardOpenTimer = setInterval(advanceOpen, 6500); }
               };
             } else {
               openNav.classList.remove('on');
@@ -1026,8 +1028,8 @@
             renderOpen();
           };
           renderOpen();
-          if (openTimer) clearInterval(openTimer);
-          if (activeOpenSeries.length > 1) openTimer = setInterval(advanceOpen, 6500);
+          if (boardOpenTimer) clearInterval(boardOpenTimer);
+          if (activeOpenSeries.length > 1) boardOpenTimer = setInterval(advanceOpen, 6500);
         }
       }
       const evEl = document.getElementById('boardEventsList');
@@ -1051,7 +1053,7 @@
                 ? `<div class="board-thumb"><img src="${escapeHtml(imgUrl(cover, 96))}" alt="" loading="lazy"></div>`
                 : `<div class="board-thumb">📅</div>`}
               <div class="t"><b>${escapeHtml(e.title)}</b><small>${escapeHtml(e.location || '')}</small></div>
-              <span class="badge-urgent" style="background:rgba(217,79,92,0.08);color:var(--accent);font-weight:500;">${formatDate(e.date || e.startDate)}</span>
+              <span class="badge-urgent" style="background:rgba(196,67,79,0.08);color:var(--accent);font-weight:500;">${formatDate(e.date || e.startDate)}</span>
             </a>`;
           }).join('');
         }
@@ -1088,6 +1090,7 @@
       if (!strip || !rail) return;
       const thumb = rail.firstElementChild;
       if (!thumb) return;
+      if (strip._railUpdate) { strip._railUpdate(); return; }
       const update = () => {
         const max = strip.scrollWidth - strip.clientWidth;
         const scrollable = max > 2;
@@ -1127,6 +1130,7 @@
         const p = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
         strip.scrollTo({ left: p * (strip.scrollWidth - strip.clientWidth), behavior: 'smooth' });
       });
+      strip._railUpdate = update;
       update();
     }
 
@@ -1534,7 +1538,7 @@
       wlZigzag(ctx, paperX, paperY + paperH, paperW, 7, true);
 
       const cx = paperX + paperW / 2;
-      ctx.fillStyle = '#D94F5C';
+      ctx.fillStyle = '#C4434F';
       ctx.fillRect(paperX + 24, paperY + 18, paperW - 48, 2);
 
       // 抬头
@@ -1543,7 +1547,7 @@
       ctx.font = '700 18px "Noto Serif SC", Georgia, serif';
       ctx.fillText('心愿单清单', cx, paperY + 48);
       ctx.font = '600 11px "Noto Sans SC", sans-serif';
-      ctx.fillStyle = '#D94F5C';
+      ctx.fillStyle = '#C4434F';
       ctx.fillText('f7goods · WISHLIST', cx, paperY + 68);
       ctx.font = '11px "Noto Sans SC", sans-serif';
       ctx.fillStyle = '#8A8078';
@@ -1596,7 +1600,7 @@
 
         ctx.textAlign = 'right';
         ctx.font = r.paid ? '600 13px "Noto Sans SC", sans-serif' : '12px "Noto Sans SC", sans-serif';
-        ctx.fillStyle = r.paid ? '#D94F5C' : '#8A8078';
+        ctx.fillStyle = r.paid ? '#C4434F' : '#8A8078';
         ctx.fillText(r.amount, rightX, rowTop + 28);
         ctx.textAlign = 'left';
 
@@ -1617,7 +1621,7 @@
       ctx.fillStyle = '#22201E';
       ctx.fillText('预估合计', paperX + padX, y);
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#D94F5C';
+      ctx.fillStyle = '#C4434F';
       ctx.fillText('¥' + total.toFixed(2), paperX + paperW - padX, y);
       ctx.textAlign = 'left';
 
@@ -2028,16 +2032,8 @@
     PullToRefresh.init({
       onRefresh: async () => {
         window._worksPage = 1;
-        const [works, circles, events] = await Promise.all([
-          F7API.getWorks(),
-          F7API.getCircles(),
-          F7API.getEvents()
-        ]);
-        allWorks = works;
-        allEvents = events;
-        allCirclesList = circles || [];
-        circles.forEach(c => { circlesMap[c.id] = c.name; circlesLogoMap[c.id] = c.logo || ''; });
-        renderWorks();
+        await loadWorks();
+        if (typeof showToast === 'function') showToast('已更新');
       }
     });
   </script>

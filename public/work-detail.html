@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -12,12 +12,12 @@
   <meta property="og:image" content="/uploads/og-image.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css?v=20261204a">
 <style>
 .wd-tags-row .wd-tag-group em{font-size:11px!important;font-weight:400!important;color:var(--haze)!important;min-width:22px!important;line-height:1.5}
 .wd-tags-row .wd-tag-group{gap:7px}
-.wd-tags-row .wd-tag-group .wd-tag{font-size:11.5px;padding:3px 9px}.wd-author-avatar{width:25px;height:25px;flex:0 0 25px;border-radius:50%;overflow:hidden;background:rgba(217,79,92,.08);display:grid;place-items:center;color:var(--accent);font:600 10px var(--serif);text-decoration:none}.wd-author-avatar img{width:100%;height:100%;object-fit:cover}.wd-author-avatar span{font:600 10px var(--serif);color:var(--accent)}
+.wd-tags-row .wd-tag-group .wd-tag{font-size:11.5px;padding:3px 9px}.wd-author-avatar{width:25px;height:25px;flex:0 0 25px;border-radius:50%;overflow:hidden;background:rgba(196,67,79,.08);display:grid;place-items:center;color:var(--accent);font:600 10px var(--serif);text-decoration:none}.wd-author-avatar img{width:100%;height:100%;object-fit:cover}.wd-author-avatar span{font:600 10px var(--serif);color:var(--accent)}
 .wd-author a.wd-author-link{border-bottom:0!important;padding:0!important;background:none!important}.wd-author a.wd-author-link::after{content:none!important;display:none!important}.wd-zoom{display:grid!important;place-items:center;padding:0!important;font-size:0!important;z-index:3;background:rgba(255,253,249,.96)!important;box-shadow:0 2px 9px rgba(58,48,39,.12)}.wd-zoom svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}@media(max-width:600px){.wd-zoom{right:10px!important;bottom:10px!important;width:38px!important;height:38px!important}.wd-zoom svg{width:17px;height:17px}}</style><style>.wd-actions{margin-top:15px!important;margin-bottom:15px!important}.wd-actions + .wd-desc{margin-top:0!important}.wd-author a.wd-author-link{border-bottom:0!important;padding:0!important;background:none!important}.wd-author a.wd-author-link::after{content:none!important;display:none!important}.wd-zoom{display:grid!important;place-items:center;padding:0!important;font-size:0!important;z-index:3;background:rgba(255,253,249,.96)!important;box-shadow:0 2px 9px rgba(58,48,39,.12)}.wd-zoom svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}@media(max-width:600px){.wd-zoom{right:10px!important;bottom:10px!important;width:38px!important;height:38px!important}.wd-zoom svg{width:17px;height:17px}}</style>
 </head>
 <body>
@@ -232,9 +232,15 @@
           window._detailIndex = i;
           const el = document.getElementById('detailMainImgEl');
           const wrap = document.getElementById('detailMainImg');
-          if (el) { el.src = imgs[i]; if (el.complete) fitWorkStage(el); }
+          if (el) { el.src = imgUrl(imgs[i], 1200); if (el.complete) fitWorkStage(el); }
           else if (wrap) {
-            wrap.innerHTML = '<img src="' + imgs[i] + '" alt="" id="detailMainImgEl" onload="fitWorkStage(this)">';
+            wrap.innerHTML = '';
+            const nextImg = document.createElement('img');
+            nextImg.id = 'detailMainImgEl';
+            nextImg.alt = '';
+            nextImg.src = imgUrl(imgs[i], 1200);
+            nextImg.onload = function(){ fitWorkStage(nextImg); };
+            wrap.appendChild(nextImg);
           }
           document.querySelectorAll('#detailThumbs .wd-thumb').forEach((btn, idx) => btn.classList.toggle('on', idx === i));
           const count = document.getElementById('detailImageCount');
@@ -326,7 +332,7 @@
       // paper background
       ctx.fillStyle = '#EFE7DB';
       ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(217,79,92,.035)';
+      ctx.fillStyle = 'rgba(196,67,79,.035)';
       ctx.fillRect(0, 0, W, 10);
 
       // card shadow
@@ -495,9 +501,9 @@
           const tw = ctx.measureText(tag).width + 16;
           if (tx + tw > INFO_X + INFO_W) return;
           shareRoundRect(ctx, tx, y - 14, tw, 22, 11);
-          ctx.fillStyle = 'rgba(217,79,92,.055)';
+          ctx.fillStyle = 'rgba(196,67,79,.055)';
           ctx.fill();
-          ctx.strokeStyle = 'rgba(217,79,92,.22)';
+          ctx.strokeStyle = 'rgba(196,67,79,.22)';
           ctx.stroke();
           ctx.fillStyle = '#B9444F';
           ctx.textAlign = 'center';

@@ -97,7 +97,7 @@ async function loadLang(lang, isInit = false) {
     localStorage.setItem('f7lang', lang);
     document.documentElement.lang = _lang;
     if (typeof loadCategoriesFromAPI === 'function') {
-      await loadCategoriesFromAPI();
+      await loadCategoriesFromAPI(!isInit);
     }
     if (typeof buildNavbar === 'function') {
       const navbar = document.getElementById('navbar');

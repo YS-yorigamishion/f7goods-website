@@ -1,4 +1,4 @@
-﻿/* Shared tag classification helper. Only work/event/series detail pages use it. */
+/* Shared tag classification helper. Only work/event/series detail pages use it. */
 (function () {
   const categories = {};
   let loadPromise = null;

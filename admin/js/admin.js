@@ -1,4 +1,4 @@
-﻿// f7goods Admin Panel JS
+// f7goods Admin Panel JS
 let CATEGORIES = {
   figure: '手办/模型', goods: '周边杂货', doujin: '同人志',
   cd: '音乐CD', apparel: '服饰', other: '其他'
@@ -2803,7 +2803,7 @@ function renderBatchEditForm(selectedWorks, returnToCircleId = null) {
   document.getElementById('modalTitle').textContent = `批量编辑 (${selectedWorks.length} 个作品)`;
   document.getElementById('modalBody').innerHTML = `
     <div style="margin-bottom:1rem;padding:0.6rem 0.8rem;background:rgba(233,69,96,0.04);border-radius:var(--radius-sm);font-size:0.8rem;color:var(--haze);">
-      已选：${selectedWorks.map(w => w.title).join('、')}
+      已选：${selectedWorks.map(w => escText(w.title || '')).join('、')}
     </div>
 
     <div class="form-row">
@@ -3690,7 +3690,7 @@ async function manageEventWorks(eventId) {
           <div id="eventWorksList" style="max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm);">
             ${otherWorks.map(w => {
               const circleName = (w.circles || []).map(cid => allCircles.find(c => c.id === cid)?.name || cid).join(', ') || '';
-              return `<label class="event-work-item" data-title="${(w.title || '').toLowerCase()}" data-circle="${(circleName || '').toLowerCase()}" style="display:flex;align-items:center;gap:0.5rem;padding:0.4rem 0.6rem;border-bottom:1px solid var(--border);cursor:pointer;font-size:0.8rem;"
+              return `<label class="event-work-item" data-title="${escAttr((w.title || '').toLowerCase())}" data-circle="${escAttr((circleName || '').toLowerCase())}" style="display:flex;align-items:center;gap:0.5rem;padding:0.4rem 0.6rem;border-bottom:1px solid var(--border);cursor:pointer;font-size:0.8rem;"
                      onmouseover="this.style.background='rgba(233,69,96,0.03)'" onmouseout="this.style.background='transparent'">
                 <input type="checkbox" class="event-work-checkbox" value="${w.id}" style="width:14px;height:14px;accent-color:var(--accent);">
                 <span style="flex:1;">${escText(w.title)}</span>
@@ -6669,7 +6669,7 @@ function openAnnouncementModal(announcement = null) {
   document.getElementById('modalBody').innerHTML = `
     <div class="form-group">
       <label>公告标题 <span style="color:var(--accent)">*</span></label>
-      <input class="form-input" id="annTitle" value="${announcement?.title || ''}" required>
+      <input class="form-input" id="annTitle" value="${escAttr(announcement?.title || '')}" required>
     </div>
     <div class="form-group">
       <label>发布日期 <span style="color:var(--accent)">*</span></label>
@@ -6678,7 +6678,7 @@ function openAnnouncementModal(announcement = null) {
     </div>
     <div class="form-group">
       <label>公告内容 <span style="color:var(--accent)">*</span></label>
-      <textarea class="form-input" id="annContent" style="min-height:150px;">${announcement?.content || ''}</textarea>
+      <textarea class="form-input" id="annContent" style="min-height:150px;">${escText(announcement?.content || '')}</textarea>
     </div>
     <div class="form-group">
       <label>公告图片</label>

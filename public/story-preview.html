@@ -8,13 +8,13 @@
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <style>
     :root {
       --ink: #22201E;
       --paper: #F6F2EB;
       --card: #FFFCF7;
-      --accent: #D94F5C;
+      --accent: #C4434F;
       --accent-dark: #B83D49;
       --muted: #8A8078;
       --line: #E5DDD1;
@@ -447,14 +447,14 @@
 
     function glyphSvg(id) {
       const g = {
-        cover: `<circle cx="50" cy="50" r="38" fill="none" stroke="#22201E" stroke-width="2"/><path d="M50 22v12" stroke="#D94F5C" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="50" r="3" fill="#D94F5C"/>`,
-        d1: `<rect x="24" y="24" width="52" height="52" rx="4" fill="none" stroke="#22201E" stroke-width="2"/><path d="M34 50h32" stroke="#D94F5C" stroke-width="2" stroke-linecap="round"/>`,
-        d2: `<circle cx="36" cy="42" r="10" fill="none" stroke="#22201E" stroke-width="2"/><circle cx="64" cy="42" r="10" fill="none" stroke="#22201E" stroke-width="2"/><path d="M22 74c6-12 18-18 28-18s22 6 28 18" fill="none" stroke="#D94F5C" stroke-width="2"/>`,
-        d3: `<rect x="30" y="28" width="40" height="48" rx="4" fill="none" stroke="#22201E" stroke-width="2"/><path d="M40 42h20M40 52h20M40 62h12" stroke="#D94F5C" stroke-width="2" stroke-linecap="round"/>`,
-        d4: `<circle cx="28" cy="36" r="4" fill="#22201E"/><circle cx="52" cy="28" r="4" fill="#22201E"/><circle cx="72" cy="44" r="4" fill="#22201E"/><circle cx="40" cy="58" r="4" fill="#D94F5C"/><circle cx="62" cy="68" r="4" fill="#22201E"/>`,
-        d5: `<rect x="18" y="30" width="64" height="44" rx="4" fill="none" stroke="#22201E" stroke-width="2"/><path d="M18 42h64" stroke="#22201E" stroke-width="2"/><path d="M28 30v-6h44v6" stroke="#D94F5C" stroke-width="2"/>`,
-        d6: `<path d="M20 70c10-24 50-24 60 0" fill="none" stroke="#22201E" stroke-width="2"/><circle cx="50" cy="38" r="10" fill="none" stroke="#D94F5C" stroke-width="2"/>`,
-        d7: `<circle cx="50" cy="50" r="34" fill="none" stroke="#22201E" stroke-width="2" stroke-dasharray="5 9"/><circle cx="50" cy="50" r="7" fill="#D94F5C"/>`
+        cover: `<circle cx="50" cy="50" r="38" fill="none" stroke="#22201E" stroke-width="2"/><path d="M50 22v12" stroke="#C4434F" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="50" r="3" fill="#C4434F"/>`,
+        d1: `<rect x="24" y="24" width="52" height="52" rx="4" fill="none" stroke="#22201E" stroke-width="2"/><path d="M34 50h32" stroke="#C4434F" stroke-width="2" stroke-linecap="round"/>`,
+        d2: `<circle cx="36" cy="42" r="10" fill="none" stroke="#22201E" stroke-width="2"/><circle cx="64" cy="42" r="10" fill="none" stroke="#22201E" stroke-width="2"/><path d="M22 74c6-12 18-18 28-18s22 6 28 18" fill="none" stroke="#C4434F" stroke-width="2"/>`,
+        d3: `<rect x="30" y="28" width="40" height="48" rx="4" fill="none" stroke="#22201E" stroke-width="2"/><path d="M40 42h20M40 52h20M40 62h12" stroke="#C4434F" stroke-width="2" stroke-linecap="round"/>`,
+        d4: `<circle cx="28" cy="36" r="4" fill="#22201E"/><circle cx="52" cy="28" r="4" fill="#22201E"/><circle cx="72" cy="44" r="4" fill="#22201E"/><circle cx="40" cy="58" r="4" fill="#C4434F"/><circle cx="62" cy="68" r="4" fill="#22201E"/>`,
+        d5: `<rect x="18" y="30" width="64" height="44" rx="4" fill="none" stroke="#22201E" stroke-width="2"/><path d="M18 42h64" stroke="#22201E" stroke-width="2"/><path d="M28 30v-6h44v6" stroke="#C4434F" stroke-width="2"/>`,
+        d6: `<path d="M20 70c10-24 50-24 60 0" fill="none" stroke="#22201E" stroke-width="2"/><circle cx="50" cy="38" r="10" fill="none" stroke="#C4434F" stroke-width="2"/>`,
+        d7: `<circle cx="50" cy="50" r="34" fill="none" stroke="#22201E" stroke-width="2" stroke-dasharray="5 9"/><circle cx="50" cy="50" r="7" fill="#C4434F"/>`
       };
       return `<svg viewBox="0 0 100 100" aria-hidden="true">${g[id] || g.cover}</svg>`;
     }

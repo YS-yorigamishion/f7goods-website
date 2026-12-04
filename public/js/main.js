@@ -142,10 +142,13 @@ async function loadCategoriesFromAPI() {
 
 // Load settings from API
 let siteSettings = null;
+let settingsPromise = null;
 async function loadSettingsFromAPI() {
+  if (settingsPromise) return settingsPromise;
+  settingsPromise = (async () => {
   try {
     const _fetch = typeof fetchWithTimeout === 'function' ? fetchWithTimeout : fetch;
-    const res = await _fetch('/api/settings?t=' + Date.now());
+    const res = await _fetch('/api/settings');
     if (!res.ok) return;
     siteSettings = await res.json();
     if (!siteSettings.pages) siteSettings.pages = {};
@@ -157,6 +160,8 @@ async function loadSettingsFromAPI() {
       document.querySelectorAll('.settings-pending').forEach(el => el.classList.remove('settings-pending'));
     }, 2000);
   }
+  })();
+  return settingsPromise;
 }
 
 function getPageSettings(pageKey) {
@@ -518,8 +523,8 @@ function buildFooter() {
   return `
     <div class="footer-inner">
       <div>
-        <div class="footer-brand">${brandName}</div>
-        <p class="footer-desc">${description}</p>
+        <div class="footer-brand">${escapeHtml(brandName)}</div>
+        <p class="footer-desc">${escapeHtml(description)}</p>
       </div>
       <div class="footer-col">
         <h4>${t('common.browse')}</h4>
@@ -546,7 +551,7 @@ function buildFooter() {
             if (url && url !== '#' && !url.startsWith('http://') && !url.startsWith('https://')) {
               url = 'https://' + url;
             }
-            return `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${link.icon || ''} ${link.name}</a></li>`;
+            return `<li><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.icon || '')} ${escapeHtml(link.name || '')}</a></li>`;
           }).join('')}
         </ul>
       </div>
@@ -1263,11 +1268,14 @@ function openLightbox(images, startIndex = 0) {
     overlay = document.createElement('div');
     overlay.id = 'lightboxOverlay';
     overlay.className = 'lightbox-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', '图片查看器');
     overlay.innerHTML = `
-      <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
-      <button class="lightbox-nav lightbox-prev" onclick="event.stopPropagation();navLightbox(-1)">&#8249;</button>
-      <div class="lightbox-stage"><img src="" alt=""></div>
-      <button class="lightbox-nav lightbox-next" onclick="event.stopPropagation();navLightbox(1)">&#8250;</button>
+      <button class="lightbox-close" aria-label="关闭图片查看器" onclick="closeLightbox()">&times;</button>
+      <button class="lightbox-nav lightbox-prev" aria-label="上一张" onclick="event.stopPropagation();navLightbox(-1)">&#8249;</button>
+      <div class="lightbox-stage"><img src="" alt="图片预览"></div>
+      <button class="lightbox-nav lightbox-next" aria-label="下一张" onclick="event.stopPropagation();navLightbox(1)">&#8250;</button>
       <div class="lightbox-counter"></div>
     `;
     overlay.addEventListener('click', (e) => {
@@ -1277,7 +1285,9 @@ function openLightbox(images, startIndex = 0) {
       if (stage && stage.classList.contains('is-scroll') && e.target === stage) return;
       if (e.target === overlay || e.target.tagName !== 'IMG') closeLightbox();
     });
+    overlay._prevFocus = document.activeElement;
     document.body.appendChild(overlay);
+    overlay.querySelector('.lightbox-close')?.focus();
 
     const stage = overlay.querySelector('.lightbox-stage');
     const img = overlay.querySelector('img');
@@ -1524,6 +1534,8 @@ function closeLightbox() {
       stage.scrollTop = 0;
     }
     overlay.classList.remove('open');
+    const prev = overlay._prevFocus;
+    if (prev && typeof prev.focus === 'function') prev.focus();
   }
   document.body.style.overflow = '';
   document.removeEventListener('keydown', lightboxKeyHandler);
