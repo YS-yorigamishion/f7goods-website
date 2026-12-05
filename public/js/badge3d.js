@@ -233,7 +233,7 @@ export async function mount(container, options = {}) {
 
     const old = bodyGroup;
     bodyGroup = new THREE.Group();
-    const depth = 0.065;
+    const depth = isStandee ? 0.0325 : 0.065;
     const geo = new THREE.ExtrudeGeometry(shape, {
       depth,
       bevelEnabled: true,
