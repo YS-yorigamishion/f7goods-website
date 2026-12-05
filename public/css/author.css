@@ -860,7 +860,7 @@
 .work-modal-overlay.author-form-mode{padding:16px;align-items:center}
 .author-form-mode .work-modal{max-width:1280px;padding:0;height:min(800px,calc(100vh - 32px));max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
 .author-form-mode .work-modal > div:first-child{display:none!important}
-.author-form-mode #workModalBody{flex:1;min-height:0;display:flex}
+.author-form-mode #workModalBody{flex:1;min-height:0;display:flex}.author-form-mode #workEditorFoot{display:none!important}
 .author-form-mode .ab-editor{width:100%}
 .author-form-mode .ab-preview-note{margin-top:10px;padding:8px;border:1px dashed var(--line);border-radius:8px;font-size:9px;line-height:1.7;color:var(--haze);background:rgba(255,253,248,.6)}
 .author-form-mode .ab-preview-kicker{font-size:8px;color:var(--accent);font-weight:600;margin-top:5px}
