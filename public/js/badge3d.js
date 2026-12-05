@@ -1,4 +1,4 @@
-﻿import * as THREE from '/js/vendor/three.module.min.js';
+import * as THREE from '/js/vendor/three.module.min.js';
 import { OBJLoader } from '/js/vendor/OBJLoader.js';
 import { contours as makeContours } from '/js/vendor/d3-contour.js';
 
@@ -160,6 +160,7 @@ function disposeObject(obj) {
 
 export async function mount(container, options = {}) {
   if (!container) return null;
+  const isStandee = options.mode === 'standee';
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -185,6 +186,8 @@ export async function mount(container, options = {}) {
   const metal = new THREE.MeshStandardMaterial({ color: 0xcbd3da, metalness: 0.82, roughness: 0.28 });
   const sideMetal = new THREE.MeshStandardMaterial({ color: 0x9da8b2, metalness: 0.9, roughness: 0.34 });
   const pinMetal = new THREE.MeshStandardMaterial({ color: 0xc7d0d8, metalness: 0.92, roughness: 0.28, side: THREE.DoubleSide });
+  const acrylic = new THREE.MeshPhysicalMaterial({ color: 0xeaf8fb, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.18, transmission: 0.62, thickness: 0.18, ior: 1.46, side: THREE.DoubleSide, depthWrite: false });
+  const acrylicSide = new THREE.MeshPhysicalMaterial({ color: 0xcfeef4, metalness: 0, roughness: 0.12, transparent: true, opacity: 0.3, transmission: 0.45, thickness: 0.18, ior: 1.46, side: THREE.DoubleSide, depthWrite: false });
 
   let bodyGroup = null;
   let currentSrc = '';
@@ -240,7 +243,7 @@ export async function mount(container, options = {}) {
       curveSegments: 16
     });
     geo.center();
-    const body = new THREE.Mesh(geo, [metal, sideMetal]);
+    const body = new THREE.Mesh(geo, isStandee ? [acrylic, acrylicSide] : [metal, sideMetal]);
     bodyGroup.add(body);
 
     const frontShape = contour ? makeContourShape(contour, 0.915) : makeFallbackShape(aspect, 0.915);
@@ -272,16 +275,30 @@ export async function mount(container, options = {}) {
     const front = new THREE.Mesh(frontGeo, frontMat);
     front.position.z = depth / 2 + 0.0165;
     bodyGroup.add(front);
+    if (isStandee) {
+      const backTex = texture.clone();
+      backTex.needsUpdate = true;
+      backTex.wrapS = THREE.RepeatWrapping;
+      backTex.repeat.x = -1;
+      backTex.offset.x = 1;
+      const back = new THREE.Mesh(frontGeo.clone(), new THREE.MeshBasicMaterial({
+        map: backTex, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, toneMapped: false
+      }));
+      back.rotation.y = Math.PI;
+      back.position.z = -(depth / 2 + 0.0165);
+      bodyGroup.add(back);
+    }
     currentTexture = texture;
 
-    if (!loadedPin) loadedPin = await loadPinGeometry();
-    if (loadedPin) {
+    if (!isStandee && !loadedPin) loadedPin = await loadPinGeometry();
+    if (!isStandee && loadedPin) {
       const pinGeo = loadedPin.clone();
       pinGeo.computeBoundingBox();
       const size = pinGeo.boundingBox.getSize(new THREE.Vector3());
       const pin = new THREE.Mesh(pinGeo, pinMetal.clone());
       const pinScale = Math.min(0.62 / Math.max(size.x, 0.001), 0.32 / Math.max(size.y, 0.001));
       pin.scale.setScalar(pinScale);
+      pin.rotation.x = -Math.PI / 2;
       pin.position.set(0, 0, -depth / 2 - 0.022);
       bodyGroup.add(pin);
     }
