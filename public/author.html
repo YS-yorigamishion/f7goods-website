@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css?v=20261118q">
-  <link rel="stylesheet" href="/css/author.css?v=20261202a">
+  <link rel="stylesheet" href="/css/author.css?v=20261205a">
   <style>
     /* ONLY 摊位编辑：分段卡片 */
     .ab-sec {
@@ -3290,7 +3290,8 @@
             <div class="wf-pane-label">3D 预览图（可多张） <em>选填</em></div>
             <div id="wf3DPreview" class="wf-image-list">${images3D.map((img, i) => imageCard(img, i === 0 ? 'is-cover' : '')).join('')}</div>
             <div id="wf3DEmpty" class="wf-image-empty" style="${images3D.length ? 'display:none;' : ''}"><span>＋</span><b>选择 3D 预览图</b><small>建议透明背景、正面平铺</small></div>
-            <div class="wf-image-actions"><button type="button" class="wf-small-btn" onclick="openAuthorImageLib('wf3DPreview')">从图片库选择</button><span>第一张为默认，没有时使用封面图</span></div>
+            <div class="wf-image-actions"><button type="button" class="wf-small-btn" id="wf3DSelectBtn" onclick="openAuthor3DImageLib()">从图片库选择</button><span>第一张为默认，没有时使用封面图</span></div>
+            <div class="wf-tag-hint" id="wf3DGateHint">正在检查分类和标签…</div>
             <div class="wf-tag-hint">3D 预览按上传顺序展示，第一张为默认；未设置时回退到正常封面。透明背景、正面平铺效果更好。</div>
             <div class="wf-pane-label">前台预览</div>
             <div class="wf-live-card">
@@ -3403,10 +3404,13 @@
         categorySelect.dispatchEvent(new Event('change', { bubbles: true }));
         syncCustomCategory();
         updateLive();
+        updateAuthor3DGate();
       }));
-      categorySelect?.addEventListener('change', syncCustomCategory);
-      customCategory?.addEventListener('input', updateLive);
+      categorySelect?.addEventListener('change', () => { syncCustomCategory(); updateAuthor3DGate(); });
+      customCategory?.addEventListener('input', () => { updateLive(); updateAuthor3DGate(); });
       syncCustomCategory();
+      document.getElementById('wfTags')?.addEventListener('input', updateAuthor3DGate);
+      updateAuthor3DGate();
       $$('#wfStatusChips .wf-chip').forEach(btn => btn.addEventListener('click', () => {
         statusSelect.value = btn.dataset.value;
         $$('#wfStatusChips .wf-chip').forEach(b => b.classList.toggle('on', b === btn));
@@ -3462,6 +3466,60 @@
         new MutationObserver(updateLive).observe(imagesPreview, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
       }
       updateLive();
+    }
+
+    // 3D preview availability is determined by the current category or tags.
+    const PREVIEW_3D_CATEGORY_IDS = new Set(['huizhang', 'lipai', 'mingxinpian', 'pailide', 'tirzhi', 'tiezhi']);
+    const PREVIEW_3D_TYPE_NAMES = ['徽章', '立牌', '明信片', '拍立得', '贴纸', '色纸', '卡片', '海报', '纸制品'];
+    const PREVIEW_3D_NAME_RE = /徽章|立牌|明信片|拍立得|贴纸|色纸|卡片|海报|纸制品/;
+
+    function getAuthor3DContext() {
+      const category = document.getElementById('wfCategory')?.value || '';
+      const customCategory = (document.getElementById('wfCustomCategory')?.value || '').trim();
+      const tags = getTagChipValues('wfTags');
+      const categoryText = customCategory || '';
+      const supportedByCategory = PREVIEW_3D_CATEGORY_IDS.has(category) ||
+        PREVIEW_3D_NAME_RE.test(categoryText);
+      const supportedByTag = tags.some(tag => PREVIEW_3D_TYPE_NAMES.includes(String(tag).trim()));
+      return {
+        supported: supportedByCategory || supportedByTag,
+        hasTags: tags.length > 0 || !!customCategory,
+        category,
+        tags,
+        customCategory,
+        supportedByCategory,
+        supportedByTag
+      };
+    }
+
+    function updateAuthor3DGate() {
+      const hint = document.getElementById('wf3DGateHint');
+      const btn = document.getElementById('wf3DSelectBtn');
+      if (!hint || !btn) return;
+      const ctx = getAuthor3DContext();
+      const supportText = '支持 3D 预览的类型：徽章、立牌、明信片、拍立得、贴纸、色纸、卡片、海报、纸制品。';
+      btn.classList.toggle('is-disabled', !ctx.supported);
+      btn.setAttribute('aria-disabled', ctx.supported ? 'false' : 'true');
+      if (ctx.supported) {
+        hint.textContent = '当前分类或标签支持 3D 预览，可以从图片库选择。';
+        btn.title = '从图片库选择 3D 预览图';
+      } else if (!ctx.hasTags) {
+        hint.textContent = '请先填写标签，再选择 3D 预览图。' + supportText;
+        btn.title = '请先填写标签';
+      } else {
+        hint.textContent = '当前分类和标签暂不支持 3D 预览。' + supportText;
+        btn.title = '当前类型不支持 3D 预览';
+      }
+    }
+
+    function openAuthor3DImageLib() {
+      const ctx = getAuthor3DContext();
+      if (!ctx.supported) {
+        const supportText = '支持 3D 预览的类型：徽章、立牌、明信片、拍立得、贴纸、色纸、卡片、海报、纸制品。';
+        showToast((ctx.hasTags ? '当前分类和标签暂不支持 3D 预览。' : '请先填写标签，再选择 3D 预览图。') + supportText, 'warning', 6500);
+        return;
+      }
+      openAuthorImageLib('wf3DPreview');
     }
 
     // Image library picker for authors
@@ -6684,3 +6742,4 @@
 <script src="/js/tag-categories.js"></script>
 </body>
 </html>
+
