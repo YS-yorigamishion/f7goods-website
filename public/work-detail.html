@@ -306,8 +306,9 @@
             if (!isModel3D || !badgeHost) return Promise.resolve(null);
             if (badgeViewer) return Promise.resolve(badgeViewer);
             if (badgeViewerPromise) return badgeViewerPromise;
-            badgeViewerPromise = import('/js/badge3d.js?v=14').then(mod => mod.mount(badgeHost, {
-              image: imgUrl((window._work3DImages || [])[window._work3DIndex || 0] || work3DSrc, 1200)
+            badgeViewerPromise = import('/js/badge3d.js?v=22').then(mod => mod.mount(badgeHost, {
+              image: imgUrl((window._work3DImages || [])[window._work3DIndex || 0] || work3DSrc, 1200),
+              mode: isStandee3D ? 'standee' : 'badge'
             })).then(viewer => {
               badgeViewer = viewer;
               window._badgeViewer = viewer;
@@ -756,6 +757,12 @@
 <script src="/js/tag-categories.js"></script>
 </body>
 </html>
+
+
+
+
+
+
 
 
 

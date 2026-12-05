@@ -186,8 +186,8 @@ export async function mount(container, options = {}) {
   const metal = new THREE.MeshStandardMaterial({ color: 0xcbd3da, metalness: 0.82, roughness: 0.28 });
   const sideMetal = new THREE.MeshStandardMaterial({ color: 0x9da8b2, metalness: 0.9, roughness: 0.34 });
   const pinMetal = new THREE.MeshStandardMaterial({ color: 0xc7d0d8, metalness: 0.92, roughness: 0.28, side: THREE.DoubleSide });
-  const acrylic = new THREE.MeshPhysicalMaterial({ color: 0xeaf8fb, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.12, transmission: 0.8, thickness: 0.18, ior: 1.46, side: THREE.DoubleSide, depthWrite: false, emissive: 0x8fd2de, emissiveIntensity: 0.3 });
-  const acrylicSide = new THREE.MeshPhysicalMaterial({ color: 0xd8f6fb, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.26, transmission: 0.65, thickness: 0.18, ior: 1.46, side: THREE.DoubleSide, depthWrite: false, emissive: 0x89cbd8, emissiveIntensity: 0.35 });
+  const acrylic = new THREE.MeshBasicMaterial({ color: 0xeafcff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+  const acrylicSide = new THREE.MeshBasicMaterial({ color: 0xbdeef6, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
 
   let bodyGroup = null;
   let currentSrc = '';
@@ -338,6 +338,7 @@ export async function mount(container, options = {}) {
   dom.addEventListener('pointercancel', endDrag);
 
   const viewer = {
+    mode: isStandee ? 'standee' : 'badge',
     setImage,
     flip() { targetY += Math.PI; },
     reset() { targetX = 0.1; targetY = -0.22; },
@@ -353,6 +354,8 @@ export async function mount(container, options = {}) {
   await setImage(options.image || '');
   return viewer;
 }
+
+
 
 
 
