@@ -180,6 +180,33 @@ function makeBackTexture() {
   return tex;
 }
 
+function makeDishGeometry(shape, rimZ, depression) {
+  const pts = shape.getPoints(64);
+  if (pts.length > 1 && pts[0].distanceTo(pts[pts.length - 1]) < 0.00001) pts.pop();
+  const rings = [0.22, 0.45, 0.68, 0.86, 1];
+  const n = pts.length;
+  const positions = [0, 0, rimZ + depression];
+  for (const s of rings) {
+    for (const p of pts) {
+      positions.push(p.x * s, p.y * s, rimZ + depression * (1 - s * s));
+    }
+  }
+  const indices = [];
+  for (let i = 0; i < n; i++) indices.push(0, 1 + i, 1 + (i + 1) % n);
+  for (let r = 0; r < rings.length - 1; r++) {
+    const a = 1 + r * n, b = a + n;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      indices.push(a + i, b + i, a + j, a + j, b + i, b + j);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export async function mount(container, options = {}) {
   if (!container) return null;
   const isStandee = options.mode === 'standee';
@@ -265,25 +292,8 @@ export async function mount(container, options = {}) {
       curveSegments: 16
     });
     geo.center();
-    if (!isStandee) {
-      // Give the back face a shallow stamped-metal recess instead of a flat slab.
-      geo.computeBoundingBox();
-      const bb = geo.boundingBox;
-      const rmax = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y) * 0.5 || 0.5;
-      const pos = geo.attributes.position;
-      const depression = depth * 0.23;
-      for (let i = 0; i < pos.count; i++) {
-        const z = pos.getZ(i);
-        if (z > -depth * 0.22) continue;
-        const r = Math.hypot(pos.getX(i), pos.getY(i)) / rmax;
-        if (r >= 0.94) continue;
-        const falloff = 1 - (r / 0.94) * (r / 0.94);
-        pos.setZ(i, z + depression * falloff);
-      }
-      pos.needsUpdate = true;
-      geo.computeVertexNormals();
-    }
-    const body = new THREE.Mesh(geo, isStandee ? [acrylic, acrylicSide] : [metal, sideMetal]);
+    const hiddenFace = new THREE.MeshBasicMaterial({ visible: false });
+    const body = new THREE.Mesh(geo, isStandee ? [acrylic, acrylicSide] : [hiddenFace, sideMetal]);
     bodyGroup.add(body);
 
     const frontShape = contour ? makeContourShape(contour, 0.915) : makeFallbackShape(aspect, 0.915);
@@ -317,19 +327,13 @@ export async function mount(container, options = {}) {
     bodyGroup.add(front);
     if (!isStandee) {
       const backShape = contour ? makeContourShape(contour, 0.955) : makeFallbackShape(aspect, 0.955);
-      const backGeo = new THREE.ShapeGeometry(backShape, 24);
-      const bp = backGeo.attributes.position;
-      const bu = backGeo.attributes.uv;
-      let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
-      for (let i = 0; i < bp.count; i++) {
-        const px = bp.getX(i), py = bp.getY(i);
-        bx0 = Math.min(bx0, px); bx1 = Math.max(bx1, px); by0 = Math.min(by0, py); by1 = Math.max(by1, py);
-      }
-      const bw = Math.max(0.0001, bx1 - bx0), bh = Math.max(0.0001, by1 - by0);
-      for (let i = 0; i < bu.count; i++) bu.setXY(i, (bp.getX(i) - bx0) / bw, (bp.getY(i) - by0) / bh);
-      const back = new THREE.Mesh(backGeo, new THREE.MeshBasicMaterial({ map: makeBackTexture(), side: THREE.DoubleSide }));
-      back.position.z = -(depth / 2 + 0.004);
+      const dishMat = metal.clone();
+      dishMat.side = THREE.DoubleSide;
+      const back = new THREE.Mesh(makeDishGeometry(backShape, -depth / 2 - 0.004, depth * 0.42), dishMat);
       bodyGroup.add(back);
+      const frontPlate = new THREE.Mesh(new THREE.ShapeGeometry(frontShape, 24), metal);
+      frontPlate.position.z = depth / 2 + 0.004;
+      bodyGroup.add(frontPlate);
     }
     if (isStandee) {
       const backTex = texture.clone();
@@ -355,7 +359,7 @@ export async function mount(container, options = {}) {
       const pinScale = Math.min(0.62 / Math.max(size.x, 0.001), 0.32 / Math.max(size.y, 0.001));
       pin.scale.setScalar(pinScale);
       pin.rotation.x = -Math.PI / 2;
-      pin.position.set(0, 0, -depth / 2 - 0.014);
+      pin.position.set(0, 0, -depth / 2 - 0.02);
       bodyGroup.add(pin);
     }
 
@@ -410,6 +414,7 @@ export async function mount(container, options = {}) {
   await setImage(options.image || '');
   return viewer;
 }
+
 
 
 
