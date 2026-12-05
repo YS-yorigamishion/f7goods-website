@@ -2028,6 +2028,8 @@ app.post('/api/author/works/:id/split', authorAuthMiddleware, async (req, res) =
   const requireApproval = workRequireApproval(readJSON('circles.json').find(c => c.id === req.author.circleId));
   const now = new Date().toISOString();
   let maxOrder = works.reduce((max, w) => Math.max(max, w.order ?? 0), 0);
+  const originalOrder = Number.isFinite(Number(original.order)) ? Number(original.order) : maxOrder;
+  const originalCreatedAt = original.createdAt || now;
 
   const contentFor = (item, i) => {
     const category = String(item.category || original.category || '');
@@ -2094,8 +2096,8 @@ app.post('/api/author/works/:id/split', authorAuthMiddleware, async (req, res) =
       circles: [req.author.circleId],
       likes: 0,
       wants: 0,
-      order: ++maxOrder,
-      createdAt: now,
+      order: originalOrder + i * 0.001,
+      createdAt: originalCreatedAt,
       approvalStatus: requireApproval ? 'pending' : 'approved',
       submittedBy: req.author.circleId,
       ...content
