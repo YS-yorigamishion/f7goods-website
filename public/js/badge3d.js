@@ -328,7 +328,7 @@ export async function mount(container, options = {}) {
       const bw = Math.max(0.0001, bx1 - bx0), bh = Math.max(0.0001, by1 - by0);
       for (let i = 0; i < bu.count; i++) bu.setXY(i, (bp.getX(i) - bx0) / bw, (bp.getY(i) - by0) / bh);
       const back = new THREE.Mesh(backGeo, new THREE.MeshBasicMaterial({ map: makeBackTexture(), side: THREE.DoubleSide }));
-      back.position.z = -(depth / 2 - 0.001);
+      back.position.z = -(depth / 2 + 0.004);
       bodyGroup.add(back);
     }
     if (isStandee) {
@@ -355,7 +355,7 @@ export async function mount(container, options = {}) {
       const pinScale = Math.min(0.62 / Math.max(size.x, 0.001), 0.32 / Math.max(size.y, 0.001));
       pin.scale.setScalar(pinScale);
       pin.rotation.x = -Math.PI / 2;
-      pin.position.set(0, 0, -depth / 2 + 0.002);
+      pin.position.set(0, 0, -depth / 2 - 0.014);
       bodyGroup.add(pin);
     }
 
