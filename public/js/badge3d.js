@@ -202,6 +202,12 @@ function makeDishGeometry(shape, rimZ, depression) {
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  const uvs = new Float32Array((positions.length / 3) * 2);
+  for (let i = 0; i < positions.length / 3; i++) {
+    uvs[i * 2] = positions[i * 3] + 0.5;
+    uvs[i * 2 + 1] = positions[i * 3 + 1] + 0.5;
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
   geo.setIndex(indices);
   geo.computeVertexNormals();
   return geo;
@@ -327,8 +333,7 @@ export async function mount(container, options = {}) {
     bodyGroup.add(front);
     if (!isStandee) {
       const backShape = contour ? makeContourShape(contour, 0.955) : makeFallbackShape(aspect, 0.955);
-      const dishMat = metal.clone();
-      dishMat.side = THREE.DoubleSide;
+      const dishMat = new THREE.MeshStandardMaterial({ map: makeBackTexture(), metalness: 0.62, roughness: 0.3, side: THREE.DoubleSide });
       const back = new THREE.Mesh(makeDishGeometry(backShape, -depth / 2 - 0.004, depth * 0.42), dishMat);
       bodyGroup.add(back);
       const frontPlate = new THREE.Mesh(new THREE.ShapeGeometry(frontShape, 24), metal);
