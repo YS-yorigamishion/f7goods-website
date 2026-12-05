@@ -85,10 +85,10 @@
 #circleDetail .at-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);justify-self:center;box-shadow:0 0 0 3px rgba(196,67,79,.1)}
 #circleDetail .at-update-main b{display:block;font:600 14px/1.5 var(--serif)}#circleDetail .at-update-main span{font-size:8px;color:var(--haze)}
 #circleDetail .at-update-arrow{font-size:13px;color:var(--line-strong)}
-#circleDetail .at-empty{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:37px 20px;text-align:center;color:var(--haze);font-size:9.5px}
+#circleDetail .at-empty{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:37px 20px;text-align:center;color:var(--haze);font-size:9.5px}#circleDetail .at-empty-shell{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:14px;box-shadow:0 8px 22px rgba(58,48,39,.04)}
 #circleDetail .at-empty b{display:block;font:600 17px var(--serif);color:var(--ink);margin-bottom:4px}
 @media(max-width:980px){#circleDetail .at-event{grid-template-columns:220px minmax(0,1fr) 86px}#circleDetail .at-projects{grid-template-columns:1fr}}
-@media(max-width:700px){#circleDetail .at-panel.cp-panel{padding:14px 13px!important}#circleDetail .at-event{grid-template-columns:1fr;min-height:0}#circleDetail .at-event-cover{height:210px;min-height:0}#circleDetail .at-event-main{padding:14px 15px 12px}#circleDetail .at-event-main h3{font-size:19px}#circleDetail .at-date{border-left:0;border-top:1px solid var(--line);flex-direction:row;gap:7px;justify-content:flex-start;padding:7px 15px}#circleDetail .at-date b{font-size:20px}#circleDetail .at-date span{margin:0}#circleDetail .at-project{grid-template-columns:106px minmax(0,1fr);min-height:116px}#circleDetail .at-project-body{padding:10px}#circleDetail .at-project-body h3{font-size:13px}#circleDetail .at-timeline{padding:2px 14px}#circleDetail .at-update{grid-template-columns:68px 12px minmax(0,1fr) 12px;gap:7px;padding:12px 0}#circleDetail .at-update-main b{font-size:13px}}
+@media(max-width:700px){#circleDetail .at-empty-shell{padding:14px 13px;margin-top:13px}#circleDetail .at-panel.cp-panel{padding:14px 13px!important}#circleDetail .at-event{grid-template-columns:1fr;min-height:0}#circleDetail .at-event-cover{height:210px;min-height:0}#circleDetail .at-event-main{padding:14px 15px 12px}#circleDetail .at-event-main h3{font-size:19px}#circleDetail .at-date{border-left:0;border-top:1px solid var(--line);flex-direction:row;gap:7px;justify-content:flex-start;padding:7px 15px}#circleDetail .at-date b{font-size:20px}#circleDetail .at-date span{margin:0}#circleDetail .at-project{grid-template-columns:106px minmax(0,1fr);min-height:116px}#circleDetail .at-project-body{padding:10px}#circleDetail .at-project-body h3{font-size:13px}#circleDetail .at-timeline{padding:2px 14px}#circleDetail .at-update{grid-template-columns:68px 12px minmax(0,1fr) 12px;gap:7px;padding:12px 0}#circleDetail .at-update-main b{font-size:13px}}
 </style></head>
 <body>
   <nav class="navbar" id="navbar"></nav>
@@ -516,7 +516,7 @@
       homeLayout.className = 'cp-layout cp-layout-single';
       const homeMain = document.createElement('div');
       homeMain.className = 'cp-main';
-      homeMain.innerHTML = (membersSection + featuredSection + seriesSection + updateSection) || '<div class="at-empty"><b>暂无公开内容</b>这位作者还没有发布作品或公开内容。</div>';
+      homeMain.innerHTML = (membersSection + featuredSection + seriesSection + updateSection) || '<div class="at-empty-shell"><div class="at-empty"><b>暂无公开内容</b>这位作者还没有发布作品或公开内容。</div></div>';
       homeLayout.appendChild(homeMain);
       home.appendChild(homeLayout);
       panels.home = home;
@@ -526,7 +526,7 @@
       worksPanel.className = 'cl-tab-panel cp-panel';
       worksPanel.setAttribute('role', 'tabpanel');
       if (works.length && main) worksPanel.appendChild(main);
-      else worksPanel.innerHTML = '<div class="at-empty"><b>暂无公开作品</b>这位作者还没有发布作品。</div>';
+      else worksPanel.innerHTML = '<div class="at-empty-shell"><div class="at-empty"><b>暂无公开作品</b>这位作者还没有发布作品。</div></div>';
       panels.works = worksPanel;
 
       const dateParts = (value) => {
