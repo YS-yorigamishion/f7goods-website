@@ -158,6 +158,28 @@ function disposeObject(obj) {
   });
 }
 
+function makeBackTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(256, 230, 16, 256, 256, 255);
+  g.addColorStop(0, '#687580');
+  g.addColorStop(0.34, '#87939d');
+  g.addColorStop(0.68, '#b9c2ca');
+  g.addColorStop(0.88, '#d7dee4');
+  g.addColorStop(1, '#8b96a1');
+  x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+  const ring = x.createRadialGradient(256, 256, 196, 256, 256, 250);
+  ring.addColorStop(0, 'rgba(255,255,255,0)');
+  ring.addColorStop(.72, 'rgba(255,255,255,0)');
+  ring.addColorStop(.9, 'rgba(255,255,255,.34)');
+  ring.addColorStop(1, 'rgba(35,45,55,.2)');
+  x.fillStyle = ring; x.fillRect(0, 0, 512, 512);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export async function mount(container, options = {}) {
   if (!container) return null;
   const isStandee = options.mode === 'standee';
@@ -293,6 +315,22 @@ export async function mount(container, options = {}) {
     const front = new THREE.Mesh(frontGeo, frontMat);
     front.position.z = depth / 2 + 0.0165;
     bodyGroup.add(front);
+    if (!isStandee) {
+      const backShape = contour ? makeContourShape(contour, 0.955) : makeFallbackShape(aspect, 0.955);
+      const backGeo = new THREE.ShapeGeometry(backShape, 24);
+      const bp = backGeo.attributes.position;
+      const bu = backGeo.attributes.uv;
+      let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+      for (let i = 0; i < bp.count; i++) {
+        const px = bp.getX(i), py = bp.getY(i);
+        bx0 = Math.min(bx0, px); bx1 = Math.max(bx1, px); by0 = Math.min(by0, py); by1 = Math.max(by1, py);
+      }
+      const bw = Math.max(0.0001, bx1 - bx0), bh = Math.max(0.0001, by1 - by0);
+      for (let i = 0; i < bu.count; i++) bu.setXY(i, (bp.getX(i) - bx0) / bw, (bp.getY(i) - by0) / bh);
+      const back = new THREE.Mesh(backGeo, new THREE.MeshBasicMaterial({ map: makeBackTexture(), side: THREE.DoubleSide }));
+      back.position.z = -(depth / 2 - 0.001);
+      bodyGroup.add(back);
+    }
     if (isStandee) {
       const backTex = texture.clone();
       backTex.needsUpdate = true;
@@ -317,7 +355,7 @@ export async function mount(container, options = {}) {
       const pinScale = Math.min(0.62 / Math.max(size.x, 0.001), 0.32 / Math.max(size.y, 0.001));
       pin.scale.setScalar(pinScale);
       pin.rotation.x = -Math.PI / 2;
-      pin.position.set(0, 0, -depth / 2 - 0.012);
+      pin.position.set(0, 0, -depth / 2 + 0.002);
       bodyGroup.add(pin);
     }
 
