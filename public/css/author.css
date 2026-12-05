@@ -1061,3 +1061,5 @@
   .work-editor-mode .work-editor-foot{padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));gap:5px}.work-editor-foot-note{display:none}.work-editor-foot .btn{height:38px;padding:0 11px}.work-editor-foot .btn-primary{flex:1}
   .wf-section-head h2{font-size:14px}
 }
+
+.author-work-chip-actions{display:flex;gap:2px;margin-left:auto;flex:0 0 auto;align-items:center}.author-work-chip-actions button{border:0;background:transparent;color:var(--haze);cursor:pointer;font-size:.86rem;line-height:1;padding:2px 3px}.author-work-chip-actions button:hover{color:var(--accent)}

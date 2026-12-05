@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css?v=20261118q">
-  <link rel="stylesheet" href="/css/author.css?v=20261205a">
+  <link rel="stylesheet" href="/css/author.css?v=20261205b">
   <style>
     /* ONLY 摊位编辑：分段卡片 */
     .ab-sec {
@@ -6199,14 +6199,31 @@
       if (!box) return;
       const all = window._authorSeriesAvailableWorks || [];
       const ids = window._authorSeriesSelectedWorkIds || new Set();
-      const chosen = all.filter(w => ids.has(String(w.id)));
+      const byId = new Map(all.map(w => [String(w.id), w]));
+      const chosen = [...ids].map(id => byId.get(String(id))).filter(Boolean);
       box.innerHTML = chosen.length
-        ? chosen.map(w => `<div class="author-work-chip">
+        ? chosen.map((w, index) => `<div class="author-work-chip">
             <div class="author-work-chip-img">${w.images?.[0] ? `<img src="${escapeHtml(imgUrl(w.images[0], 120))}" alt="">` : '<span>作品</span>'}</div>
-            <div class="author-work-chip-info"><b>${escapeHtml(w.title || '未命名')}</b><small>${escapeHtml(STATUS_LABELS?.[w.status] || '')}${(!w.approvalStatus || w.approvalStatus === 'approved') ? '' : ' · 待审核'}</small></div>
-            <button type="button" onclick="removeAuthorSeriesWork('${w.id}')" aria-label="移除">×</button>
+            <div class="author-work-chip-info"><b>${escapeHtml(w.title || '未命名')}</b><small>${escapeHtml(STATUS_LABELS?.[w.status] || '')}${(!w.approvalStatus || w.approvalStatus === 'approved') ? '' : ' · 待审核'} · 第 ${index + 1} 位</small></div>
+            <div class="author-work-chip-actions">
+              <button type="button" onclick="moveAuthorSeriesWork('${w.id}', -1)" aria-label="上移" title="上移">↑</button>
+              <button type="button" onclick="moveAuthorSeriesWork('${w.id}', 1)" aria-label="下移" title="下移">↓</button>
+              <button type="button" onclick="removeAuthorSeriesWork('${w.id}')" aria-label="移除">×</button>
+            </div>
           </div>`).join('')
         : '<p class="author-featured-hint">未选择作品，前台不会显示这个系列的作品。</p>';
+    }
+
+    function moveAuthorSeriesWork(id, direction) {
+      const ids = window._authorSeriesSelectedWorkIds;
+      if (!ids) return;
+      const order = [...ids];
+      const index = order.indexOf(String(id));
+      const next = index + direction;
+      if (index < 0 || next < 0 || next >= order.length) return;
+      [order[index], order[next]] = [order[next], order[index]];
+      window._authorSeriesSelectedWorkIds = new Set(order);
+      renderAuthorSeriesSelectedWorks();
     }
 
     function removeAuthorSeriesWork(id) {
@@ -6829,4 +6846,5 @@
 <script src="/js/tag-categories.js"></script>
 </body>
 </html>
+
 

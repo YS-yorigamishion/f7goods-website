@@ -1406,12 +1406,15 @@ function collectSeriesTags(workIds, worksList) {
   });
   return tags;
 }
+function worksInSeriesOrder(workIds, works) {
+  const map = new Map((works || []).map(w => [String(w.id), w]));
+  return (Array.isArray(workIds) ? workIds : []).map(id => map.get(String(id))).filter(Boolean);
+}
+
 function authorSeriesWorks(circleId, workIds) {
   const works = readJSON('works.json').filter(w => (w.circles || []).includes(circleId));
-  if (!Array.isArray(workIds) || !workIds.length) return [];
-  const wanted = new Set(workIds.map(String));
-  return works.filter(w => wanted.has(String(w.id)));
-}
+  return worksInSeriesOrder(workIds, works);
+} 
 
 app.get('/api/author/series', authorAuthMiddleware, (req, res) => {
   const circleId = req.author.circleId;
@@ -1525,8 +1528,8 @@ app.get('/api/series', (req, res) => {
     }
     const result = series.map(s => {
       const own = works.filter(w => (w.circles || []).includes(s.circleId));
-      const selected = new Set((Array.isArray(s.workIds) ? s.workIds : []).map(String));
-      const items = publicWorks.filter(w => selected.has(String(w.id)) && (w.circles || []).includes(s.circleId));
+      const scoped = publicWorks.filter(w => (w.circles || []).includes(s.circleId));
+      const items = worksInSeriesOrder(s.workIds, scoped);
       return { ...s, status: normalizeSeriesStatus(s.status), works: items, workCount: items.length };
     }).filter(s => s.works.length > 0).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     res.json(result);
@@ -1540,8 +1543,8 @@ app.get('/api/series/:id', (req, res) => {
   const series = readJSON('series.json').find(s => s.id === req.params.id);
   if (!series) return res.status(404).json({ error: '系列未找到' });
   const works = readJSON('works.json').filter(isWorkPublic);
-  const selected = new Set((Array.isArray(series.workIds) ? series.workIds : []).map(String));
-  const items = works.filter(w => selected.has(String(w.id)) && (w.circles || []).includes(series.circleId));
+  const scoped = works.filter(w => (w.circles || []).includes(series.circleId));
+  const items = worksInSeriesOrder(series.workIds, scoped);
   const owner = readJSON('circles.json').find(c => c.id === series.circleId);
   res.json({ ...series, status: normalizeSeriesStatus(series.status), works: items, workCount: items.length, owner: owner ? { id: owner.id, name: owner.name, logo: owner.logo || '' } : null });
 });
