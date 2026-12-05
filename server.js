@@ -1992,6 +1992,150 @@ app.put('/api/author/works/batch', authorAuthMiddleware, async (req, res) => {
   res.json({ success: true, updated });
 });
 
+// Author: split a multi-image work into one work per image
+app.post('/api/author/works/:id/split', authorAuthMiddleware, async (req, res) => {
+  let works = readJSON('works.json');
+  const index = works.findIndex(w => w.id === req.params.id);
+  if (index === -1) return res.status(404).json({ error: '作品未找到' });
+  const original = works[index];
+  if (!(original.circles || []).includes(req.author.circleId)) return res.status(403).json({ error: '无权拆分此作品' });
+
+  const allImages = [...(original.images || []), ...(original.moreImages || [])].filter(Boolean);
+  if (allImages.length < 2) return res.status(400).json({ error: '该作品只有一张图片，无需拆分' });
+
+  const inputItems = Array.isArray(req.body.items) ? req.body.items : [];
+  if (inputItems.length !== allImages.length) {
+    return res.status(400).json({ error: `需要提交全部 ${allImages.length} 张图片` });
+  }
+  const imageSet = new Set(allImages);
+  const seen = new Set();
+  for (const item of inputItems) {
+    const img = String(item?.image || '');
+    if (!imageSet.has(img) || seen.has(img)) return res.status(400).json({ error: '拆分图片不匹配' });
+    seen.add(img);
+  }
+
+  let categories = { works: [] };
+  try { categories = readJSON('categories.json'); } catch {}
+  const categoryNames = {};
+  (categories.works || []).forEach(c => { categoryNames[c.id] = c.name; });
+  const oldAutoTag = original.category === 'qita' ? (original.customCategory || '其它') : (categoryNames[original.category] || original.category || '');
+  const titleBase = String(original.title || '').trim();
+
+  const requireApproval = workRequireApproval(readJSON('circles.json').find(c => c.id === req.author.circleId));
+  const now = new Date().toISOString();
+  let maxOrder = works.reduce((max, w) => Math.max(max, w.order ?? 0), 0);
+
+  const contentFor = (item, i) => {
+    const category = String(item.category || original.category || '');
+    const customCategory = category === 'qita' ? String(item.customCategory || '').trim() : '';
+    const newAutoTag = category === 'qita' ? (customCategory || '其它') : (categoryNames[category] || category || '');
+    let tags = Array.isArray(original.tags) ? [...original.tags] : [];
+    if (newAutoTag && oldAutoTag && newAutoTag !== oldAutoTag) {
+      tags = tags.filter(tag => String(tag).trim() !== oldAutoTag);
+      if (!tags.some(tag => String(tag).trim() === newAutoTag)) tags.push(newAutoTag);
+    }
+    return {
+      title: String(item.title || (i === 0 ? titleBase : `${titleBase} · 图${i + 1}`)).slice(0, 80),
+      category,
+      customCategory,
+      images: [String(item.image)],
+      moreImages: [],
+      tags,
+      tagCategories: original.tagCategories || {},
+      description: original.description || '',
+      status: original.status,
+      price: original.price,
+      releaseDate: original.releaseDate,
+      endDate: original.endDate,
+      socialLinks: original.socialLinks || {},
+      isCommissioned: !!original.isCommissioned,
+      commissionedBy: original.commissionedBy || '',
+      relatedEvents: Array.isArray(original.relatedEvents) ? [...original.relatedEvents] : [],
+      image3D: i === 0 ? (original.image3D || '') : '',
+      images3D: i === 0 ? (Array.isArray(original.images3D) ? [...original.images3D] : []) : []
+    };
+  };
+
+  const firstContent = contentFor(inputItems[0], 0);
+  const beforeEdit = JSON.parse(JSON.stringify(original));
+  if (requireApproval) {
+    if (!original.published || original.approvalStatus !== 'approved') {
+      Object.assign(original, firstContent);
+      original.approvalStatus = 'pending';
+      original.submittedAt = now;
+      original.submittedBy = req.author.circleId;
+      delete original.pendingRevision;
+    } else {
+      original.pendingRevision = {
+        ...pickWorkContent({ ...original, ...firstContent }),
+        submittedAt: now,
+        submittedBy: req.author.circleId
+      };
+      original.approvalStatus = 'pending';
+      original.rejectReason = '';
+    }
+  } else {
+    Object.assign(original, firstContent);
+    original.approvalStatus = 'approved';
+    original.published = pickWorkContent(original);
+    delete original.pendingRevision;
+    delete original.rejectReason;
+  }
+
+  const clones = [];
+  for (let i = 1; i < inputItems.length; i++) {
+    const content = contentFor(inputItems[i], i);
+    const clone = {
+      id: 'w' + Date.now() + Math.random().toString(36).slice(2, 7),
+      circles: [req.author.circleId],
+      likes: 0,
+      wants: 0,
+      order: ++maxOrder,
+      createdAt: now,
+      approvalStatus: requireApproval ? 'pending' : 'approved',
+      submittedBy: req.author.circleId,
+      ...content
+    };
+    if (!requireApproval) clone.published = pickWorkContent(clone);
+    clones.push(clone);
+    works.push(clone);
+    await new Promise(r => setTimeout(r, 1));
+  }
+
+  await writeJSON('works.json', works);
+
+  // Keep the same event/project associations for every generated work.
+  if (clones.length) {
+    try {
+      let events = readJSON('events.json');
+      const eventIds = new Set(original.relatedEvents || []);
+      let changed = false;
+      events.forEach(evt => {
+        if (eventIds.has(evt.id)) {
+          const ids = evt.relatedWorks || [];
+          clones.forEach(clone => { if (!ids.includes(clone.id)) { ids.push(clone.id); changed = true; } });
+          evt.relatedWorks = ids;
+        }
+      });
+      if (changed) await writeJSON('events.json', events);
+    } catch {}
+    try {
+      let projects = readJSON('projects.json');
+      let changed = false;
+      projects.forEach(proj => {
+        if ((proj.works || []).includes(original.id)) {
+          clones.forEach(clone => { if (!proj.works.includes(clone.id)) { proj.works.push(clone.id); changed = true; } });
+        }
+      });
+      if (changed) await writeJSON('projects.json', projects);
+    } catch {}
+  }
+
+  const circle = readJSON('circles.json').find(c => c.id === req.author.circleId);
+  logEdit(circle?.name || '作者', '拆分作品', original.title || original.id, `拆分为 ${inputItems.length} 个作品`, '', { before: beforeEdit, after: works[index] });
+  res.json({ success: true, works: [works[index], ...clones], pending: requireApproval });
+});
 // Author: update own work
 app.put('/api/author/works/:id', authorAuthMiddleware, async (req, res) => {
   let works = readJSON('works.json');

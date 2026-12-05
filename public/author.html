@@ -1819,6 +1819,7 @@
       }
       grid.innerHTML = works.map((w, i) => {
         const hasImg = w.images && w.images.length > 0;
+        const splitCount = (w.images || []).length + (w.moreImages || []).length;
         const approvalBadge = w._hasPendingRevision ? '<span style="position:absolute;top:8px;left:8px;background:#f39c12;color:white;padding:0.1rem 0.4rem;border-radius:4px;font-size:0.65rem;z-index:2;">修改审核中</span>'
           : w.approvalStatus === 'approved' ? '<span style="position:absolute;top:8px;left:8px;background:#2ecc71;color:white;padding:0.1rem 0.4rem;border-radius:4px;font-size:0.65rem;z-index:2;">✓ 已批准</span>'
           : w.approvalStatus === 'rejected' ? '<span style="position:absolute;top:8px;left:8px;background:var(--accent);color:white;padding:0.1rem 0.4rem;border-radius:4px;font-size:0.65rem;z-index:2;">已拒绝</span>'
@@ -1840,6 +1841,7 @@
                 ${Object.entries(STATUS_LABELS).map(([k,v]) => `<option value="${k}"${w.status===k?' selected':''}>${v}</option>`).join('')}
               </select>
               <button class="btn-sm" onclick="event.stopPropagation();duplicateWork('${w.id}')" title="复制作品" style="font-size:0.7rem;padding:0.15rem 0.4rem;background:var(--border);color:var(--ink);">📋</button>
+              ${splitCount > 1 ? `<button class="btn-sm" onclick="event.stopPropagation();openSplitWorkModal('${w.id}')" title="拆分作品" style="font-size:0.7rem;padding:0.15rem 0.4rem;background:#6c5ce7;color:white;">✂️</button>` : ''}
               <button class="btn-sm" onclick="event.stopPropagation();deleteAuthorWork('${w.id}')" title="删除作品" style="font-size:0.7rem;padding:0.15rem 0.4rem;background:var(--accent);color:white;">🗑</button>
             </div>
             <h3 class="card-title" style="font-size:0.9rem;margin-top:0.3rem;">${escapeHtml(w.title)}</h3>
@@ -1953,6 +1955,91 @@
       if (result) {
         showToast('作品已复制', 'success');
         loadAuthorWorks();
+      }
+    }
+
+    // Split a multi-image work into one work per image
+    function openSplitWorkModal(workId) {
+      const work = authorWorksData.find(w => w.id === workId);
+      if (!work) return;
+      const images = [...(work.images || []), ...(work.moreImages || [])].filter(Boolean);
+      if (images.length < 2) { showToast('该作品只有一张图片，无需拆分', 'error'); return; }
+
+      const catOptions = Object.entries(CATEGORIES).map(([k, v]) =>
+        `<option value="${escapeHtml(k)}"${k === work.category ? ' selected' : ''}>${escapeHtml(v)}</option>`
+      ).join('');
+      const bulkOptions = Object.entries(CATEGORIES).map(([k, v]) =>
+        `<option value="${escapeHtml(k)}">${escapeHtml(v)}</option>`
+      ).join('');
+      const rows = images.map((img, i) => `
+        <div class="split-work-row" data-image="${escapeHtml(img)}" style="display:flex;gap:0.7rem;padding:0.65rem;border:1px solid var(--border);border-radius:7px;margin-bottom:0.55rem;align-items:center;">
+          <img src="${escapeHtml(imgUrl(img, 180))}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:5px;flex:0 0 64px;">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;gap:0.4rem;align-items:center;margin-bottom:0.35rem;">
+              <b style="font-size:0.75rem;color:var(--haze);">${i === 0 ? '原作品' : '新作品 ' + (i + 1)}</b>
+            </div>
+            <input class="form-input split-title" value="${escapeHtml(work.title || '')}" placeholder="作品标题" style="font-size:0.78rem;padding:0.28rem 0.4rem;margin-bottom:0.35rem;">
+            <div style="display:flex;gap:0.35rem;">
+              <select class="form-input split-cat" style="font-size:0.76rem;padding:0.25rem 0.35rem;">${catOptions}</select>
+              <input class="form-input split-custom" value="${escapeHtml(work.customCategory || '')}" placeholder="自定义分类（选其它时）" style="font-size:0.76rem;padding:0.25rem 0.35rem;max-width:140px;">
+            </div>
+          </div>
+        </div>`).join('');
+
+      const overlay = document.createElement('div');
+      overlay.id = 'splitWorkOverlay';
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:1rem;';
+      overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+      overlay.innerHTML = `
+        <div style="background:var(--card-bg);border-radius:var(--radius);padding:1.25rem;max-width:700px;width:100%;max-height:88vh;overflow-y:auto;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
+            <div><h3 style="margin:0;">拆分作品</h3><p style="margin:0.25rem 0 0;color:var(--haze);font-size:0.78rem;">将 ${images.length} 张图片拆成 ${images.length} 个独立作品。第一张保留原作品，其余新建。</p></div>
+            <button onclick="document.getElementById('splitWorkOverlay').remove()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--haze);">×</button>
+          </div>
+          <div style="display:flex;gap:0.45rem;align-items:center;padding:0.55rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:0.65rem;">
+            <span style="font-size:0.75rem;color:var(--haze);white-space:nowrap;">统一设置类型</span>
+            <select id="splitBulkCategory" class="form-input" style="font-size:0.78rem;padding:0.28rem 0.4rem;">${bulkOptions}</select>
+            <button class="btn" style="font-size:0.75rem;padding:0.3rem 0.7rem;" onclick="applySplitBulkCategory()">应用到全部</button>
+          </div>
+          <div id="splitWorkRows">${rows}</div>
+          <div style="display:flex;gap:0.6rem;margin-top:0.8rem;">
+            <button class="btn btn-primary" id="splitWorkSubmitBtn" style="flex:1;" onclick="submitSplitWork('${escapeHtml(work.id)}')">确认拆分</button>
+            <button class="btn" style="flex:1;background:var(--border);color:var(--ink);" onclick="document.getElementById('splitWorkOverlay').remove()">取消</button>
+          </div>
+        </div>`;
+      document.body.appendChild(overlay);
+    }
+
+    function applySplitBulkCategory() {
+      const cat = document.getElementById('splitBulkCategory')?.value;
+      if (!cat) return;
+      document.querySelectorAll('#splitWorkRows .split-cat').forEach(sel => { sel.value = cat; });
+    }
+
+    async function submitSplitWork(workId) {
+      const rows = [...document.querySelectorAll('#splitWorkRows .split-work-row')];
+      if (!rows.length) return;
+      const items = rows.map(row => ({
+        image: row.dataset.image,
+        title: row.querySelector('.split-title')?.value.trim() || '',
+        category: row.querySelector('.split-cat')?.value || '',
+        customCategory: row.querySelector('.split-custom')?.value.trim() || ''
+      }));
+      const btn = document.getElementById('splitWorkSubmitBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '拆分中…'; }
+      showLoading('拆分中...');
+      try {
+        const result = await authorAPI('POST', '/api/author/works/' + workId + '/split', { items });
+        if (result) {
+          document.getElementById('splitWorkOverlay')?.remove();
+          showToast(result.pending ? '已拆分，作品等待审核' : '作品已拆分', 'success');
+          await loadAuthorWorks();
+        }
+      } catch (err) {
+        showToast('拆分失败：' + err.message, 'error');
+      } finally {
+        hideLoading();
+        if (btn) { btn.disabled = false; btn.textContent = '确认拆分'; }
       }
     }
 
