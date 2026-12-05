@@ -186,8 +186,8 @@ export async function mount(container, options = {}) {
   const metal = new THREE.MeshStandardMaterial({ color: 0xcbd3da, metalness: 0.82, roughness: 0.28 });
   const sideMetal = new THREE.MeshStandardMaterial({ color: 0x9da8b2, metalness: 0.9, roughness: 0.34 });
   const pinMetal = new THREE.MeshStandardMaterial({ color: 0xc7d0d8, metalness: 0.92, roughness: 0.28, side: THREE.DoubleSide });
-  const acrylic = new THREE.MeshPhysicalMaterial({ color: 0xeaf8fb, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.18, transmission: 0.62, thickness: 0.18, ior: 1.46, side: THREE.DoubleSide, depthWrite: false });
-  const acrylicSide = new THREE.MeshPhysicalMaterial({ color: 0xcfeef4, metalness: 0, roughness: 0.12, transparent: true, opacity: 0.3, transmission: 0.45, thickness: 0.18, ior: 1.46, side: THREE.DoubleSide, depthWrite: false });
+  const acrylic = new THREE.MeshPhysicalMaterial({ color: 0xeaf8fb, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.12, transmission: 0.8, thickness: 0.18, ior: 1.46, side: THREE.DoubleSide, depthWrite: false, emissive: 0x8fd2de, emissiveIntensity: 0.3 });
+  const acrylicSide = new THREE.MeshPhysicalMaterial({ color: 0xd8f6fb, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.26, transmission: 0.65, thickness: 0.18, ior: 1.46, side: THREE.DoubleSide, depthWrite: false, emissive: 0x89cbd8, emissiveIntensity: 0.35 });
 
   let bodyGroup = null;
   let currentSrc = '';
