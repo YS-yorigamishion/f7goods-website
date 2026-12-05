@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css?v=20261118q">
-  <link rel="stylesheet" href="/css/author.css?v=20261205b">
+  <link rel="stylesheet" href="/css/author.css?v=20261205c">
   <style>
     /* ONLY 摊位编辑：分段卡片 */
     .ab-sec {
@@ -6202,28 +6202,62 @@
       const byId = new Map(all.map(w => [String(w.id), w]));
       const chosen = [...ids].map(id => byId.get(String(id))).filter(Boolean);
       box.innerHTML = chosen.length
-        ? chosen.map((w, index) => `<div class="author-work-chip">
+        ? chosen.map((w, index) => `<div class="author-work-chip" draggable="true" data-series-work-id="${escapeHtml(w.id)}" ondragstart="seriesChipDragStart(event, '${w.id}')" ondragover="seriesChipDragOver(event)" ondragleave="seriesChipDragLeave(event)" ondrop="seriesChipDrop(event, '${w.id}')" ondragend="seriesChipDragEnd(event)">
+            <span class="author-work-chip-drag" title="拖动排序">⠿</span>
             <div class="author-work-chip-img">${w.images?.[0] ? `<img src="${escapeHtml(imgUrl(w.images[0], 120))}" alt="">` : '<span>作品</span>'}</div>
             <div class="author-work-chip-info"><b>${escapeHtml(w.title || '未命名')}</b><small>${escapeHtml(STATUS_LABELS?.[w.status] || '')}${(!w.approvalStatus || w.approvalStatus === 'approved') ? '' : ' · 待审核'} · 第 ${index + 1} 位</small></div>
             <div class="author-work-chip-actions">
-              <button type="button" onclick="moveAuthorSeriesWork('${w.id}', -1)" aria-label="上移" title="上移">↑</button>
-              <button type="button" onclick="moveAuthorSeriesWork('${w.id}', 1)" aria-label="下移" title="下移">↓</button>
-              <button type="button" onclick="removeAuthorSeriesWork('${w.id}')" aria-label="移除">×</button>
+              <button type="button" onclick="event.stopPropagation();removeAuthorSeriesWork('${w.id}')" aria-label="移除">×</button>
             </div>
           </div>`).join('')
         : '<p class="author-featured-hint">未选择作品，前台不会显示这个系列的作品。</p>';
     }
 
-    function moveAuthorSeriesWork(id, direction) {
+    let _seriesDragId = '';
+    function seriesChipDragStart(event, id) {
+      _seriesDragId = String(id);
+      event.dataTransfer.effectAllowed = 'move';
+      try { event.dataTransfer.setData('text/plain', String(id)); } catch {}
+      event.currentTarget.classList.add('is-dragging');
+    }
+    function seriesChipDragOver(event) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      event.currentTarget.classList.add('is-drag-over');
+    }
+    function seriesChipDragLeave(event) {
+      event.currentTarget.classList.remove('is-drag-over');
+    }
+    function seriesChipDragEnd(event) {
+      document.querySelectorAll('.author-work-chip.is-dragging,.author-work-chip.is-drag-over').forEach(el => {
+        el.classList.remove('is-dragging', 'is-drag-over');
+      });
+      _seriesDragId = '';
+    }
+    function seriesChipDrop(event, targetId) {
+      event.preventDefault();
+      document.querySelectorAll('.author-work-chip.is-dragging,.author-work-chip.is-drag-over').forEach(el => {
+        el.classList.remove('is-dragging', 'is-drag-over');
+      });
+      let sourceId = _seriesDragId;
+      try { sourceId = sourceId || event.dataTransfer.getData('text/plain'); } catch {}
       const ids = window._authorSeriesSelectedWorkIds;
-      if (!ids) return;
-      const order = [...ids];
-      const index = order.indexOf(String(id));
-      const next = index + direction;
-      if (index < 0 || next < 0 || next >= order.length) return;
-      [order[index], order[next]] = [order[next], order[index]];
+      if (!sourceId || !ids) return;
+      sourceId = String(sourceId);
+      targetId = String(targetId);
+      if (sourceId === targetId) return;
+      const order = [...ids].map(String);
+      const from = order.indexOf(sourceId);
+      if (from < 0) return;
+      order.splice(from, 1);
+      let to = order.indexOf(targetId);
+      if (to < 0) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      if (event.clientY > rect.top + rect.height / 2) to += 1;
+      order.splice(to, 0, sourceId);
       window._authorSeriesSelectedWorkIds = new Set(order);
       renderAuthorSeriesSelectedWorks();
+      _seriesDragId = '';
     }
 
     function removeAuthorSeriesWork(id) {
@@ -6846,5 +6880,6 @@
 <script src="/js/tag-categories.js"></script>
 </body>
 </html>
+
 
 
