@@ -243,6 +243,24 @@ export async function mount(container, options = {}) {
       curveSegments: 16
     });
     geo.center();
+    if (!isStandee) {
+      // Give the back face a shallow stamped-metal recess instead of a flat slab.
+      geo.computeBoundingBox();
+      const bb = geo.boundingBox;
+      const rmax = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y) * 0.5 || 0.5;
+      const pos = geo.attributes.position;
+      const depression = depth * 0.23;
+      for (let i = 0; i < pos.count; i++) {
+        const z = pos.getZ(i);
+        if (z > -depth * 0.22) continue;
+        const r = Math.hypot(pos.getX(i), pos.getY(i)) / rmax;
+        if (r >= 0.94) continue;
+        const falloff = 1 - (r / 0.94) * (r / 0.94);
+        pos.setZ(i, z + depression * falloff);
+      }
+      pos.needsUpdate = true;
+      geo.computeVertexNormals();
+    }
     const body = new THREE.Mesh(geo, isStandee ? [acrylic, acrylicSide] : [metal, sideMetal]);
     bodyGroup.add(body);
 
@@ -299,7 +317,7 @@ export async function mount(container, options = {}) {
       const pinScale = Math.min(0.62 / Math.max(size.x, 0.001), 0.32 / Math.max(size.y, 0.001));
       pin.scale.setScalar(pinScale);
       pin.rotation.x = -Math.PI / 2;
-      pin.position.set(0, 0, -depth / 2 - 0.022);
+      pin.position.set(0, 0, -depth / 2 - 0.012);
       bodyGroup.add(pin);
     }
 
