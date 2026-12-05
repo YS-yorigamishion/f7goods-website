@@ -158,61 +158,6 @@ function disposeObject(obj) {
   });
 }
 
-function makeBackTexture() {
-  const c = document.createElement('canvas');
-  c.width = 512; c.height = 512;
-  const x = c.getContext('2d');
-  const g = x.createRadialGradient(256, 230, 16, 256, 256, 255);
-  g.addColorStop(0, '#687580');
-  g.addColorStop(0.34, '#87939d');
-  g.addColorStop(0.68, '#b9c2ca');
-  g.addColorStop(0.88, '#d7dee4');
-  g.addColorStop(1, '#8b96a1');
-  x.fillStyle = g; x.fillRect(0, 0, 512, 512);
-  const ring = x.createRadialGradient(256, 256, 196, 256, 256, 250);
-  ring.addColorStop(0, 'rgba(255,255,255,0)');
-  ring.addColorStop(.72, 'rgba(255,255,255,0)');
-  ring.addColorStop(.9, 'rgba(255,255,255,.34)');
-  ring.addColorStop(1, 'rgba(35,45,55,.2)');
-  x.fillStyle = ring; x.fillRect(0, 0, 512, 512);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-function makeDishGeometry(shape, rimZ, depression) {
-  const pts = shape.getPoints(64);
-  if (pts.length > 1 && pts[0].distanceTo(pts[pts.length - 1]) < 0.00001) pts.pop();
-  const rings = [0.22, 0.45, 0.68, 0.86, 1];
-  const n = pts.length;
-  const positions = [0, 0, rimZ + depression];
-  for (const s of rings) {
-    for (const p of pts) {
-      positions.push(p.x * s, p.y * s, rimZ + depression * (1 - s * s));
-    }
-  }
-  const indices = [];
-  for (let i = 0; i < n; i++) indices.push(0, 1 + i, 1 + (i + 1) % n);
-  for (let r = 0; r < rings.length - 1; r++) {
-    const a = 1 + r * n, b = a + n;
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n;
-      indices.push(a + i, b + i, a + j, a + j, b + i, b + j);
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  const uvs = new Float32Array((positions.length / 3) * 2);
-  for (let i = 0; i < positions.length / 3; i++) {
-    uvs[i * 2] = positions[i * 3] + 0.5;
-    uvs[i * 2 + 1] = positions[i * 3 + 1] + 0.5;
-  }
-  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-  geo.setIndex(indices);
-  geo.computeVertexNormals();
-  return geo;
-}
-
 export async function mount(container, options = {}) {
   if (!container) return null;
   const isStandee = options.mode === 'standee';
@@ -288,7 +233,7 @@ export async function mount(container, options = {}) {
 
     const old = bodyGroup;
     bodyGroup = new THREE.Group();
-    const depth = isStandee ? 0.0325 : 0.065;
+    const depth = isStandee ? 0.0325 : 0.04333;
     const geo = new THREE.ExtrudeGeometry(shape, {
       depth,
       bevelEnabled: true,
@@ -298,8 +243,7 @@ export async function mount(container, options = {}) {
       curveSegments: 16
     });
     geo.center();
-    const hiddenFace = new THREE.MeshBasicMaterial({ visible: false });
-    const body = new THREE.Mesh(geo, isStandee ? [acrylic, acrylicSide] : [hiddenFace, sideMetal]);
+    const body = new THREE.Mesh(geo, isStandee ? [acrylic, acrylicSide] : [metal, sideMetal]);
     bodyGroup.add(body);
 
     const frontShape = contour ? makeContourShape(contour, 0.915) : makeFallbackShape(aspect, 0.915);
@@ -331,15 +275,6 @@ export async function mount(container, options = {}) {
     const front = new THREE.Mesh(frontGeo, frontMat);
     front.position.z = depth / 2 + 0.0165;
     bodyGroup.add(front);
-    if (!isStandee) {
-      const backShape = contour ? makeContourShape(contour, 0.955) : makeFallbackShape(aspect, 0.955);
-      const dishMat = new THREE.MeshStandardMaterial({ map: makeBackTexture(), metalness: 0.62, roughness: 0.3, side: THREE.DoubleSide });
-      const back = new THREE.Mesh(makeDishGeometry(backShape, -depth / 2 - 0.004, depth * 0.42), dishMat);
-      bodyGroup.add(back);
-      const frontPlate = new THREE.Mesh(new THREE.ShapeGeometry(frontShape, 24), metal);
-      frontPlate.position.z = depth / 2 + 0.004;
-      bodyGroup.add(frontPlate);
-    }
     if (isStandee) {
       const backTex = texture.clone();
       backTex.needsUpdate = true;
@@ -364,7 +299,7 @@ export async function mount(container, options = {}) {
       const pinScale = Math.min(0.62 / Math.max(size.x, 0.001), 0.32 / Math.max(size.y, 0.001));
       pin.scale.setScalar(pinScale);
       pin.rotation.x = -Math.PI / 2;
-      pin.position.set(0, 0, -depth / 2 - 0.02);
+      pin.position.set(0, 0, -depth / 2 - 0.022);
       bodyGroup.add(pin);
     }
 
@@ -419,7 +354,6 @@ export async function mount(container, options = {}) {
   await setImage(options.image || '');
   return viewer;
 }
-
 
 
 
