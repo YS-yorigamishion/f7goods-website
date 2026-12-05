@@ -516,7 +516,7 @@
       homeLayout.className = 'cp-layout cp-layout-single';
       const homeMain = document.createElement('div');
       homeMain.className = 'cp-main';
-      homeMain.innerHTML = membersSection + featuredSection + seriesSection + updateSection;
+      homeMain.innerHTML = (membersSection + featuredSection + seriesSection + updateSection) || '<div class="at-empty"><b>暂无公开内容</b>这位作者还没有发布作品或公开内容。</div>';
       homeLayout.appendChild(homeMain);
       home.appendChild(homeLayout);
       panels.home = home;
@@ -525,7 +525,8 @@
       worksPanel.id = 'cl-panel-works';
       worksPanel.className = 'cl-tab-panel cp-panel';
       worksPanel.setAttribute('role', 'tabpanel');
-      if (main) worksPanel.appendChild(main);
+      if (works.length && main) worksPanel.appendChild(main);
+      else worksPanel.innerHTML = '<div class="at-empty"><b>暂无公开作品</b>这位作者还没有发布作品。</div>';
       panels.works = worksPanel;
 
       const dateParts = (value) => {
