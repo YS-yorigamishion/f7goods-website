@@ -2163,22 +2163,38 @@ body.app-mode {
 }
 
 /* App download entry: purple, distinct from content navigation */
-.rail-btn.rail-app {
-  background: rgba(108, 92, 231, 0.18);
-  color: #cfc8ff;
-  margin-top: 4px;
-}
-.rail-btn.rail-app:hover {
+/* App download entry next to the home announcement button */
+.home-app-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
   background: #6c5ce7;
   color: #fff;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
-.rail-btn.rail-app.active {
-  background: #6c5ce7;
+.home-app-btn:hover {
+  background: #5b4bd6;
   color: #fff;
+  box-shadow: 0 4px 12px rgba(108, 92, 231, 0.28);
+  transform: translateY(-1px);
 }
-.rail-btn.rail-app.active::before {
-  background: #b8afff;
+.home-app-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
+
 
 .rail-spacer { flex: 1; }
 
