@@ -1,4 +1,4 @@
-// f7goods Main JS — Navbar, Footer, Utilities
+﻿// f7goods Main JS — Navbar, Footer, Utilities
 // i18n 运行时见 /js/i18n.js（须在本文件之前加载）
 
 // Category labels (defaults, will be overridden by API)
@@ -455,7 +455,8 @@ function buildNavbar(activePage) {
     { key: 'events', href: '/events.html', label: t('nav.events'), icon: 'cal' },
     { key: 'circles', href: '/circles.html', label: t('nav.circles'), icon: 'user' },
     { key: 'projects', href: '/projects.html', label: t('nav.projects'), icon: 'list' },
-    { key: 'updates', href: '/updates.html', label: t('nav.updates'), icon: 'news' }
+    { key: 'updates', href: '/updates.html', label: t('nav.updates'), icon: 'news' },
+    { key: 'app', href: '/app/', label: 'App', icon: 'app' }
   ];
   const icons = {
     grid: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
@@ -463,10 +464,11 @@ function buildNavbar(activePage) {
     user: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>',
     list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14"/></svg>',
     news: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M8 10h8M8 14h5"/></svg>',
+    app: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 5h4M11 18.5h2"/></svg>',
     info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>'
   };
   const railBtns = items.map(it =>
-    `<a href="${it.href}" class="rail-btn ${activePage === it.key ? 'active' : ''}" aria-label="${it.label}">${icons[it.icon]}<span>${it.label}</span></a>`
+    `<a href="${it.href}" class="rail-btn ${activePage === it.key ? 'active' : ''} ${it.key === 'app' ? 'rail-app' : ''}" aria-label="${it.label}">${icons[it.icon]}<span>${it.label}</span></a>`
   ).join('');
   const tabBtns = items.slice(0, 5).map(it =>
     `<a href="${it.href}" class="tab-btn ${activePage === it.key ? 'active' : ''}">${icons[it.icon]}<span>${it.label}</span></a>`
@@ -477,6 +479,7 @@ function buildNavbar(activePage) {
     circles: t('nav.circles'),
     projects: t('nav.projects'),
     updates: t('nav.updates'),
+    app: '战术终端',
     contact: t('nav.contact'),
     author: t('common.authorLogin')
   };
