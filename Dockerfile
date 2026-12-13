@@ -10,12 +10,12 @@ COPY public ./public
 COPY admin ./admin
 COPY data-init ./data-init
 
-RUN mkdir -p data uploads tmp-uploads logs && \
+RUN mkdir -p data app-usage-data uploads tmp-uploads logs && \
     addgroup -S appgroup && \
     adduser -S appuser -G appgroup && \
     chown -R appuser:appgroup /app
 
-VOLUME ["/app/data", "/app/uploads"]
+VOLUME ["/app/data", "/app/uploads", "/app/app-usage-data"]
 
 EXPOSE 3000
 

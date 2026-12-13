@@ -427,6 +427,7 @@ function renderAppRelease(data) {
 }
 
 async function loadAppRelease() {
+  void loadAppUsage();
   const current = document.getElementById('appReleaseCurrent');
   if (current) current.innerHTML = '<div class="loading"><div class="spinner"></div><p>加载当前版本...</p></div>';
   try {
@@ -436,6 +437,33 @@ async function loadAppRelease() {
   } catch (e) {
     if (current) current.innerHTML = `<div class="app-release-empty">${escText(e.message || '加载失败')}</div>`;
     showToast(e.message || '加载 App 发布信息失败', 'error');
+  }
+}
+
+async function loadAppUsage() {
+  const summary = document.getElementById('appUsageSummary');
+  if (!summary) return;
+  const button = document.getElementById('appUsageRefresh');
+  if (button.disabled) return;
+  button.disabled = true;
+  summary.textContent = '加载活跃统计…';
+  try {
+    const data = await adminAPI('GET', '/api/admin/app-usage');
+    if (!data || data.error) throw new Error(data?.error || '读取活跃统计失败');
+    const number = value => Number(value).toLocaleString('zh-CN');
+    const versions = Array.isArray(data.versions) ? data.versions : [];
+    summary.innerHTML = `<div class="app-usage-metrics">
+      <div><span>今日活跃安装 · ${escText(data.day)}</span><strong>${number(data.todayActive)}</strong></div>
+      <div><span>近 30 天活跃安装</span><strong>${number(data.monthlyActive)}</strong></div>
+    </div>
+    ${versions.length ? `<table class="admin-table">
+      <thead><tr><th>近 30 天最后使用的版本</th><th>活跃安装</th></tr></thead>
+      <tbody>${versions.map(item => `<tr><td>${escText(item.versionName)}</td><td>${number(item.count)}</td></tr>`).join('')}</tbody>
+    </table>` : '<p>还没有安装上报活跃记录。</p>'}`;
+  } catch (e) {
+    summary.textContent = e.message || '读取活跃统计失败';
+  } finally {
+    button.disabled = false;
   }
 }
 

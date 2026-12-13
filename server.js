@@ -192,6 +192,7 @@ app.use(cors({
 if (IS_PROD && !process.env.ALLOWED_ORIGIN) {
   console.warn('WARNING: ALLOWED_ORIGIN not set in production — CORS is locked down. Set ALLOWED_ORIGIN for browser clients on another origin.');
 }
+app.use('/app/usage', express.json({ limit: '1kb' }));
 app.use(express.json({ limit: '10mb' }));
 
 // Serialize mutating HTTP requests. Most legacy handlers still do
@@ -448,6 +449,98 @@ app.get('/app/version', (req, res) => {
     res.status(500).json({ error: 'version info unavailable' });
   }
 });
+
+const APP_USAGE_FILE = 'app-usage.json';
+const APP_USAGE_DIR = path.join(__dirname, 'app-usage-data');
+const APP_USAGE_PATH = path.join(APP_USAGE_DIR, APP_USAGE_FILE);
+const APP_USAGE_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const SHANGHAI_OFFSET_MS = 8 * 60 * 60 * 1000;
+const INSTALL_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const APP_USAGE_VERSION_PATTERN = /^\d{1,6}(?:\.\d{1,6}){1,3}$/;
+let usageLimitMinute = -1;
+let usageReportsThisMinute = 0;
+
+function appUsageDay(time = Date.now()) {
+  return Math.floor((time + SHANGHAI_OFFSET_MS) / DAY_MS);
+}
+
+function readAppUsage() {
+  let records;
+  try {
+    records = JSON.parse(fs.readFileSync(APP_USAGE_PATH, 'utf-8'));
+  } catch (error) {
+    if (error.code === 'ENOENT') return {};
+    throw error;
+  }
+  if (!records || typeof records !== 'object' || Array.isArray(records)) {
+    throw new Error('Invalid app usage data');
+  }
+  return records;
+}
+
+function isRecentAppUsage(record, today) {
+  return record && Number.isInteger(record.day) && record.day <= today
+    && record.day > today - APP_USAGE_DAYS
+    && typeof record.versionName === 'string' && APP_USAGE_VERSION_PATTERN.test(record.versionName);
+}
+
+async function updateAppUsage(change) {
+  return withFileLock(APP_USAGE_FILE, async () => {
+    const records = readAppUsage();
+    if (!change(records)) return;
+    await fs.promises.mkdir(APP_USAGE_DIR, { recursive: true, mode: 0o700 });
+    const pending = APP_USAGE_PATH + '.tmp';
+    await fs.promises.writeFile(pending, JSON.stringify(records), { encoding: 'utf-8', mode: 0o600 });
+    await fs.promises.rename(pending, APP_USAGE_PATH);
+  });
+}
+
+async function pruneAppUsage() {
+  await updateAppUsage(records => {
+    const today = appUsageDay();
+    let changed = false;
+    for (const [installHash, record] of Object.entries(records)) {
+      if (!isRecentAppUsage(record, today)) {
+        delete records[installHash];
+        changed = true;
+      }
+    }
+    return changed;
+  });
+}
+
+// Put the public write endpoint before the request logger. Store no account or IP with an install.
+app.post('/app/usage', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const { installId, versionName } = req.body || {};
+  if (!req.is('application/json')
+      || typeof installId !== 'string' || !INSTALL_ID_PATTERN.test(installId)
+      || typeof versionName !== 'string' || !APP_USAGE_VERSION_PATTERN.test(versionName)) {
+    return res.status(400).json({ error: '统计请求格式错误' });
+  }
+  const now = Date.now();
+  const minute = Math.floor(now / 60000);
+  if (usageLimitMinute !== minute) {
+    usageLimitMinute = minute;
+    usageReportsThisMinute = 0;
+  }
+  if (usageReportsThisMinute >= 300) return res.set('Retry-After', '60').status(429).end();
+  usageReportsThisMinute++;
+
+  const day = appUsageDay(now);
+  const key = crypto.createHash('sha256').update(installId.toLowerCase()).digest('hex');
+  await updateAppUsage(records => {
+    const previous = records[key];
+    if (previous?.day > day || (previous?.day === day && previous.versionName === versionName)) return false;
+    records[key] = { day, versionName };
+    return true;
+  });
+  res.status(204).end();
+});
+
+const cleanAppUsage = () => pruneAppUsage().catch(error => console.error('[app usage cleanup]', error.message));
+setInterval(cleanAppUsage, 60 * 60 * 1000).unref();
 
 // On-demand resized WebP variants for uploads. Keeps originals untouched.
 const IMG_CACHE_DIR = path.join(__dirname, 'uploads', '.cache');
@@ -1058,7 +1151,7 @@ function superAdminMiddleware(req, res, next) {
   try {
     const admin = readJSON('admin.json');
     if (!req.user || String(req.user.username) !== String(admin.username)) {
-      return res.status(403).json({ error: '仅总管理可以发布 App' });
+      return res.status(403).json({ error: '仅总管理可以管理 App' });
     }
     next();
   } catch (e) {
@@ -1081,6 +1174,26 @@ app.post('/api/admin/login', rateLimitMiddleware, async (req, res) => {
 });
 
 // ===== Admin: App release (super admin only) =====
+app.get('/api/admin/app-usage', authMiddleware, superAdminMiddleware, (req, res) => {
+  const today = appUsageDay();
+  let todayActive = 0;
+  let monthlyActive = 0;
+  const versions = new Map();
+  for (const record of Object.values(readAppUsage())) {
+    if (!isRecentAppUsage(record, today)) continue;
+    monthlyActive++;
+    if (record.day === today) todayActive++;
+    versions.set(record.versionName, (versions.get(record.versionName) || 0) + 1);
+  }
+  res.set('Cache-Control', 'no-store').json({
+    day: new Date(today * DAY_MS).toISOString().slice(0, 10),
+    todayActive,
+    monthlyActive,
+    versions: [...versions].map(([versionName, count]) => ({ versionName, count }))
+      .sort((a, b) => b.count - a.count || b.versionName.localeCompare(a.versionName, 'en', { numeric: true }))
+  });
+});
+
 app.get('/api/admin/app-release', authMiddleware, superAdminMiddleware, (req, res) => {
   try {
     let version = {};
@@ -7187,6 +7300,7 @@ app.get('*', (req, res) => {
 });
 
 app.listen(PORT, () => {
+  cleanAppUsage();
   console.log(`\n  f7goods server running at http://localhost:${PORT}`);
   console.log(`  Admin panel: http://localhost:${PORT}/admin`);
   if (IS_PROD && !ADMIN_PASSWORD) {

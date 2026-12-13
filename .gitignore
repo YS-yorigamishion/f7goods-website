@@ -18,6 +18,7 @@ tmp-uploads/
 data.bak/
 data.bak.*/
 data/*.tmp
+app-usage-data/
 output/
 *.log
 tmp-server-out.txt

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css?v=20260910n">
-  <link rel="stylesheet" href="/admin/css/admin.css?v=20261213b">
+  <link rel="stylesheet" href="/admin/css/admin.css?v=20261213c">
 <style>
 .admin-tag-add{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.admin-tag-add .form-input{width:190px}.admin-tag-add select{width:110px}.admin-tag-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--border);background:var(--card-bg)}.admin-tag-row:first-child{border-radius:var(--radius-sm) var(--radius-sm) 0 0}.admin-tag-row:hover{background:rgba(196,67,79,.035)}.admin-tag-row .name{font-size:.9rem;font-weight:600;color:var(--ink);min-width:0;flex:1}.admin-tag-row .count{font-size:.75rem;color:var(--haze);white-space:nowrap}.admin-tag-row select{height:30px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);font-size:.78rem;padding:0 6px}.admin-tag-row .del{border:0;background:transparent;color:var(--haze);font-size:.75rem;padding:4px 6px}.admin-tag-row .del:hover{color:var(--accent)}.tag-cloud .admin-tag-row{width:100%}
 </style></head>
@@ -778,6 +778,14 @@
           <div id="appReleaseCurrent" class="admin-card">
             <div class="loading"><div class="spinner"></div><p>加载当前版本...</p></div>
           </div>
+          <section class="admin-card app-usage">
+            <div class="page-toolbar">
+              <h3>App 活跃统计</h3>
+              <button type="button" class="btn" id="appUsageRefresh" onclick="loadAppUsage()">刷新</button>
+            </div>
+            <p>按北京时间和安装去重，包含支持活跃统计且已开启统计的版本。</p>
+            <div id="appUsageSummary" aria-live="polite"></div>
+          </section>
           <div class="admin-card" style="margin-top:1rem;">
             <h3 style="margin:0 0 0.35rem;">上传新版本</h3>
             <p style="margin:0 0 1rem;color:var(--haze);font-size:0.82rem;line-height:1.7;">APK 会保存为 <code>public/app/f7goods-版本号.apk</code>，同时更新 <code>data/app-version.json</code>。请确保表单版本号与 APK 实际版本一致。</p>
@@ -1266,7 +1274,7 @@
     </div>
   </div>
 
-  <script src="/admin/js/admin.js?v=20261213c"></script>
+  <script src="/admin/js/admin.js?v=20261213d"></script>
   <script src="/admin/js/admin-work-editor.js?v=20261202b"></script>
 <script src="/js/tag-categories.js"></script>
 </body>
