@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>战术终端 App — f7goods</title>
+  <meta name="description" content="f7goods 官方 Android 客户端「战术终端」下载页。浏览同人周边、作者、企划、动态与贴吧内容。">
+  <meta property="og:title" content="战术终端 — f7goods 官方 Android 客户端">
+  <meta property="og:description" content="把 f7goods 装进口袋：周边、作者、企划、动态与贴吧浏览。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/app/icon.png">
+  <link rel="icon" type="image/png" href="/app/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/css/style.css?v=20261213a">
+  <style>
+    :root{--ta-ink:#26211c;--ta-ink-2:#5c5148;--ta-paper:#f8f4ed;--ta-line:rgba(64,50,38,.14);--ta-red:#c4434f;--ta-red-2:#a9323f;--ta-gold:#b28b4f}
+    body.ta-page{background:var(--ta-paper);color:var(--ta-ink)}
+    .ta-main{max-width:1180px;margin:0 auto;padding:28px 24px 70px}
+    .ta-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:44px;align-items:center;padding:44px 48px;border:1px solid var(--ta-line);border-radius:22px;background:linear-gradient(120deg,#fffdf9 0%,#f7f0e7 58%,#efe4d8 100%);overflow:hidden;box-shadow:0 26px 70px rgba(69,51,35,.08)}
+    .ta-hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(72,54,40,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(72,54,40,.045) 1px,transparent 1px);background-size:36px 36px;mask-image:linear-gradient(90deg,transparent,#000 40%,#000 80%,transparent);pointer-events:none}
+    .ta-hero-copy{position:relative;z-index:1}
+    .ta-kicker{display:flex;align-items:center;gap:9px;font-size:10px;letter-spacing:.22em;color:var(--ta-red);font-weight:700}
+    .ta-kicker:before{content:"";width:28px;height:1px;background:var(--ta-red)}
+    .ta-title{font:600 clamp(42px,6vw,72px)/1.12 'Noto Serif SC',Georgia,serif;letter-spacing:-.07em;margin:14px 0 8px}
+    .ta-title span{color:var(--ta-red)}
+    .ta-sub{font-size:15px;line-height:1.8;color:var(--ta-ink-2);max-width:560px;margin:0 0 22px}
+    .ta-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .ta-download{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--ta-red);color:#fff!important;text-decoration:none;font-size:14px;font-weight:700;box-shadow:0 10px 24px rgba(196,67,79,.24);transition:transform .16s,background .16s}
+    .ta-download:hover{background:var(--ta-red-2);transform:translateY(-1px)}
+    .ta-download svg{width:17px;height:17px}
+    .ta-ghost{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid var(--ta-line);border-radius:999px;color:var(--ta-ink-2)!important;text-decoration:none;font-size:12px;background:rgba(255,255,255,.35)}
+    .ta-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px;font-size:11px;color:#82756a}
+    .ta-meta i{width:4px;height:4px;border-radius:50%;background:#c9b9a8;display:block}
+    .ta-meta b{color:var(--ta-ink);font-weight:600}
+    .ta-device-wrap{position:relative;z-index:1;display:flex;justify-content:center}
+    .ta-device{width:270px;height:520px;border-radius:36px;background:#211f1e;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 60px rgba(40,30,22,.24),inset 0 0 0 7px #161514;position:relative;overflow:hidden;transform:rotate(3deg)}
+    .ta-device:before{content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);width:46px;height:4px;border-radius:99px;background:#4a4541;z-index:2}
+    .ta-screen{position:absolute;inset:16px 10px 12px;border-radius:25px;background:radial-gradient(circle at 50% 34%,#3d2c3a 0%,#211d25 56%,#151419 100%);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:20px;text-align:center}
+    .ta-screen:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 49%,rgba(255,255,255,.035) 50%,transparent 51%);background-size:100% 5px;pointer-events:none}
+    .ta-screen img{width:92px;height:92px;border-radius:20px;box-shadow:0 18px 35px rgba(0,0,0,.32);position:relative;z-index:1}
+    .ta-screen b{font:600 18px 'Noto Serif SC',Georgia,serif;color:#fff;letter-spacing:.08em;position:relative;z-index:1}
+    .ta-screen small{font-size:8px;letter-spacing:.26em;color:rgba(255,255,255,.4);position:relative;z-index:1}
+    .ta-screen .ta-scan{width:112px;height:1px;background:linear-gradient(90deg,transparent,var(--ta-red),transparent);margin-top:2px;position:relative;z-index:1}
+    .ta-version-tag{position:absolute;right:-15px;bottom:48px;background:#fffdf9;border:1px solid var(--ta-line);border-radius:13px;padding:10px 13px;box-shadow:0 13px 25px rgba(49,37,27,.13);font-size:10px;color:#81746a;line-height:1.5;transform:rotate(-2deg)}
+    .ta-version-tag b{display:block;font:700 18px 'Noto Serif SC',Georgia,serif;color:var(--ta-ink);letter-spacing:.02em}
+    .ta-version-tag em{font-style:normal;color:var(--ta-red)}
+    .ta-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 0}
+    .ta-stat{border:1px solid var(--ta-line);background:rgba(255,253,249,.72);border-radius:12px;padding:12px 14px;font-size:10px;color:#8a7c70}
+    .ta-stat b{display:block;font:600 19px 'Noto Serif SC',Georgia,serif;color:var(--ta-ink);margin-bottom:2px}
+    .ta-section{margin-top:54px}
+    .ta-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:16px}
+    .ta-section-head h2{font:600 28px 'Noto Serif SC',Georgia,serif;letter-spacing:-.04em;margin:0}
+    .ta-section-head p{font-size:12px;color:#928477;margin:5px 0 0}
+    .ta-section-head span{font-size:10px;letter-spacing:.12em;color:#b1a398}
+    .ta-features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .ta-feature{border:1px solid var(--ta-line);border-radius:15px;background:rgba(255,253,249,.8);padding:20px;transition:transform .18s,box-shadow .18s,border-color .18s}
+    .ta-feature:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(65,47,32,.08);border-color:rgba(196,67,79,.25)}
+    .ta-feature .ta-ficon{width:34px;height:34px;border-radius:10px;background:rgba(196,67,79,.09);color:var(--ta-red);display:grid;place-items:center;font-size:16px;margin-bottom:13px}
+    .ta-feature h3{font:600 16px 'Noto Serif SC',Georgia,serif;margin:0 0 5px}
+    .ta-feature p{font-size:11px;line-height:1.8;color:#87796e;margin:0}
+    .ta-update{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+    .ta-update-card{border:1px solid var(--ta-line);border-radius:16px;background:rgba(255,253,249,.8);padding:22px}
+    .ta-update-card h3{margin:0 0 4px;font:600 18px 'Noto Serif SC',Georgia,serif}
+    .ta-update-card .ta-update-sub{font-size:11px;color:#9b8c80;margin-bottom:14px}
+    .ta-notes{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px}
+    .ta-notes li{position:relative;padding-left:15px;font-size:12px;line-height:1.7;color:#665a50}
+    .ta-notes li:before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--ta-red)}
+    .ta-update-side{background:#26211e;color:#f7efe5;border-color:#26211e}
+    .ta-update-side h3{color:#fff}
+    .ta-update-side .ta-update-sub{color:rgba(255,255,255,.4)}
+    .ta-kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:11px;color:rgba(255,255,255,.48)}
+    .ta-kv:last-child{border-bottom:0}
+    .ta-kv b{color:#fff;font-weight:500;text-align:right}
+    .ta-install{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .ta-step{border-top:1px solid var(--ta-line);padding:16px 0 0;position:relative}
+    .ta-step b{display:block;font:600 14px 'Noto Serif SC',Georgia,serif;margin-bottom:5px}
+    .ta-step small{font-size:11px;line-height:1.8;color:#8b7d71;display:block}
+    .ta-step em{position:absolute;right:0;top:12px;font:italic 26px Georgia,serif;color:#d9c9b9;font-style:normal}
+    .ta-faq{border:1px solid var(--ta-line);border-radius:16px;background:rgba(255,253,249,.66);padding:20px 22px;margin-top:14px;font-size:11px;line-height:1.85;color:#7f7166}
+    .ta-faq b{color:var(--ta-ink)}
+    .ta-faq code{background:rgba(196,67,79,.07);color:var(--ta-red);padding:1px 5px;border-radius:4px;font-size:10px}
+    .ta-footnote{font-size:10px;color:#a99a8d;text-align:center;margin-top:34px;line-height:1.8}
+    .ta-status{display:inline-flex;align-items:center;gap:6px}
+    .ta-status i{width:6px;height:6px;border-radius:50%;background:#4b9a76;box-shadow:0 0 0 3px rgba(75,154,118,.12)}
+    @media(max-width:900px){.ta-main{padding:18px 15px 50px}.ta-hero{grid-template-columns:1fr;padding:28px 22px;gap:25px}.ta-device-wrap{justify-content:flex-start}.ta-device{width:220px;height:420px;transform:rotate(2deg)}.ta-version-tag{right:0}.ta-features{grid-template-columns:1fr 1fr}.ta-update{grid-template-columns:1fr}.ta-stats{grid-template-columns:1fr 1fr}.ta-title{font-size:46px}}
+    @media(max-width:540px){.ta-hero{border-radius:16px}.ta-title{font-size:38px}.ta-features,.ta-install{grid-template-columns:1fr}.ta-section{margin-top:40px}.ta-section-head h2{font-size:23px}.ta-device-wrap{justify-content:center}.ta-device{width:200px;height:380px}.ta-screen img{width:76px;height:76px}.ta-actions{align-items:stretch}.ta-download{justify-content:center}.ta-meta{line-height:1.7}.ta-section-head{align-items:flex-start;flex-direction:column;gap:8px}.ta-device{transform:none}.ta-version-tag{right:6px}}
+  </style>
+</head>
+<body class="ta-page">
+  <nav class="navbar" id="navbar"></nav>
+  <main class="ta-main">
+    <section class="ta-hero">
+      <div class="ta-hero-copy">
+        <div class="ta-kicker">TACTICAL TERMINAL / ANDROID</div>
+        <h1 class="ta-title">战术<span>终端</span></h1>
+        <p class="ta-sub">把 f7goods 装进口袋。浏览同人周边、作者主页、企划活动与同人动态，随时查看你关注的七都世界。</p>
+        <div class="ta-actions">
+          <a class="ta-download" id="taDownload" href="/app/f7goods-3.0.1.apk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
+            下载 Android 版
+          </a>
+          <a class="ta-ghost" href="#ta-update">查看更新说明</a>
+        </div>
+        <div class="ta-meta">
+          <span class="ta-status"><i></i><b>最新版 <span id="taVersionName">3.0.1</span></b></span>
+          <i></i><span id="taVersionCode">versionCode 2</span>
+          <i></i><span id="taSize">31.8 MB</span>
+          <i></i><span>Android 7.0+</span>
+        </div>
+        <div class="ta-stats">
+          <div class="ta-stat"><b>周边</b>作品与系列浏览</div>
+          <div class="ta-stat"><b>企划</b>活动与 ONLY 摊位</div>
+          <div class="ta-stat"><b>动态</b>同人内容与更新</div>
+          <div class="ta-stat"><b>贴吧</b>浏览记录与排序</div>
+        </div>
+      </div>
+      <div class="ta-device-wrap">
+        <div class="ta-device" aria-hidden="true">
+          <div class="ta-screen">
+            <img src="/app/icon.png" alt="战术终端 App 图标">
+            <b>战术终端</b>
+            <small>F7GOODS / MOBILE</small>
+            <span class="ta-scan"></span>
+          </div>
+        </div>
+        <div class="ta-version-tag"><em>LATEST BUILD</em><b>v<span id="taVersionBadge">3.0.1</span></b><span id="taDateBadge">2026.12.13</span></div>
+      </div>
+    </section>
+
+    <section class="ta-section">
+      <div class="ta-section-head"><div><h2>为同人浏览而生</h2><p>把网站里的内容，放进更顺手的移动端。</p></div><span>FEATURES / 01</span></div>
+      <div class="ta-features">
+        <article class="ta-feature"><div class="ta-ficon">◈</div><h3>周边随时看</h3><p>首页、作品、作者、系列与企划内容统一浏览，看到喜欢的周边直接进入详情。</p></article>
+        <article class="ta-feature"><div class="ta-ficon">⌁</div><h3>贴吧模式</h3><p>顶部浏览记录入口，默认最新排序；在手机上继续追踪你常看的吧和帖子。</p></article>
+        <article class="ta-feature"><div class="ta-ficon">◎</div><h3>动态与活动</h3><p>同人动态、活动更新与 ONLY 企划集中查看，不再错过重要节点。</p></article>
+        <article class="ta-feature"><div class="ta-ficon">▣</div><h3>视频与屏蔽</h3><p>视频页首次进入提供屏蔽引导，按你的习惯整理不想看到的内容。</p></article>
+        <article class="ta-feature"><div class="ta-ficon">↗</div><h3>轻量直达</h3><p>不依赖应用商店，从本站直接获取最新 APK；更新检查由官网版本接口统一控制。</p></article>
+        <article class="ta-feature"><div class="ta-ficon">◇</div><h3>官方直连</h3><p>与 f7goods 网站数据同步，作者与作品信息保持一致，安装包来源清晰可查。</p></article>
+      </div>
+    </section>
+
+    <section class="ta-section" id="ta-update">
+      <div class="ta-section-head"><div><h2>本次更新</h2><p>当前发布版本的更新内容。</p></div><span>RELEASE NOTES / 02</span></div>
+      <div class="ta-update">
+        <div class="ta-update-card">
+          <h3>更新说明</h3>
+          <div class="ta-update-sub">v<span id="taNotesVersion">3.0.1</span> · <span id="taNotesDate">2026.12.13</span></div>
+          <ul class="ta-notes" id="taNotes"><li>首次进入视频页会弹出屏蔽引导</li><li>贴吧顶部新增浏览记录入口</li></ul>
+        </div>
+        <div class="ta-update-card ta-update-side">
+          <h3>版本信息</h3>
+          <div class="ta-update-sub">来自 f7goods 官方版本接口</div>
+          <div class="ta-kv"><span>版本名</span><b id="taInfoName">3.0.1</b></div>
+          <div class="ta-kv"><span>版本号</span><b id="taInfoCode">2</b></div>
+          <div class="ta-kv"><span>安装包大小</span><b id="taInfoSize">31.8 MB</b></div>
+          <div class="ta-kv"><span>发布时间</span><b id="taInfoDate">2026.12.13</b></div>
+          <div class="ta-kv"><span>最低系统</span><b id="taInfoSdk">Android 7.0+</b></div>
+          <div class="ta-kv"><span>包名</span><b>com.f7goods.app</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ta-section">
+      <div class="ta-section-head"><div><h2>安装方式</h2><p>Android 设备可直接下载安装。</p></div><span>INSTALL / 03</span></div>
+      <div class="ta-install">
+        <div class="ta-step"><em>01</em><b>下载 APK</b><small>点击页面上的下载按钮，保存最新版本安装包。</small></div>
+        <div class="ta-step"><em>02</em><b>允许安装</b><small>首次安装时，按系统提示允许浏览器安装未知来源应用。</small></div>
+        <div class="ta-step"><em>03</em><b>打开使用</b><small>安装完成后打开「战术终端」。如果提示更新，以官网版本为准。</small></div>
+      </div>
+      <div class="ta-faq"><b>安装提示：</b>当前包名为 <code>com.f7goods.app</code>。如果设备上安装过旧包名的版本，请先卸载旧版再安装。下载地址始终指向后台当前发布的版本，APK 不经过第三方应用商店。<br><b>安全说明：</b>安装包由 f7goods 管理后台发布，版本信息可通过 <code>/app/version</code> 查询。请勿从非本站来源下载。</div>
+    </section>
+
+    <p class="ta-footnote">战术终端是 f7goods 的配套 Android 客户端 · 仅用于浏览与辅助使用<br>f7goods · 永远的7日之都同人周边</p>
+  </main>
+  <footer class="footer" id="footer"></footer>
+  <script src="/js/api.js?v=20261202a"></script>
+  <script src="/js/i18n.js?v=20261118n"></script>
+  <script src="/js/main.js?v=20261204c"></script>
+  <script>
+    function taFormatSize(bytes){
+      const n = Number(bytes) || 0;
+      if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + ' MB';
+      if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
+      return n + ' B';
+    }
+    function taFormatDate(value){
+      if (!value) return '—';
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return value;
+      return d.toLocaleDateString('zh-CN');
+    }
+    async function loadAppPageVersion(){
+      try {
+        const res = await fetch('/app/version', { cache: 'no-store' });
+        if (!res.ok) return;
+        const v = await res.json();
+        if (!v || !v.versionName) return;
+        const name = String(v.versionName);
+        const code = Number(v.versionCode) || 0;
+        const size = taFormatSize(v.size);
+        const date = taFormatDate(v.publishedAt);
+        const sdk = Number(v.minSdk) || 24;
+        const android = sdk >= 24 ? 'Android 7.0+' : 'Android ' + sdk;
+        const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+        set('taVersionName', name); set('taVersionBadge', name); set('taNotesVersion', name);
+        set('taInfoName', name); set('taVersionCode', 'versionCode ' + code); set('taInfoCode', String(code));
+        set('taSize', size); set('taInfoSize', size);
+        set('taDateBadge', date); set('taNotesDate', date); set('taInfoDate', date);
+        set('taInfoSdk', android);
+        const notes = Array.isArray(v.notes) ? v.notes : [];
+        const list = document.getElementById('taNotes');
+        if (list && notes.length) list.innerHTML = notes.map(n => `<li>${String(n).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</li>`).join('');
+        const dl = document.getElementById('taDownload');
+        if (dl && v.url) dl.href = v.url;
+      } catch (e) {}
+    }
+    initPage('');
+    loadAppPageVersion();
+  </script>
+</body>
+</html>
