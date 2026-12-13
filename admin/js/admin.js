@@ -465,7 +465,15 @@ async function submitAppRelease(event) {
       location.reload();
       return;
     }
-    const payload = await res.json();
+    const raw = await res.text();
+    let payload = {};
+    try {
+      payload = raw ? JSON.parse(raw) : {};
+    } catch {
+      throw new Error(res.status === 413
+        ? '上传文件超过服务器限制，请确认 APK 小于 80MB'
+        : `服务器返回了非 JSON 响应（HTTP ${res.status}），请检查反向代理上传限制`);
+    }
     if (!res.ok) throw new Error(payload.error || '发布失败');
     showToast('App ' + versionName + ' 已发布', 'success');
     form.reset();

@@ -55,6 +55,14 @@ aapt2 dump badging public/app/f7goods-<版本>.apk | head -3
 
 上传前请先确认 APK 的 `versionName`/`versionCode` 与后台填写值一致。
 
+反向代理需要允许 APK 大小。当前 nginx 配置为：
+
+```nginx
+client_max_body_size 100M;
+```
+
+如果换成新的 nginx/CDN，至少保留 100M，否则 32MB 左右的 APK 会被代理直接返回 HTML 413 错误。
+
 ## 命令行发布
 
 ```bash
