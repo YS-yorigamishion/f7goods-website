@@ -403,12 +403,24 @@ function renderAppRelease(data) {
   const list = document.getElementById('appReleaseApkList');
   if (list) {
     const apks = Array.isArray(data?.apks) ? data.apks : [];
+    let currentName = '';
+    try { currentName = decodeURIComponent(String(version.url || '').split('/').pop() || ''); } catch {}
     list.innerHTML = apks.length
-      ? apks.map(apk => `<div class="app-release-apk-row">
-          <div><b>${escText(apk.name)}</b><small>${appReleaseSize(apk.size)} · ${escText(appReleaseDate(apk.modifiedAt))}</small></div>
-          <a href="${escText(apk.url)}" target="_blank" rel="noopener">下载</a>
-        </div>`).join('')
+      ? apks.map(apk => {
+          const isCurrent = apk.name === currentName;
+          return `<div class="app-release-apk-row">
+            <div><b>${escText(apk.name)}</b><small>${appReleaseSize(apk.size)} · ${escText(appReleaseDate(apk.modifiedAt))}</small></div>
+            <div class="app-release-apk-actions">
+              <a href="${escText(apk.url)}" target="_blank" rel="noopener">下载</a>
+              ${isCurrent
+                ? '<span class="app-release-current-label">当前版本</span>'
+                : `<button type="button" class="app-release-delete" onclick="deleteAppRelease('${escText(apk.name)}')">删除</button>`}
+            </div>
+          </div>`;
+        }).join('')
       : '<div class="app-release-empty">还没有上传 APK。</div>';
+    const cleanup = document.getElementById('appReleaseCleanupBtn');
+    if (cleanup) cleanup.style.display = apks.some(apk => apk.name !== currentName) ? '' : 'none';
   }
   const hint = document.getElementById('appReleaseUploadHint');
   if (hint) hint.textContent = `上传后会立即替换当前版本；最大 ${appReleaseSize(data?.maxSize || 80 * 1024 * 1024)}。`;
@@ -464,6 +476,41 @@ async function submitAppRelease(event) {
     showToast(e.message || '发布失败', 'error');
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = oldText; }
+  }
+}
+
+async function deleteAppRelease(name) {
+  if (!name) return;
+  const ok = await showConfirm(`确定删除 ${name}？`, { title: '删除旧版本', confirmText: '删除', danger: true });
+  if (!ok) return;
+  try {
+    const data = await adminAPI('DELETE', `/api/admin/app-release/${encodeURIComponent(name)}`);
+    if (data?.error) throw new Error(data.error);
+    showToast('已删除 ' + name, 'success');
+    await loadAppRelease();
+  } catch (e) {
+    showToast(e.message || '删除失败', 'error');
+  }
+}
+
+async function cleanupOldAppReleases() {
+  try {
+    const data = await adminAPI('GET', '/api/admin/app-release');
+    if (data?.error) throw new Error(data.error);
+    let currentName = '';
+    try { currentName = decodeURIComponent(String(data?.version?.url || '').split('/').pop() || ''); } catch {}
+    const old = (Array.isArray(data?.apks) ? data.apks : []).filter(apk => apk.name !== currentName);
+    if (!old.length) { showToast('没有需要清理的旧版本', 'success'); return; }
+    const ok = await showConfirm(`将删除 ${old.length} 个旧版本，只保留当前版本，确定继续？`, { title: '清理旧版本', confirmText: '全部删除', danger: true });
+    if (!ok) return;
+    for (const apk of old) {
+      const result = await adminAPI('DELETE', `/api/admin/app-release/${encodeURIComponent(apk.name)}`);
+      if (result?.error) throw new Error(result.error);
+    }
+    showToast(`已清理 ${old.length} 个旧版本`, 'success');
+    await loadAppRelease();
+  } catch (e) {
+    showToast(e.message || '清理失败', 'error');
   }
 }
 

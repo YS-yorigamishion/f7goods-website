@@ -1099,6 +1099,27 @@ app.get('/api/admin/app-release', authMiddleware, superAdminMiddleware, (req, re
   }
 });
 
+app.delete('/api/admin/app-release/:filename', authMiddleware, superAdminMiddleware, async (req, res) => {
+  try {
+    const filename = String(req.params.filename || '');
+    if (filename !== path.basename(filename) || !/^f7goods-[0-9.]+\.apk$/i.test(filename)) {
+      return res.status(400).json({ error: 'APK 文件名不合法' });
+    }
+    const current = readJSON('app-version.json');
+    const currentName = String(current.url || '').split('/').pop();
+    if (currentName === filename) {
+      return res.status(400).json({ error: '当前版本不能删除，请先发布新版本' });
+    }
+    const full = path.join(APP_RELEASE_DIR, filename);
+    if (!fs.existsSync(full)) return res.status(404).json({ error: 'APK 不存在' });
+    await fs.promises.unlink(full);
+    res.json({ success: true });
+  } catch (e) {
+    console.error('[app-release-delete]', e.message);
+    res.status(500).json({ error: '删除失败，请稍后重试' });
+  }
+});
+
 app.post('/api/admin/app-release', authMiddleware, superAdminMiddleware, appUpload.single('apk'), async (req, res) => {
   const tmpPath = req.file?.path;
   const cleanup = async () => { if (tmpPath) await fs.promises.unlink(tmpPath).catch(() => {}); };
