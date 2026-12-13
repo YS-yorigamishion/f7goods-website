@@ -150,7 +150,7 @@ function workCategoryLabel(work) {
 let currentPage = 'dashboard';
 let adminDirty = false;
 let modalDirty = false;
-const ADMIN_PAGES = new Set(['dashboard','health','approval','page-stats','author-stats','editlog','works','tags','circles','events','booths','projects','updates','carousel','images','categories','settings','backup','announcements','contacts']);
+const ADMIN_PAGES = new Set(['dashboard','health','approval','page-stats','author-stats','editlog','works','tags','circles','events','booths','projects','updates','carousel','images','categories','settings','backup','app-release','announcements','contacts']);
 
 function pageFromHash() {
   const page = (location.hash || '').replace(/^#/, '');
@@ -324,7 +324,7 @@ function navigateTo(page) {
   document.getElementById(`page-${page}`)?.classList.add('active');
   if (document.getElementById('sidebar')?.classList.contains('open')) toggleAdminSidebar(false);
 
-  const titles = { dashboard: '仪表盘', health: '运维中心', works: '作品管理', tags: '标签管理', events: '活动管理', booths: '摊位管理', circles: '作者管理', projects: '企划管理', updates: '动态管理', carousel: '首页轮播', categories: '分类管理', images: '图片管理', settings: '页面设置', backup: '数据备份', announcements: '公告管理', editlog: '编辑历史', contacts: '联系消息', 'page-stats': '浏览统计', approval: '审核管理', 'author-stats': '作者统计' };
+  const titles = { dashboard: '仪表盘', health: '运维中心', works: '作品管理', tags: '标签管理', events: '活动管理', booths: '摊位管理', circles: '作者管理', projects: '企划管理', updates: '动态管理', carousel: '首页轮播', categories: '分类管理', images: '图片管理', settings: '页面设置', backup: '数据备份', 'app-release': 'App 发布', announcements: '公告管理', editlog: '编辑历史', contacts: '联系消息', 'page-stats': '浏览统计', approval: '审核管理', 'author-stats': '作者统计' };
   document.getElementById('pageTitle').textContent = titles[page] || page;
 
   // 顶栏分组标签
@@ -332,7 +332,7 @@ function navigateTo(page) {
     dashboard: '总览', health: '总览', approval: '总览', 'page-stats': '总览', 'author-stats': '总览', editlog: '总览',
     works: '内容', tags: '内容', circles: '内容', events: '内容', booths: '内容', projects: '内容', updates: '内容', carousel: '内容',
     images: '素材', categories: '素材',
-    settings: '站点', backup: '站点', announcements: '站点', contacts: '站点'
+    settings: '站点', backup: '站点', 'app-release': '站点', announcements: '站点', contacts: '站点'
   };
   const crumb = document.getElementById('headerCrumb');
   if (crumb) crumb.textContent = groups[page] || '';
@@ -350,6 +350,7 @@ function navigateTo(page) {
   else if (page === 'images') loadImages();
   else if (page === 'settings') loadSettings();
   else if (page === 'backup') loadAdminBackups();
+  else if (page === 'app-release') loadAppRelease();
   else if (page === 'announcements') loadAnnouncements();
   else if (page === 'updates') { loadUpdates(); syncContentApprovalToggles(); }
   else if (page === 'carousel') loadCarouselAdmin();
@@ -361,6 +362,109 @@ function navigateTo(page) {
 
   // Close mobile sidebar
   document.getElementById('sidebar').classList.remove('open');
+}
+
+function appReleaseSize(bytes) {
+  const n = Number(bytes) || 0;
+  if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + ' MB';
+  if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
+  return n + ' B';
+}
+
+function appReleaseDate(value) {
+  if (!value) return '—';
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? escText(value) : d.toLocaleString('zh-CN', { hour12: false });
+}
+
+function renderAppRelease(data) {
+  const version = data?.version || {};
+  const current = document.getElementById('appReleaseCurrent');
+  if (current) {
+    if (!version.versionName) {
+      current.innerHTML = '<div class="app-release-empty">还没有发布版本。填写下方表单，上传第一个 APK。</div>';
+    } else {
+      const notes = Array.isArray(version.notes) ? version.notes : [];
+      current.innerHTML = `<div class="app-release-current-head">
+        <div>
+          <div class="app-release-version">${escText(version.versionName)}</div>
+          <div class="app-release-meta">
+            <span>versionCode ${escText(version.versionCode ?? 0)}</span>
+            <span>${escText(version.channel || 'stable')}</span>
+            <span>${appReleaseSize(version.size)}</span>
+            <span>${escText(appReleaseDate(version.publishedAt))}</span>
+          </div>
+        </div>
+        <a class="btn" href="${escText(version.url || '#')}" target="_blank" rel="noopener">下载当前 APK</a>
+      </div>
+      ${notes.length ? `<ul class="app-release-notes">${notes.map(n => `<li>${escText(n)}</li>`).join('')}</ul>` : ''}`;
+    }
+  }
+  const list = document.getElementById('appReleaseApkList');
+  if (list) {
+    const apks = Array.isArray(data?.apks) ? data.apks : [];
+    list.innerHTML = apks.length
+      ? apks.map(apk => `<div class="app-release-apk-row">
+          <div><b>${escText(apk.name)}</b><small>${appReleaseSize(apk.size)} · ${escText(appReleaseDate(apk.modifiedAt))}</small></div>
+          <a href="${escText(apk.url)}" target="_blank" rel="noopener">下载</a>
+        </div>`).join('')
+      : '<div class="app-release-empty">还没有上传 APK。</div>';
+  }
+  const hint = document.getElementById('appReleaseUploadHint');
+  if (hint) hint.textContent = `上传后会立即替换当前版本；最大 ${appReleaseSize(data?.maxSize || 80 * 1024 * 1024)}。`;
+}
+
+async function loadAppRelease() {
+  const current = document.getElementById('appReleaseCurrent');
+  if (current) current.innerHTML = '<div class="loading"><div class="spinner"></div><p>加载当前版本...</p></div>';
+  try {
+    const data = await adminAPI('GET', '/api/admin/app-release');
+    if (data?.error) throw new Error(data.error);
+    renderAppRelease(data);
+  } catch (e) {
+    if (current) current.innerHTML = `<div class="app-release-empty">${escText(e.message || '加载失败')}</div>`;
+    showToast(e.message || '加载 App 发布信息失败', 'error');
+  }
+}
+
+async function submitAppRelease(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const file = document.getElementById('appReleaseApk')?.files?.[0];
+  const versionName = document.getElementById('appReleaseVersionName')?.value.trim() || '';
+  const versionCode = document.getElementById('appReleaseVersionCode')?.value.trim() || '';
+  const btn = document.getElementById('appReleaseSubmit');
+  if (!file) { showToast('请选择 APK 文件', 'error'); return; }
+  if (!/^\d+(?:\.\d+){1,3}$/.test(versionName)) { showToast('版本名必须是类似 3.0.1 的数字，不能带 v', 'error'); return; }
+  if (!/^\d+$/.test(versionCode) || Number(versionCode) < 1) { showToast('版本号必须是大于 0 的整数', 'error'); return; }
+  if (file.size > 80 * 1024 * 1024) { showToast('APK 不能超过 80MB', 'error'); return; }
+  const data = new FormData(form);
+  const oldText = btn?.textContent || '上传并发布';
+  if (btn) { btn.disabled = true; btn.textContent = '上传中...'; }
+  try {
+    const res = await fetch('/api/admin/app-release', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token },
+      body: data
+    });
+    if (res.status === 401) {
+      token = null;
+      localStorage.removeItem('f7admin_token');
+      location.reload();
+      return;
+    }
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || '发布失败');
+    showToast('App ' + versionName + ' 已发布', 'success');
+    form.reset();
+    const minSdk = document.getElementById('appReleaseMinSdk');
+    if (minSdk) minSdk.value = '24';
+    await loadAppRelease();
+  } catch (e) {
+    showToast(e.message || '发布失败', 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = oldText; }
+  }
 }
 
 // ===== API Helper =====

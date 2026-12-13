@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css?v=20260910n">
-  <link rel="stylesheet" href="/admin/css/admin.css?v=20261202d">
+  <link rel="stylesheet" href="/admin/css/admin.css?v=20261213a">
 <style>
 .admin-tag-add{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.admin-tag-add .form-input{width:190px}.admin-tag-add select{width:110px}.admin-tag-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--border);background:var(--card-bg)}.admin-tag-row:first-child{border-radius:var(--radius-sm) var(--radius-sm) 0 0}.admin-tag-row:hover{background:rgba(196,67,79,.035)}.admin-tag-row .name{font-size:.9rem;font-weight:600;color:var(--ink);min-width:0;flex:1}.admin-tag-row .count{font-size:.75rem;color:var(--haze);white-space:nowrap}.admin-tag-row select{height:30px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);font-size:.78rem;padding:0 6px}.admin-tag-row .del{border:0;background:transparent;color:var(--haze);font-size:.75rem;padding:4px 6px}.admin-tag-row .del:hover{color:var(--accent)}.tag-cloud .admin-tag-row{width:100%}
 </style></head>
@@ -134,6 +134,11 @@
           <a href="#" class="sidebar-link" data-page="backup">
             <span class="sidebar-icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>
             数据备份
+          </a>
+          <a href="#" class="sidebar-link" data-page="app-release">
+            <span class="sidebar-icon"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 5h4M11 18.5h2"/></svg></span>
+            App 发布
+            <span class="sidebar-badge quiet">总管理</span>
           </a>
           <a href="#" class="sidebar-link" data-page="announcements">
             <span class="sidebar-icon"><svg viewBox="0 0 24 24"><path d="M3 11l14-6v14L3 13v-2z"/><path d="M17 10a3 3 0 0 1 0 4"/></svg></span>
@@ -762,6 +767,65 @@
             </div>
           </div>
         </div>
+        <div id="page-app-release" class="admin-page">
+          <div class="page-toolbar">
+            <div>
+              <h3>App 发布</h3>
+              <p style="margin:0.25rem 0 0;color:var(--haze);font-size:0.82rem;">上传战术终端 APK，并同步更新 /app/version 接口。仅总管理账号可操作。</p>
+            </div>
+            <span class="ab-pill" style="background:rgba(108,92,231,.1);color:#6c5ce7;border-color:rgba(108,92,231,.2);">总管理专用</span>
+          </div>
+          <div id="appReleaseCurrent" class="admin-card">
+            <div class="loading"><div class="spinner"></div><p>加载当前版本...</p></div>
+          </div>
+          <div class="admin-card" style="margin-top:1rem;">
+            <h3 style="margin:0 0 0.35rem;">上传新版本</h3>
+            <p style="margin:0 0 1rem;color:var(--haze);font-size:0.82rem;line-height:1.7;">APK 会保存为 <code>public/app/f7goods-版本号.apk</code>，同时更新 <code>data/app-version.json</code>。请确保表单版本号与 APK 实际版本一致。</p>
+            <form id="appReleaseForm" onsubmit="submitAppRelease(event)">
+              <div class="app-release-grid">
+                <label>版本名 versionName
+                  <input class="form-input" id="appReleaseVersionName" name="versionName" required placeholder="例如 3.0.1" pattern="[0-9]+(\.[0-9]+){1,3}" autocomplete="off">
+                  <small>不能带 v 前缀，例如 3.0.1</small>
+                </label>
+                <label>版本号 versionCode
+                  <input class="form-input" id="appReleaseVersionCode" name="versionCode" type="number" min="1" required placeholder="例如 2">
+                  <small>必须单调递增的整数</small>
+                </label>
+                <label>通道 channel
+                  <select class="form-input" id="appReleaseChannel" name="channel">
+                    <option value="stable">stable</option>
+                  </select>
+                </label>
+                <label>最低 SDK
+                  <input class="form-input" id="appReleaseMinSdk" name="minSdk" type="number" min="0" value="24">
+                </label>
+                <label>发布时间
+                  <input class="form-input" id="appReleasePublishedAt" name="publishedAt" type="datetime-local">
+                  <small>留空则使用上传时间</small>
+                </label>
+                <label>APK 文件
+                  <input class="form-input" id="appReleaseApk" name="apk" type="file" accept=".apk,application/vnd.android.package-archive" required>
+                  <small>仅 .apk，最大 80MB</small>
+                </label>
+              </div>
+              <label style="display:block;margin-top:0.8rem;">更新说明
+                <textarea class="form-input" id="appReleaseNotes" name="notes" rows="4" placeholder="每行一条，例如：&#10;贴吧顶部新增浏览记录入口&#10;视频页修复弹幕显示" style="width:100%;box-sizing:border-box;resize:vertical;"></textarea>
+              </label>
+              <div class="app-release-actions">
+                <span id="appReleaseUploadHint">上传后会立即替换当前版本。</span>
+                <button type="submit" class="btn btn-primary" id="appReleaseSubmit">上传并发布</button>
+              </div>
+            </form>
+          </div>
+          <div class="admin-card" style="margin-top:1rem;">
+            <div class="page-toolbar" style="margin-bottom:0.7rem;">
+              <h3 style="margin:0;">已上传 APK</h3>
+              <button type="button" class="btn" onclick="loadAppRelease()">刷新</button>
+            </div>
+            <div id="appReleaseApkList"><div class="loading"><div class="spinner"></div><p>加载中...</p></div></div>
+          </div>
+        </div>
+
         <!-- Announcements Management -->
         <div id="page-announcements" class="admin-page">
           <div class="page-toolbar">

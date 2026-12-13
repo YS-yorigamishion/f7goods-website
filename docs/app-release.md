@@ -35,7 +35,27 @@ aapt2 dump badging public/app/f7goods-<版本>.apk | head -3
 - `versionName` 不带 `v` 前缀
 - APK 文件名与 `versionName` 一致
 
-## 发布步骤
+## 后台发布（推荐）
+
+登录管理后台，进入：
+
+```text
+站点 → App 发布
+```
+
+该页面仅总管理账号可用，支持：
+
+- 查看当前线上版本
+- 上传 APK
+- 填写 versionName、versionCode、minSdk、发布时间、更新说明
+- 自动保存为 `public/app/f7goods-<版本>.apk`
+- 自动更新 `data/app-version.json`
+- 查看已上传 APK 并下载
+- 同版本重传时自动备份旧文件到 `backups/app/`
+
+上传前请先确认 APK 的 `versionName`/`versionCode` 与后台填写值一致。
+
+## 命令行发布
 
 ```bash
 # 1. 放入 APK（保留最近 2-3 个版本）

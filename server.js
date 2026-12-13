@@ -520,6 +520,31 @@ const fileFilter = (req, file, cb) => {
 };
 const upload = multer({ storage, fileFilter, limits: { fileSize: 10 * 1024 * 1024 } });
 
+// APK release upload: keep APKs in public/app so express.static serves them.
+const APP_RELEASE_DIR = path.join(__dirname, 'public', 'app');
+const APP_RELEASE_BACKUP_DIR = path.join(__dirname, 'backups', 'app');
+fs.mkdirSync(APP_RELEASE_DIR, { recursive: true });
+fs.mkdirSync(APP_RELEASE_BACKUP_DIR, { recursive: true });
+const appUploadStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, TMP_UPLOAD_DIR),
+  filename: (req, file, cb) => {
+    const suffix = crypto.randomBytes(5).toString('hex');
+    cb(null, `app-release-${Date.now()}-${suffix}.apk`);
+  }
+});
+const appUpload = multer({
+  storage: appUploadStorage,
+  limits: { fileSize: 80 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (path.extname(file.originalname).toLowerCase() !== '.apk') {
+      const err = new Error('只允许上传 APK 文件');
+      err.status = 400;
+      return cb(err);
+    }
+    cb(null, true);
+  }
+});
+
 async function publishUploadedImage(tmpPath) {
   const name = path.basename(tmpPath);
   const dest = path.join(__dirname, 'uploads', name);
@@ -1027,6 +1052,20 @@ function authMiddleware(req, res, next) {
   }
 }
 
+// App 发布只允许总管理账号操作。admin.json 当前只有一个总管理账号；
+// 以后即使增加普通管理员，也不能绕过这里。
+function superAdminMiddleware(req, res, next) {
+  try {
+    const admin = readJSON('admin.json');
+    if (!req.user || String(req.user.username) !== String(admin.username)) {
+      return res.status(403).json({ error: '仅总管理可以发布 App' });
+    }
+    next();
+  } catch (e) {
+    res.status(500).json({ error: '管理员信息读取失败' });
+  }
+}
+
 // ===== Admin Auth =====
 app.post('/api/admin/login', rateLimitMiddleware, async (req, res) => {
   const { username, password } = req.body;
@@ -1039,6 +1078,92 @@ app.post('/api/admin/login', rateLimitMiddleware, async (req, res) => {
   }
   const token = jwt.sign({ username, role: 'admin', ver: Number(admin.tokenVersion) || 1 }, JWT_SECRET, { expiresIn: '12h' });
   res.json({ token });
+});
+
+// ===== Admin: App release (super admin only) =====
+app.get('/api/admin/app-release', authMiddleware, superAdminMiddleware, (req, res) => {
+  try {
+    let version = {};
+    try { version = readJSON('app-version.json'); } catch {}
+    const apks = fs.readdirSync(APP_RELEASE_DIR)
+      .filter(name => /^f7goods-.+\.apk$/i.test(name))
+      .map(name => {
+        const full = path.join(APP_RELEASE_DIR, name);
+        const stat = fs.statSync(full);
+        return { name, size: stat.size, modifiedAt: stat.mtime.toISOString(), url: `/app/${encodeURIComponent(name)}` };
+      })
+      .sort((a, b) => new Date(b.modifiedAt) - new Date(a.modifiedAt));
+    res.json({ version, apks, maxSize: 80 * 1024 * 1024 });
+  } catch (e) {
+    res.status(500).json({ error: '读取 App 发布信息失败' });
+  }
+});
+
+app.post('/api/admin/app-release', authMiddleware, superAdminMiddleware, appUpload.single('apk'), async (req, res) => {
+  const tmpPath = req.file?.path;
+  const cleanup = async () => { if (tmpPath) await fs.promises.unlink(tmpPath).catch(() => {}); };
+  try {
+    if (!req.file) return res.status(400).json({ error: '请选择 APK 文件' });
+    const versionName = String(req.body.versionName || '').trim();
+    if (!/^\d+(?:\.\d+){1,3}$/.test(versionName)) {
+      await cleanup();
+      return res.status(400).json({ error: 'versionName 必须是类似 3.0.1 的数字版本号，不能带 v' });
+    }
+    const versionCode = Number(req.body.versionCode);
+    if (!Number.isInteger(versionCode) || versionCode < 1) {
+      await cleanup();
+      return res.status(400).json({ error: 'versionCode 必须是大于 0 的整数' });
+    }
+    const head = Buffer.alloc(4);
+    const fd = await fs.promises.open(tmpPath, 'r');
+    try { await fd.read(head, 0, 4, 0); } finally { await fd.close(); }
+    if (head[0] !== 0x50 || head[1] !== 0x4b || head[2] !== 0x03 || head[3] !== 0x04) {
+      await cleanup();
+      return res.status(400).json({ error: '文件不是有效的 APK' });
+    }
+    const notes = String(req.body.notes || '').split(/\r?\n/).map(n => n.trim()).filter(Boolean).slice(0, 30);
+    let publishedAt = String(req.body.publishedAt || '').trim();
+    if (publishedAt) {
+      const parsed = new Date(publishedAt);
+      if (Number.isNaN(parsed.getTime())) {
+        await cleanup();
+        return res.status(400).json({ error: '发布时间格式不正确' });
+      }
+      publishedAt = parsed.toISOString();
+    } else {
+      publishedAt = new Date().toISOString();
+    }
+    const channel = String(req.body.channel || 'stable').trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'stable';
+    const minSdk = Number(req.body.minSdk) || 0;
+    const filename = `f7goods-${versionName}.apk`;
+    const dest = path.join(APP_RELEASE_DIR, filename);
+    if (fs.existsSync(dest)) {
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      await fs.promises.copyFile(dest, path.join(APP_RELEASE_BACKUP_DIR, `${filename}.${stamp}.bak`));
+    }
+    await fs.promises.copyFile(tmpPath, dest);
+    await fs.promises.copyFile(tmpPath, path.join(APP_RELEASE_BACKUP_DIR, `${filename}.${new Date().toISOString().replace(/[:.]/g, '-')}.upload`));
+    await cleanup();
+    const version = {
+      versionName,
+      versionCode,
+      channel,
+      url: `https://f7goods.com/app/${encodeURIComponent(filename)}`,
+      size: req.file.size,
+      publishedAt,
+      minSdk,
+      notes,
+      uploadedBy: req.user.username,
+      uploadedAt: new Date().toISOString()
+    };
+    await writeJSON('app-version.json', version);
+    res.json({ success: true, version, filename });
+  } catch (e) {
+    await cleanup();
+    console.error('[app-release]', e.message);
+    const status = Number(e.status) || 500;
+    res.status(status).json({ error: status >= 500 ? '发布失败，请稍后重试' : e.message });
+  }
 });
 
 // ===== Author Auth =====
