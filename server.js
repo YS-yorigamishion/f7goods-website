@@ -424,6 +424,30 @@ app.use('/admin', express.static('admin', {
   }
 }));
 app.use('/uploads', express.static('uploads', { maxAge: '7d', etag: true }));
+// ===== 战术终端（f7goods App）检查更新 =====
+// 数据来自 data/app-version.json，改版本号只需改这个文件，不用动代码。
+// APK 放在 public/app/ 下，由上面的 express.static 直接托管。
+app.get('/app/version', (req, res) => {
+  try {
+    const raw = fs.readFileSync(path.join(__dirname, 'data', 'app-version.json'), 'utf8');
+    const info = JSON.parse(raw);
+    if (!info || !info.versionName) throw new Error('app-version.json 缺少 versionName');
+    res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+    res.json({
+      versionName: String(info.versionName),
+      versionCode: Number(info.versionCode) || 0,
+      channel: info.channel || 'stable',
+      url: info.url || 'https://f7goods.com/app/',
+      size: Number(info.size) || 0,
+      publishedAt: info.publishedAt || '',
+      minSdk: Number(info.minSdk) || 0,
+      notes: Array.isArray(info.notes) ? info.notes : []
+    });
+  } catch (e) {
+    console.error('app/version failed:', e.message);
+    res.status(500).json({ error: 'version info unavailable' });
+  }
+});
 
 // On-demand resized WebP variants for uploads. Keeps originals untouched.
 const IMG_CACHE_DIR = path.join(__dirname, 'uploads', '.cache');
