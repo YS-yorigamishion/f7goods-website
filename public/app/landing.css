@@ -717,3 +717,60 @@ body.terminal-page .footer {
     gap: 14px;
   }
 }
+.terminal-feature--wiki {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  background: linear-gradient(100deg, var(--terminal-card), var(--terminal-surface));
+}
+
+.terminal-feature--wiki .terminal-feature-icon {
+  margin-bottom: 0;
+}
+
+.terminal-feature--wiki-copy {
+  min-width: 0;
+}
+
+.terminal-feature--wiki h3 {
+  margin: 0 0 3px;
+}
+
+.terminal-feature--wiki p {
+  max-width: 62ch;
+  margin: 0;
+}
+
+.terminal-feature--wiki-meta {
+  color: var(--terminal-haze);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: .12em;
+  white-space: nowrap;
+}
+
+@media (max-width: 800px) {
+  .terminal-feature--wiki {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 12px;
+    padding: 18px;
+  }
+
+  .terminal-feature--wiki-meta {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 480px) {
+  .terminal-feature--wiki {
+    grid-template-columns: 38px minmax(0, 1fr);
+    padding: 16px;
+  }
+
+  .terminal-feature--wiki-meta {
+    display: none;
+  }
+}
