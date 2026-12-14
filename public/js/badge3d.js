@@ -382,17 +382,20 @@ export async function mount(container, options = {}) {
     if (!isStandee) {
       const recessZ = bodyBounds.min.z - 0.0005;
       const backPlate = new THREE.Mesh(frontGeo.clone(), new THREE.MeshStandardMaterial({
-        color: 0xaeb9c3, metalness: 0.86, roughness: 0.48, side: THREE.DoubleSide
+        color: 0x8e9aa5, metalness: 0.84, roughness: 0.5, side: THREE.DoubleSide
       }));
       backPlate.rotation.y = Math.PI;
       backPlate.position.z = recessZ;
       bodyGroup.add(backPlate);
       const rimShapes = makeBackRimShapes(contours, aspect, 0.94, 0.82);
       if (rimShapes && rimShapes.length) {
-        const rimDepth = 0.004;
+        const rimDepth = 0.009;
         const rim = new THREE.Mesh(
-          new THREE.ExtrudeGeometry(rimShapes, { depth: rimDepth, bevelEnabled: false, curveSegments: 16 }),
-          [new THREE.MeshStandardMaterial({ color: 0xe2e9ef, metalness: 0.92, roughness: 0.26, side: THREE.DoubleSide }), sideMetal]
+          new THREE.ExtrudeGeometry(rimShapes, {
+            depth: rimDepth, bevelEnabled: true, bevelSize: 0.0015,
+            bevelThickness: 0.0015, bevelSegments: 2, curveSegments: 16
+          }),
+          [new THREE.MeshStandardMaterial({ color: 0xf0f5f8, metalness: 0.92, roughness: 0.24, side: THREE.DoubleSide }), sideMetal]
         );
         rim.position.z = bodyBounds.min.z - rimDepth;
         bodyGroup.add(rim);
