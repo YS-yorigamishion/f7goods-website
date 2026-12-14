@@ -264,6 +264,9 @@ export async function mount(container, options = {}) {
     });
     geo.center();
     geo.computeBoundingBox();
+    const bodyBounds = geo.boundingBox;
+    const frontPlaneZ = bodyBounds.max.z + 0.004;
+    const backPlaneZ = bodyBounds.min.z - 0.004;
     const body = new THREE.Mesh(geo, isStandee ? [acrylic, acrylicSide] : [metal, sideMetal]);
     bodyGroup.add(body);
 
@@ -294,7 +297,7 @@ export async function mount(container, options = {}) {
       polygonOffsetUnits: -2
     });
     const front = new THREE.Mesh(frontGeo, frontMat);
-    front.position.z = depth / 2 + 0.0165;
+    front.position.z = frontPlaneZ;
     bodyGroup.add(front);
     if (isStandee) {
       const backTex = texture.clone();
@@ -306,7 +309,7 @@ export async function mount(container, options = {}) {
         map: backTex, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, toneMapped: false
       }));
       back.rotation.y = Math.PI;
-      back.position.z = -(depth / 2 + 0.0165);
+      back.position.z = backPlaneZ;
       bodyGroup.add(back);
     }
     currentTexture = texture;
@@ -329,7 +332,7 @@ export async function mount(container, options = {}) {
         color: 0xd2d9e0, metalness: 0.88, roughness: 0.4, side: THREE.DoubleSide
       }));
       backPlate.rotation.y = Math.PI;
-      backPlate.position.z = -depth / 2 - 0.001;
+      backPlate.position.z = bodyBounds.min.z - 0.001;
       bodyGroup.add(backPlate);
     }
 
@@ -342,16 +345,15 @@ export async function mount(container, options = {}) {
       const pinScale = Math.min(0.62 / Math.max(size.x, 0.001), 0.32 / Math.max(size.y, 0.001));
       pin.scale.setScalar(pinScale);
       pin.rotation.x = -Math.PI / 2;
-      pin.position.set(0, 0, -depth / 2 - 0.045);
+      pin.position.set(0, 0, bodyBounds.min.z - 0.045);
       const mount = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.012, 32), metal.clone());
       mount.rotation.x = Math.PI / 2;
-      mount.position.set(0, 0, -depth / 2 - 0.012);
+      mount.position.set(0, 0, bodyBounds.min.z - 0.012);
       bodyGroup.add(mount);
       bodyGroup.add(pin);
     }
 
     root.add(bodyGroup);
-    window._badgeDebug = { bodyGroup, front, body, geo, camera, scene, root };
     if (old) {
       root.remove(old);
       disposeObject(old);
