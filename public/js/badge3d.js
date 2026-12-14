@@ -1,6 +1,6 @@
 import * as THREE from '/js/vendor/three.module.min.js';
 import { contours as makeContours } from '/js/vendor/d3-contour.js';
-import { makeBadgeModel } from '/js/badge-model.js?v=1';
+import { makeBadgeModel } from '/js/badge-model.js?v=2';
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {

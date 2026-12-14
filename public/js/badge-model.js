@@ -16,7 +16,6 @@ const BACK_PROFILE = [
   [2.082, -1.847], [2.356, -1.847], [5.072, 0.216]
 ];
 const BACK_CENTER_Z = BACK_PROFILE[BACK_PROFILE.length - 1][1];
-const PIN_ANGLES = [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4];
 
 let pinPromise;
 
@@ -234,28 +233,21 @@ function fitPin(outline, size) {
   const offset = ([x, y]) => (x - centerX) ** 2 + (y - centerY) ** 2;
   candidates.sort((a, b) => offset(a) - offset(b));
 
-  for (const fraction of [1, 0.85, 0.7, 0.55, 0.4, 0.25]) {
+  for (const fraction of [1, 0.85, 0.7, 0.55, 0.4, 0.25, 0.16, 0.1, 0.07]) {
     const scale = pixelsPerMm * fraction;
-    const radius = size.x * scale / 2;
+    const radius = Math.round(size.x * scale / 2);
     const clearance = minInset + size.y * scale / 2 + 1;
-    const samples = Math.max(1, Math.ceil(radius * 2));
     for (const [x, y] of candidates) {
-      if (distance[y * stride + x] < clearance) continue;
-      for (const angle of PIN_ANGLES) {
-        const dx = Math.cos(angle);
-        const dy = -Math.sin(angle);
-        let fits = true;
-        for (let i = 0; i <= samples; i++) {
-          const delta = radius * (2 * i / samples - 1);
-          const sx = Math.round(x + delta * dx);
-          const sy = Math.round(y + delta * dy);
-          if (sx < 0 || sx >= stride || sy < 0 || sy >= rows || distance[sy * stride + sx] < clearance) {
-            fits = false;
-            break;
-          }
-        }
-        if (fits) return { x, y, angle, scale: scale * outline.pixelSize };
+      const left = x - radius;
+      const right = x + radius;
+      const row = y * stride;
+      if (left < 0 || right >= stride || distance[row + x] < clearance) continue;
+
+      let column = left;
+      while (column <= right && distance[row + column] >= clearance) {
+        column++;
       }
+      if (column > right) return { x, y, scale: scale * outline.pixelSize };
     }
   }
   return null;
@@ -279,7 +271,6 @@ export async function makeBadgeModel(info, texture) {
         color: 0x82909e, metalness: 0.76, roughness: 0.28, side: THREE.DoubleSide
       }));
       pin.name = 'badge-pin';
-      pin.rotation.z = fit.angle;
       pin.scale.setScalar(fit.scale);
       pin.position.set(
         (fit.x - outline.centerX) * outline.pixelSize,
