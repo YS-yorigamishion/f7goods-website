@@ -320,7 +320,7 @@ export async function mount(container, options = {}) {
   const root = new THREE.Group();
   scene.add(root);
 
-  const metal = new THREE.MeshStandardMaterial({ color: 0xcbd3da, metalness: 0.82, roughness: 0.28 });
+  const metal = new THREE.MeshStandardMaterial({ color: 0xcbd3da, metalness: 0.68, roughness: 0.34 });
   const sideMetal = new THREE.MeshStandardMaterial({ color: 0x9da8b2, metalness: 0.9, roughness: 0.34 });
   const pinMetal = new THREE.MeshStandardMaterial({ color: 0xc7d0d8, metalness: 0.92, roughness: 0.28, side: THREE.DoubleSide });
   const acrylic = new THREE.MeshBasicMaterial({ color: 0xeafcff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
@@ -447,7 +447,7 @@ export async function mount(container, options = {}) {
 
     if (!isStandee) {
       const backMetal = new THREE.MeshStandardMaterial({
-        color: 0xcbd3da, metalness: 0.82, roughness: 0.28, side: THREE.DoubleSide
+        color: 0xcbd3da, metalness: 0.68, roughness: 0.34, side: THREE.DoubleSide
       });
       const rimShapes = makeBackRimShapes(contours, aspect, 0.94, 0.82);
       const rimDepth = 0.009;
