@@ -47,7 +47,7 @@
 .wd-3d-card.is-paper-sticker.has-shape .wd-3d-front { background: transparent; border: 0; box-shadow: 0 12px 18px rgba(54,42,30,.16); }
 .wd-3d-card.is-paper-sticker.has-shape .wd-3d-back { background: #fffaf0; border: 0; box-shadow: none; }
 .wd-3d-card.is-paper-sticker.has-shape .wd-paper-layer { background: #f6eddf; }
-.wd-3d-card.is-paper-polaroid .wd-3d-front { padding: 4% 4% 13%; box-sizing: border-box; background: #fffdf9; border: 1px solid #e4dbcf; }
+.wd-3d-card.is-paper-polaroid .wd-3d-front { padding: 3.5% 3.5% 12%; box-sizing: border-box; background: #fffdf9; border: 1px solid #e4dbcf; }
 .wd-3d-card.is-paper-polaroid .wd-3d-back { background: #fffdf9; border-color: #e4dbcf; }
 .wd-3d-card.is-paper-postcard .wd-3d-back { background: linear-gradient(#fffdf8,#fffdf8) padding-box, repeating-linear-gradient(180deg, transparent 0 17px, rgba(180,164,146,.25) 17px 18px) padding-box; background-origin: content-box; padding: 16% 8% 10%; }
 .wd-3d-card.is-paper-poster { border-radius: 1px; }
@@ -389,7 +389,13 @@
               return;
             }
             if (!front || !front.naturalWidth || !front.naturalHeight) return;
-            const ratio = Math.max(0.56, Math.min(1.8, front.naturalWidth / front.naturalHeight));
+            let ratio = front.naturalWidth / front.naturalHeight;
+            if (isPolaroid) {
+              // Account for the white frame's percentage padding so the image fills
+              // the content box without extra letterboxing or cropping.
+              ratio = 1 / ((1 - 0.07) / ratio + 0.155);
+            }
+            ratio = Math.max(0.56, Math.min(1.8, ratio));
             const maxW = stage.clientWidth * 0.68;
             const maxH = stage.clientHeight * 0.68;
             let w = Math.min(maxW, maxH * ratio);
