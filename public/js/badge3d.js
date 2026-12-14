@@ -155,6 +155,58 @@ function makeContourShapes(contours, scale = 1) {
   return shapes.length ? shapes : null;
 }
 
+// A raised back rim around a recessed center panel. The rim is a ring (outer
+// silhouette with an inset hole), so the middle of the badge reads as a dish
+// without deforming the front artwork or the metal edge.
+function makeBackRimShapes(contours, aspect, scale = 0.94, inset = 0.82) {
+  const shapes = [];
+  if (contours && contours.length) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const { outer } of contours) {
+      for (const p of outer) {
+        minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+        minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+      }
+    }
+    const span = Math.max(maxX - minX, maxY - minY) || 1;
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    for (const { outer } of contours) {
+      const points = outer.map((p) => [
+        ((p[0] - cx) / span) * scale,
+        (-(p[1] - cy) / span) * scale
+      ]);
+      let ox = Infinity, oy = Infinity, ex = -Infinity, ey = -Infinity;
+      for (const [x, y] of points) {
+        ox = Math.min(ox, x); oy = Math.min(oy, y);
+        ex = Math.max(ex, x); ey = Math.max(ey, y);
+      }
+      const ccx = (ox + ex) / 2, ccy = (oy + ey) / 2;
+      const shape = new THREE.Shape();
+      points.forEach(([x, y], i) => { if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y); });
+      shape.closePath();
+      const hole = new THREE.Path();
+      points.forEach(([x, y], i) => {
+        const hx = ccx + (x - ccx) * inset;
+        const hy = ccy + (y - ccy) * inset;
+        if (i === 0) hole.moveTo(hx, hy); else hole.lineTo(hx, hy);
+      });
+      hole.closePath();
+      shape.holes.push(hole);
+      shapes.push(shape);
+    }
+    return shapes;
+  }
+  const shape = makeFallbackShape(aspect, scale);
+  const hole = new THREE.Path();
+  const halfW = aspect >= 1 ? scale / 2 : (scale * aspect) / 2;
+  const halfH = aspect >= 1 ? scale / aspect / 2 : scale / 2;
+  const hw = halfW * inset, hh = halfH * inset;
+  hole.moveTo(-hw, -hh); hole.lineTo(hw, -hh);
+  hole.lineTo(hw, hh); hole.lineTo(-hw, hh); hole.closePath();
+  shape.holes.push(hole);
+  return [shape];
+}
+
 function makeFallbackShape(aspect, scale = 1) {
   const w = aspect >= 1 ? scale : scale * aspect;
   const h = aspect >= 1 ? scale / aspect : scale;
@@ -328,12 +380,19 @@ export async function mount(container, options = {}) {
     }
 
     if (!isStandee) {
+      const recessZ = bodyBounds.min.z - 0.0005;
       const backPlate = new THREE.Mesh(frontGeo.clone(), new THREE.MeshStandardMaterial({
         color: 0xd2d9e0, metalness: 0.88, roughness: 0.4, side: THREE.DoubleSide
       }));
       backPlate.rotation.y = Math.PI;
-      backPlate.position.z = bodyBounds.min.z - 0.001;
+      backPlate.position.z = recessZ;
       bodyGroup.add(backPlate);
+      const rimShapes = makeBackRimShapes(contours, aspect, 0.94, 0.82);
+      if (rimShapes && rimShapes.length) {
+        const rim = new THREE.Mesh(new THREE.ShapeGeometry(rimShapes, 24), metal.clone());
+        rim.position.z = bodyBounds.min.z - 0.004;
+        bodyGroup.add(rim);
+      }
     }
 
     if (!isStandee && !loadedPin) loadedPin = await loadPinGeometry();
