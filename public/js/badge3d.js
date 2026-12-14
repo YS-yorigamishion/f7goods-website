@@ -450,7 +450,7 @@ export async function mount(container, options = {}) {
         color: 0xcbd3da, metalness: 0.82, roughness: 0.28, side: THREE.DoubleSide
       });
       const rimShapes = makeBackRimShapes(contours, aspect, 0.94, 0.82);
-      const rimDepth = 0.0045;
+      const rimDepth = 0.009;
       const rimZ = bodyBounds.min.z - rimDepth;
       if (rimShapes && rimShapes.length) {
         const rim = new THREE.Mesh(
@@ -466,7 +466,7 @@ export async function mount(container, options = {}) {
       const canDish = !contours.some(item => item.holes.length);
       if (canDish) {
         const dish = new THREE.Mesh(
-          makeDishedBackGeometry(contours, aspect, 0.94, 14, 0.004),
+          makeDishedBackGeometry(contours, aspect, 0.94, 14, 0.0085),
           backMetal
         );
         dish.position.z = rimZ;
