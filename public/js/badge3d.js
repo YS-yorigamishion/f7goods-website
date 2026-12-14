@@ -207,6 +207,71 @@ function makeBackRimShapes(contours, aspect, scale = 0.94, inset = 0.82) {
   return [shape];
 }
 
+// A smooth concave back surface made from concentric rings. Unlike a flat
+// plate plus vertical wall, the depth follows a curved profile so the badge
+// reads as a stamped dish from any angle. Each silhouette component gets its
+// own dish; shapes with holes keep the flat recess fallback.
+function makeDishedBackGeometry(contours, aspect, scale = 0.94, levels = 12, depth = 0.004) {
+  const positions = [];
+  const indices = [];
+  const addDish = (points) => {
+    let cx = 0, cy = 0;
+    for (const [x, y] of points) { cx += x; cy += y; }
+    cx /= points.length; cy /= points.length;
+    const count = points.length;
+    let previousStart = -1;
+    for (let level = 0; level < levels; level++) {
+      const t = level / (levels - 1);
+      const scaleAt = 1 - Math.pow(t, 0.9) * 0.94;
+      const z = depth * Math.sin(t * Math.PI / 2);
+      const start = positions.length / 3;
+      for (const [x, y] of points) {
+        positions.push(cx + (x - cx) * scaleAt, cy + (y - cy) * scaleAt, z);
+      }
+      if (previousStart >= 0) {
+        for (let j = 0; j < count; j++) {
+          const jn = (j + 1) % count;
+          const a = previousStart + j, b = previousStart + jn;
+          const c = start + j, d = start + jn;
+          indices.push(a, b, c, b, d, c);
+        }
+      }
+      previousStart = start;
+    }
+    const center = positions.length / 3;
+    positions.push(cx, cy, depth);
+    for (let j = 0; j < count; j++) {
+      indices.push(previousStart + j, previousStart + (j + 1) % count, center);
+    }
+  };
+  if (contours && contours.length) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const { outer } of contours) {
+      for (const p of outer) {
+        minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+        minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+      }
+    }
+    const span = Math.max(maxX - minX, maxY - minY) || 1;
+    const gx = (minX + maxX) / 2, gy = (minY + maxY) / 2;
+    for (const { outer } of contours) {
+      addDish(outer.map((p) => [
+        ((p[0] - gx) / span) * scale,
+        (-(p[1] - gy) / span) * scale
+      ]));
+    }
+  } else {
+    const halfW = aspect >= 1 ? scale / 2 : (scale * aspect) / 2;
+    const halfH = aspect >= 1 ? scale / aspect / 2 : scale / 2;
+    addDish([[-halfW, -halfH], [halfW, -halfH], [halfW, halfH], [-halfW, halfH]]);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 function makeFallbackShape(aspect, scale = 1) {
   const w = aspect >= 1 ? scale : scale * aspect;
   const h = aspect >= 1 ? scale / aspect : scale;
@@ -384,24 +449,33 @@ export async function mount(container, options = {}) {
       const backMetal = new THREE.MeshStandardMaterial({
         color: 0xcbd3da, metalness: 0.82, roughness: 0.28, side: THREE.DoubleSide
       });
-      const backPlate = new THREE.Mesh(frontGeo.clone(), new THREE.MeshStandardMaterial({
-        color: 0xcbd3da, metalness: 0.82, roughness: 0.28, side: THREE.DoubleSide
-      }));
-      backPlate.rotation.y = Math.PI;
-      backPlate.position.z = recessZ;
-      bodyGroup.add(backPlate);
       const rimShapes = makeBackRimShapes(contours, aspect, 0.94, 0.82);
+      const rimDepth = 0.0045;
+      const rimZ = bodyBounds.min.z - rimDepth;
       if (rimShapes && rimShapes.length) {
-        const rimDepth = 0.015;
         const rim = new THREE.Mesh(
           new THREE.ExtrudeGeometry(rimShapes, {
-            depth: rimDepth, bevelEnabled: true, bevelSize: 0.0015,
-            bevelThickness: 0.0015, bevelSegments: 2, curveSegments: 16
+            depth: rimDepth, bevelEnabled: true, bevelSize: 0.0008,
+            bevelThickness: 0.0008, bevelSegments: 2, curveSegments: 16
           }),
           [backMetal, sideMetal]
         );
-        rim.position.z = bodyBounds.min.z - rimDepth;
+        rim.position.z = rimZ;
         bodyGroup.add(rim);
+      }
+      const canDish = !contours.some(item => item.holes.length);
+      if (canDish) {
+        const dish = new THREE.Mesh(
+          makeDishedBackGeometry(contours, aspect, 0.94, 14, 0.004),
+          backMetal
+        );
+        dish.position.z = rimZ;
+        bodyGroup.add(dish);
+      } else {
+        const backPlate = new THREE.Mesh(frontGeo.clone(), backMetal);
+        backPlate.rotation.y = Math.PI;
+        backPlate.position.z = recessZ;
+        bodyGroup.add(backPlate);
       }
     }
 
