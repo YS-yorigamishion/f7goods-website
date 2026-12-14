@@ -88,51 +88,71 @@ function sampleMask(img, maxSide = 180) {
   };
 }
 
-// Extract the largest opaque contour from the alpha mask.
+// Extract every opaque contour and its holes. The old implementation kept
+// only the largest ring, which silently removed detached decorations and
+// text cutouts from the author's image.
 function traceMask(mask, w, h) {
   const values = new Float32Array(w * h);
   for (let i = 0; i < values.length; i++) values[i] = mask[i] ? 1 : 0;
   const polygons = makeContours().size([w, h]).thresholds([0.5])(values);
-  if (!polygons || !polygons.length || !polygons[0].coordinates.length) return null;
-  let best = null, bestArea = 0;
-  for (const poly of polygons[0].coordinates) {
-    const ring = poly[0];
-    if (!ring || ring.length < 4) continue;
-    let area = 0;
+  if (!polygons || !polygons.length || !polygons[0].coordinates.length) return [];
+  const simplify = (ring) => {
+    if (!ring || ring.length < 4) return null;
+    const out = [];
+    for (const p of ring) {
+      const last = out[out.length - 1];
+      if (!last || Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) >= 0.8) out.push(p);
+    }
+    return out.length >= 3 ? out : null;
+  };
+  const area = (ring) => {
+    let value = 0;
     for (let i = 0; i < ring.length; i++) {
       const a = ring[i], b = ring[(i + 1) % ring.length];
-      area += a[0] * b[1] - b[0] * a[1];
+      value += a[0] * b[1] - b[0] * a[1];
     }
-    area = Math.abs(area / 2);
-    if (area > bestArea) { best = ring; bestArea = area; }
+    return Math.abs(value / 2);
+  };
+  const result = [];
+  for (const poly of polygons[0].coordinates) {
+    const outer = simplify(poly[0]);
+    if (!outer || area(outer) < 3) continue;
+    const holes = (poly.slice(1) || []).map(simplify).filter(Boolean);
+    result.push({ outer, holes });
   }
-  if (!best || bestArea < 4) return null;
-  const simplified = [];
-  for (const p of best) {
-    const last = simplified[simplified.length - 1];
-    if (!last || Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) >= 0.8) simplified.push(p);
-  }
-  if (simplified.length < 3) return null;
-  return simplified;
+  return result;
 }
 
-function makeContourShape(points, scale = 1) {
-  if (!points || points.length < 3) return null;
+// Build one or more THREE shapes while preserving their relative positions.
+// Holes become Shape.holes and disconnected pieces become separate shapes.
+function makeContourShapes(contours, scale = 1) {
+  if (!contours || !contours.length) return null;
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  for (const p of points) {
-    minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
-    minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+  for (const { outer } of contours) {
+    for (const p of outer) {
+      minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+      minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+    }
   }
   const span = Math.max(maxX - minX, maxY - minY) || 1;
   const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
-  const shape = new THREE.Shape();
-  points.forEach((p, i) => {
-    const x = ((p[0] - cx) / span) * scale;
-    const y = (-(p[1] - cy) / span) * scale;
-    if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
-  });
-  shape.closePath();
-  return shape;
+  const makePath = (ring, ShapeType = THREE.Path) => {
+    const path = new ShapeType();
+    ring.forEach((p, i) => {
+      const x = ((p[0] - cx) / span) * scale;
+      const y = (-(p[1] - cy) / span) * scale;
+      if (i === 0) path.moveTo(x, y); else path.lineTo(x, y);
+    });
+    path.closePath();
+    return path;
+  };
+  const shapes = [];
+  for (const { outer, holes } of contours) {
+    const shape = makePath(outer, THREE.Shape);
+    for (const hole of holes) shape.holes.push(makePath(hole));
+    shapes.push(shape);
+  }
+  return shapes.length ? shapes : null;
 }
 
 function makeFallbackShape(aspect, scale = 1) {
@@ -226,28 +246,29 @@ export async function mount(container, options = {}) {
     currentSrc = src;
     const img = await loadImage(src);
     const info = sampleMask(img);
-    const contour = info.hasAlpha ? traceMask(info.mask, info.w, info.h) : null;
+    const contours = info.hasAlpha ? traceMask(info.mask, info.w, info.h) : [];
     const aspect = img.naturalWidth / img.naturalHeight;
-    const shape = contour ? makeContourShape(contour, 0.94) : makeFallbackShape(aspect, 0.94);
-    if (!shape) return;
+    const shapes = contours.length ? makeContourShapes(contours, 0.94) : [makeFallbackShape(aspect, 0.94)];
+    if (!shapes || !shapes.length) return;
 
     const old = bodyGroup;
     bodyGroup = new THREE.Group();
     const depth = isStandee ? 0.0325 : 0.04333;
-    const geo = new THREE.ExtrudeGeometry(shape, {
+    const geo = new THREE.ExtrudeGeometry(shapes, {
       depth,
       bevelEnabled: true,
       bevelSegments: 2,
-      bevelSize: 0.018,
-      bevelThickness: 0.014,
+      bevelSize: isStandee ? 0.018 : 0.022,
+      bevelThickness: isStandee ? 0.014 : 0.019,
       curveSegments: 16
     });
     geo.center();
+    geo.computeBoundingBox();
     const body = new THREE.Mesh(geo, isStandee ? [acrylic, acrylicSide] : [metal, sideMetal]);
     bodyGroup.add(body);
 
-    const frontShape = contour ? makeContourShape(contour, 0.915) : makeFallbackShape(aspect, 0.915);
-    const frontGeo = new THREE.ShapeGeometry(frontShape, 24);
+    const frontShapes = contours.length ? makeContourShapes(contours, 0.915) : [makeFallbackShape(aspect, 0.915)];
+    const frontGeo = new THREE.ShapeGeometry(frontShapes, 24);
     const pos = frontGeo.attributes.position;
     const uv = frontGeo.attributes.uv;
     let ux0 = Infinity, uy0 = Infinity, ux1 = -Infinity, uy1 = -Infinity;
@@ -290,6 +311,28 @@ export async function mount(container, options = {}) {
     }
     currentTexture = texture;
 
+    if (isStandee) {
+      const bounds = geo.boundingBox || new THREE.Box3().setFromObject(body);
+      const size = bounds.getSize(new THREE.Vector3());
+      const baseHeight = 0.06;
+      const baseGeo = new THREE.CylinderGeometry(1, 1, 1, 48, 1, false);
+      const baseSideMat = new THREE.MeshBasicMaterial({ color: 0xbdeef6, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false });
+      const baseTopMat = new THREE.MeshBasicMaterial({ color: 0xeafcff, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false });
+      const base = new THREE.Mesh(baseGeo, [baseSideMat, baseTopMat, baseTopMat]);
+      base.scale.set(Math.max(0.38, size.x * 0.58), baseHeight, Math.max(0.18, size.z * 0.55));
+      base.position.set(0, bounds.min.y - baseHeight / 2 - 0.012, 0);
+      bodyGroup.add(base);
+    }
+
+    if (!isStandee) {
+      const backPlate = new THREE.Mesh(frontGeo.clone(), new THREE.MeshStandardMaterial({
+        color: 0xd2d9e0, metalness: 0.88, roughness: 0.4, side: THREE.DoubleSide
+      }));
+      backPlate.rotation.y = Math.PI;
+      backPlate.position.z = -depth / 2 - 0.001;
+      bodyGroup.add(backPlate);
+    }
+
     if (!isStandee && !loadedPin) loadedPin = await loadPinGeometry();
     if (!isStandee && loadedPin) {
       const pinGeo = loadedPin.clone();
@@ -299,7 +342,11 @@ export async function mount(container, options = {}) {
       const pinScale = Math.min(0.62 / Math.max(size.x, 0.001), 0.32 / Math.max(size.y, 0.001));
       pin.scale.setScalar(pinScale);
       pin.rotation.x = -Math.PI / 2;
-      pin.position.set(0, 0, -depth / 2 - 0.022);
+      pin.position.set(0, 0, -depth / 2 - 0.045);
+      const mount = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.012, 32), metal.clone());
+      mount.rotation.x = Math.PI / 2;
+      mount.position.set(0, 0, -depth / 2 - 0.012);
+      bodyGroup.add(mount);
       bodyGroup.add(pin);
     }
 
@@ -354,9 +401,6 @@ export async function mount(container, options = {}) {
   await setImage(options.image || '');
   return viewer;
 }
-
-
-
 
 
 
