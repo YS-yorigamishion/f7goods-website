@@ -461,11 +461,64 @@ async function loadAppUsage() {
       <thead><tr><th>近 30 天最后使用的版本</th><th>活跃安装</th></tr></thead>
       <tbody>${versions.map(item => `<tr><td>${escText(item.versionName)}</td><td>${number(item.count)}</td></tr>`).join('')}</tbody>
     </table>` : '<p>还没有安装上报活跃记录。</p>'}`;
+    await ensureChartJs();
+    renderAppUsageChart(data.daily);
   } catch (e) {
     summary.textContent = e.message || '读取活跃统计失败';
   } finally {
     button.disabled = false;
   }
+}
+
+function renderAppUsageChart(daily) {
+  const canvas = document.getElementById('appUsageChart');
+  if (!canvas || typeof Chart === 'undefined') return;
+  const rows = Array.isArray(daily) ? daily : [];
+  if (canvas.__chart) canvas.__chart.destroy();
+  canvas.__chart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: rows.map(item => String(item.date || '').slice(5)),
+      datasets: [
+        {
+          label: '累计安装',
+          data: rows.map(item => Number(item.cumulativeInstalls) || 0),
+          borderColor: '#6c5ce7',
+          backgroundColor: 'rgba(108,92,231,.10)',
+          fill: true,
+          tension: 0.28,
+          pointRadius: 2,
+          pointHoverRadius: 4,
+          borderWidth: 2
+        },
+        {
+          label: '每日新增',
+          data: rows.map(item => Number(item.newInstalls) || 0),
+          borderColor: '#c4434f',
+          backgroundColor: 'rgba(196,67,79,.08)',
+          fill: false,
+          tension: 0.28,
+          pointRadius: 2,
+          pointHoverRadius: 4,
+          borderWidth: 2,
+          yAxisID: 'y1'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: true, position: 'top', align: 'end', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, font: { size: 11 } } }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 10, font: { size: 10 } } },
+        y: { beginAtZero: true, position: 'left', ticks: { precision: 0, font: { size: 10 } } },
+        y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, ticks: { precision: 0, font: { size: 10 } } }
+      }
+    }
+  });
 }
 
 async function submitAppRelease(event) {
@@ -744,22 +797,24 @@ function setSidebarBadge(page, count, quiet) {
   if (quiet) el.classList.add('quiet');
 }
 
+// Dynamically load Chart.js once; dashboard and App stats share it.
+let chartJsPromise = null;
+function ensureChartJs() {
+  if (typeof Chart !== 'undefined') return Promise.resolve(true);
+  if (chartJsPromise) return chartJsPromise;
+  chartJsPromise = new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = '/admin/vendor/chart.umd.min.js';
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.head.appendChild(script);
+    setTimeout(() => resolve(typeof Chart !== 'undefined'), 10000);
+  }).catch(() => false);
+  return chartJsPromise;
+}
+
 async function loadDashboard() {
-  // Dynamically load Chart.js if not already loaded; dashboard stats must still work without it
-  if (typeof Chart === 'undefined') {
-    try {
-      await new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = '/admin/vendor/chart.umd.min.js';
-        script.onload = resolve;
-        script.onerror = () => reject(new Error('Chart.js CDN load failed'));
-        document.head.appendChild(script);
-        setTimeout(() => reject(new Error('Chart.js CDN timeout')), 10000);
-      });
-    } catch (e) {
-      console.warn('Chart.js unavailable, charts skipped:', e && e.message);
-    }
-  }
+  await ensureChartJs();
   const [stats, pvData] = await Promise.all([
     adminAPI('GET', '/api/admin/stats'),
     adminAPI('GET', '/api/admin/pageviews?summary=true')

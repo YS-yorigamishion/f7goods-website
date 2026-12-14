@@ -1213,16 +1213,34 @@ app.get('/api/admin/app-usage', authMiddleware, superAdminMiddleware, (req, res)
   let totalInstalls = 0;
   let firstInstallAt = 0;
   const versions = new Map();
+  const newByDay = new Map();
   for (const rawRecord of Object.values(records)) {
     const record = normalizeAppUsageRecord(rawRecord);
     if (!record) continue;
     totalInstalls++;
     if (!firstInstallAt || record.firstSeen < firstInstallAt) firstInstallAt = record.firstSeen;
+    const installDay = appUsageDay(record.firstSeen);
+    newByDay.set(installDay, (newByDay.get(installDay) || 0) + 1);
     if (record.day <= today && record.day > today - APP_USAGE_DAYS) {
       monthlyActive++;
       if (record.day === today) todayActive++;
       versions.set(record.versionName, (versions.get(record.versionName) || 0) + 1);
     }
+  }
+  const daily = [];
+  let cumulativeInstalls = 0;
+  for (const [day, count] of newByDay) {
+    if (day < today - (APP_USAGE_DAYS - 1)) cumulativeInstalls += count;
+  }
+  for (let offset = APP_USAGE_DAYS - 1; offset >= 0; offset--) {
+    const day = today - offset;
+    const newInstalls = newByDay.get(day) || 0;
+    cumulativeInstalls += newInstalls;
+    daily.push({
+      date: new Date(day * DAY_MS).toISOString().slice(0, 10),
+      newInstalls,
+      cumulativeInstalls
+    });
   }
   res.set('Cache-Control', 'no-store').json({
     day: new Date(today * DAY_MS).toISOString().slice(0, 10),
@@ -1230,6 +1248,7 @@ app.get('/api/admin/app-usage', authMiddleware, superAdminMiddleware, (req, res)
     todayActive,
     monthlyActive,
     firstInstallAt: firstInstallAt ? new Date(firstInstallAt).toISOString() : '',
+    daily,
     versions: [...versions].map(([versionName, count]) => ({ versionName, count }))
       .sort((a, b) => b.count - a.count || b.versionName.localeCompare(a.versionName, 'en', { numeric: true }))
   });
