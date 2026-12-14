@@ -197,7 +197,8 @@
         const isFlat3D = work.category === 'mingxinpian' || work.category === 'pailide' || work.category === 'tirzhi' || work.category === 'tiezhi' ||
           flat3DNames.test(String(work.customCategory || '')) ||
           flat3DNames.test(String(catLabel || ''));
-        const isBadge3D = work.category === 'huizhang';
+        const isBadge3D = work.category === 'huizhang' ||
+          (work.category === 'qita' && /徽章|吧唧/.test(work.customCategory || ''));
         const isStandee3D = work.category === 'lipai';
         const isModel3D = isBadge3D || isStandee3D;
         const paperKind = [work.category, work.customCategory, catLabel].join(' ');
@@ -366,16 +367,18 @@
             if (!isModel3D || !badgeHost) return Promise.resolve(null);
             if (badgeViewer) return Promise.resolve(badgeViewer);
             if (badgeViewerPromise) return badgeViewerPromise;
-            badgeViewerPromise = import('/js/badge3d.js?v=43').then(mod => mod.mount(badgeHost, {
+            badgeViewerPromise = import('/js/badge3d.js?v=44').then(mod => mod.mount(badgeHost, {
               image: imgUrl((window._work3DImages || [])[window._work3DIndex || 0] || work3DSrc, 1200),
               mode: isStandee3D ? 'standee' : 'badge'
             })).then(viewer => {
               badgeViewer = viewer;
               window._badgeViewer = viewer;
+              view.classList.add('is-three3d');
               return viewer;
             }).catch(err => {
               console.warn('badge 3D unavailable', err);
               view.classList.remove('is-three3d');
+              badgeViewerPromise = null;
               return null;
             });
             return badgeViewerPromise;
@@ -432,17 +435,12 @@
           const reset = () => { rx = 8; ry = -12; flipped = false; applyTransform(); syncFlipButton(); };
           window.resetWork3D = function() { reset(); ensureBadgeViewer().then(viewer => viewer?.reset()); };
           window.flipWork3D = function() {
-            if (isBadge3D) {
-              flipped = !flipped;
-              syncFlipButton();
-              ensureBadgeViewer().then(viewer => viewer?.flip());
-              return;
-            }
             flipped = !flipped;
             rx = 8;
             ry = flipped ? 168 : -12;
             applyTransform();
             syncFlipButton();
+            if (isModel3D) ensureBadgeViewer().then(viewer => viewer?.flip());
           };
           window.switchWork3D = function(dir) {
             const list = window._work3DImages || [];
