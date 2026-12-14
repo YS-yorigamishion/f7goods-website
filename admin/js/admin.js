@@ -453,6 +453,7 @@ async function loadAppUsage() {
     const number = value => Number(value).toLocaleString('zh-CN');
     const versions = Array.isArray(data.versions) ? data.versions : [];
     summary.innerHTML = `<div class="app-usage-metrics">
+      <div><span>累计安装</span><strong>${number(data.totalInstalls)}</strong></div>
       <div><span>今日活跃安装 · ${escText(data.day)}</span><strong>${number(data.todayActive)}</strong></div>
       <div><span>近 30 天活跃安装</span><strong>${number(data.monthlyActive)}</strong></div>
     </div>

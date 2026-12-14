@@ -485,6 +485,24 @@ function isRecentAppUsage(record, today) {
     && typeof record.versionName === 'string' && APP_USAGE_VERSION_PATTERN.test(record.versionName);
 }
 
+// Older records only had { day, versionName }. Keep a first-seen timestamp so
+// cumulative installs survive the 30-day active-usage retention policy.
+function normalizeAppUsageRecord(record, fallbackTime = Date.now()) {
+  if (!record || !Number.isInteger(record.day) || record.day < 1
+      || typeof record.versionName !== 'string' || !APP_USAGE_VERSION_PATTERN.test(record.versionName)) {
+    return null;
+  }
+  const dayStart = record.day * DAY_MS - SHANGHAI_OFFSET_MS;
+  const firstSeen = Number.isFinite(Number(record.firstSeen)) ? Number(record.firstSeen) : dayStart;
+  const lastSeen = Number.isFinite(Number(record.lastSeen)) ? Number(record.lastSeen) : dayStart;
+  return {
+    day: record.day,
+    versionName: record.versionName,
+    firstSeen: firstSeen > 0 ? firstSeen : fallbackTime,
+    lastSeen: lastSeen > 0 ? lastSeen : fallbackTime
+  };
+}
+
 async function updateAppUsage(change) {
   return withFileLock(APP_USAGE_FILE, async () => {
     const records = readAppUsage();
@@ -498,11 +516,17 @@ async function updateAppUsage(change) {
 
 async function pruneAppUsage() {
   await updateAppUsage(records => {
-    const today = appUsageDay();
     let changed = false;
     for (const [installHash, record] of Object.entries(records)) {
-      if (!isRecentAppUsage(record, today)) {
+      const normalized = normalizeAppUsageRecord(record);
+      if (!normalized) {
         delete records[installHash];
+        changed = true;
+        continue;
+      }
+      if (normalized.day !== record.day || normalized.versionName !== record.versionName
+          || normalized.firstSeen !== record.firstSeen || normalized.lastSeen !== record.lastSeen) {
+        records[installHash] = normalized;
         changed = true;
       }
     }
@@ -532,8 +556,15 @@ app.post('/app/usage', async (req, res) => {
   const key = crypto.createHash('sha256').update(installId.toLowerCase()).digest('hex');
   await updateAppUsage(records => {
     const previous = records[key];
-    if (previous?.day > day || (previous?.day === day && previous.versionName === versionName)) return false;
-    records[key] = { day, versionName };
+    if (previous?.day > day) return false;
+    const previousFirstSeen = Number(previous?.firstSeen);
+    const firstSeen = Number.isFinite(previousFirstSeen)
+      ? previousFirstSeen
+      : (Number.isInteger(previous?.day) ? previous.day * DAY_MS - SHANGHAI_OFFSET_MS : now);
+    const sameReport = previous?.day === day && previous.versionName === versionName
+      && Number.isFinite(previousFirstSeen);
+    if (sameReport) return false;
+    records[key] = { day, versionName, firstSeen: firstSeen > 0 ? firstSeen : now, lastSeen: now };
     return true;
   });
   res.status(204).end();
@@ -1176,19 +1207,29 @@ app.post('/api/admin/login', rateLimitMiddleware, async (req, res) => {
 // ===== Admin: App release (super admin only) =====
 app.get('/api/admin/app-usage', authMiddleware, superAdminMiddleware, (req, res) => {
   const today = appUsageDay();
+  const records = readAppUsage();
   let todayActive = 0;
   let monthlyActive = 0;
+  let totalInstalls = 0;
+  let firstInstallAt = 0;
   const versions = new Map();
-  for (const record of Object.values(readAppUsage())) {
-    if (!isRecentAppUsage(record, today)) continue;
-    monthlyActive++;
-    if (record.day === today) todayActive++;
-    versions.set(record.versionName, (versions.get(record.versionName) || 0) + 1);
+  for (const rawRecord of Object.values(records)) {
+    const record = normalizeAppUsageRecord(rawRecord);
+    if (!record) continue;
+    totalInstalls++;
+    if (!firstInstallAt || record.firstSeen < firstInstallAt) firstInstallAt = record.firstSeen;
+    if (record.day <= today && record.day > today - APP_USAGE_DAYS) {
+      monthlyActive++;
+      if (record.day === today) todayActive++;
+      versions.set(record.versionName, (versions.get(record.versionName) || 0) + 1);
+    }
   }
   res.set('Cache-Control', 'no-store').json({
     day: new Date(today * DAY_MS).toISOString().slice(0, 10),
+    totalInstalls,
     todayActive,
     monthlyActive,
+    firstInstallAt: firstInstallAt ? new Date(firstInstallAt).toISOString() : '',
     versions: [...versions].map(([versionName, count]) => ({ versionName, count }))
       .sort((a, b) => b.count - a.count || b.versionName.localeCompare(a.versionName, 'en', { numeric: true }))
   });
