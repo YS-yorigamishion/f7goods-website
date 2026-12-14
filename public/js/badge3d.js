@@ -411,13 +411,15 @@ export async function mount(container, options = {}) {
       pinGeo.computeBoundingBox();
       const size = pinGeo.boundingBox.getSize(new THREE.Vector3());
       const pin = new THREE.Mesh(pinGeo, pinMetal.clone());
-      const pinScale = Math.min(0.62 / Math.max(size.x, 0.001), 0.32 / Math.max(size.y, 0.001));
+      // Match the supplied pin-button reference: the pin spans roughly 3/4
+      // of the button width and sits just behind the recessed back plate.
+      const pinScale = Math.min(0.72 / Math.max(size.x, 0.001), 0.34 / Math.max(size.y, 0.001));
       pin.scale.setScalar(pinScale);
       pin.rotation.x = -Math.PI / 2;
-      pin.position.set(0, 0, bodyBounds.min.z - 0.045);
+      pin.position.set(0, 0, recessZ - 0.023);
       const mount = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.012, 32), metal.clone());
       mount.rotation.x = Math.PI / 2;
-      mount.position.set(0, 0, bodyBounds.min.z - 0.012);
+      mount.position.set(0, 0, recessZ - 0.006);
       bodyGroup.add(mount);
       bodyGroup.add(pin);
     }
