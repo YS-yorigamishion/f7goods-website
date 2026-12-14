@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
@@ -366,7 +366,7 @@
             if (!isModel3D || !badgeHost) return Promise.resolve(null);
             if (badgeViewer) return Promise.resolve(badgeViewer);
             if (badgeViewerPromise) return badgeViewerPromise;
-            badgeViewerPromise = import('/js/badge3d.js?v=31').then(mod => mod.mount(badgeHost, {
+            badgeViewerPromise = import('/js/badge3d.js?v=32').then(mod => mod.mount(badgeHost, {
               image: imgUrl((window._work3DImages || [])[window._work3DIndex || 0] || work3DSrc, 1200),
               mode: isStandee3D ? 'standee' : 'badge'
             })).then(viewer => {
