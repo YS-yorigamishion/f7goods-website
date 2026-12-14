@@ -389,10 +389,12 @@ export async function mount(container, options = {}) {
       bodyGroup.add(backPlate);
       const rimShapes = makeBackRimShapes(contours, aspect, 0.94, 0.82);
       if (rimShapes && rimShapes.length) {
-        const rim = new THREE.Mesh(new THREE.ShapeGeometry(rimShapes, 24), new THREE.MeshStandardMaterial({
-          color: 0xe2e9ef, metalness: 0.92, roughness: 0.26, side: THREE.DoubleSide
-        }));
-        rim.position.z = bodyBounds.min.z - 0.004;
+        const rimDepth = 0.004;
+        const rim = new THREE.Mesh(
+          new THREE.ExtrudeGeometry(rimShapes, { depth: rimDepth, bevelEnabled: false, curveSegments: 16 }),
+          [new THREE.MeshStandardMaterial({ color: 0xe2e9ef, metalness: 0.92, roughness: 0.26, side: THREE.DoubleSide }), sideMetal]
+        );
+        rim.position.z = bodyBounds.min.z - rimDepth;
         bodyGroup.add(rim);
       }
     }
