@@ -534,6 +534,49 @@ async function pruneAppUsage() {
   });
 }
 
+function buildAppUsageRange(newByDay, range, today) {
+  const now = new Date();
+  const shanghaiNow = new Date(now.getTime() + SHANGHAI_OFFSET_MS);
+  const year = shanghaiNow.getUTCFullYear();
+  const month = shanghaiNow.getUTCMonth();
+  const startDay = range === 'year'
+    ? appUsageDay(Date.UTC(year, 0, 1) - SHANGHAI_OFFSET_MS)
+    : range === 'month'
+      ? appUsageDay(Date.UTC(year, month, 1) - SHANGHAI_OFFSET_MS)
+      : today - (APP_USAGE_DAYS - 1);
+  let cumulativeInstalls = 0;
+  for (const [day, count] of newByDay) {
+    if (day < startDay) cumulativeInstalls += count;
+  }
+  const rows = [];
+  if (range === 'year') {
+    const monthCounts = new Map();
+    for (const [day, count] of newByDay) {
+      if (day < startDay || day > today) continue;
+      const key = new Date(day * DAY_MS).toISOString().slice(0, 7);
+      monthCounts.set(key, (monthCounts.get(key) || 0) + count);
+    }
+    for (let m = 0; m <= month; m++) {
+      const key = `${year}-${String(m + 1).padStart(2, '0')}`;
+      const newInstalls = monthCounts.get(key) || 0;
+      cumulativeInstalls += newInstalls;
+      rows.push({ date: key, newInstalls, cumulativeInstalls });
+    }
+  } else {
+    for (let day = startDay; day <= today; day++) {
+      const newInstalls = newByDay.get(day) || 0;
+      cumulativeInstalls += newInstalls;
+      rows.push({
+        date: new Date(day * DAY_MS).toISOString().slice(0, 10),
+        newInstalls,
+        cumulativeInstalls
+      });
+    }
+  }
+  return rows;
+}
+
+
 // Put the public write endpoint before the request logger. Store no account or IP with an install.
 app.post('/app/usage', async (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -1206,6 +1249,7 @@ app.post('/api/admin/login', rateLimitMiddleware, async (req, res) => {
 
 // ===== Admin: App release (super admin only) =====
 app.get('/api/admin/app-usage', authMiddleware, superAdminMiddleware, (req, res) => {
+  const range = ['30d', 'month', 'year'].includes(String(req.query.range)) ? String(req.query.range) : '30d';
   const today = appUsageDay();
   const records = readAppUsage();
   let todayActive = 0;
@@ -1227,23 +1271,10 @@ app.get('/api/admin/app-usage', authMiddleware, superAdminMiddleware, (req, res)
       versions.set(record.versionName, (versions.get(record.versionName) || 0) + 1);
     }
   }
-  const daily = [];
-  let cumulativeInstalls = 0;
-  for (const [day, count] of newByDay) {
-    if (day < today - (APP_USAGE_DAYS - 1)) cumulativeInstalls += count;
-  }
-  for (let offset = APP_USAGE_DAYS - 1; offset >= 0; offset--) {
-    const day = today - offset;
-    const newInstalls = newByDay.get(day) || 0;
-    cumulativeInstalls += newInstalls;
-    daily.push({
-      date: new Date(day * DAY_MS).toISOString().slice(0, 10),
-      newInstalls,
-      cumulativeInstalls
-    });
-  }
+  const daily = buildAppUsageRange(newByDay, range, today);
   res.set('Cache-Control', 'no-store').json({
     day: new Date(today * DAY_MS).toISOString().slice(0, 10),
+    range,
     totalInstalls,
     todayActive,
     monthlyActive,

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css?v=20260910n">
-  <link rel="stylesheet" href="/admin/css/admin.css?v=20261214a">
+  <link rel="stylesheet" href="/admin/css/admin.css?v=20261214b">
 <style>
 .admin-tag-add{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.admin-tag-add .form-input{width:190px}.admin-tag-add select{width:110px}.admin-tag-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--border);background:var(--card-bg)}.admin-tag-row:first-child{border-radius:var(--radius-sm) var(--radius-sm) 0 0}.admin-tag-row:hover{background:rgba(196,67,79,.035)}.admin-tag-row .name{font-size:.9rem;font-weight:600;color:var(--ink);min-width:0;flex:1}.admin-tag-row .count{font-size:.75rem;color:var(--haze);white-space:nowrap}.admin-tag-row select{height:30px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);font-size:.78rem;padding:0 6px}.admin-tag-row .del{border:0;background:transparent;color:var(--haze);font-size:.75rem;padding:4px 6px}.admin-tag-row .del:hover{color:var(--accent)}.tag-cloud .admin-tag-row{width:100%}
 </style></head>
@@ -786,8 +786,15 @@
             <p>累计安装自统计启用以来；今日与近 30 天按安装去重，包含支持活跃统计且已开启统计的版本。</p>
             <div id="appUsageSummary" aria-live="polite"></div>
             <div class="app-usage-chart">
-              <div class="app-usage-chart-head"><span>近 30 天安装趋势</span><small>累计安装 / 每日新增</small></div>
-              <div class="app-usage-chart-canvas"><canvas id="appUsageChart" aria-label="近 30 天安装趋势折线图"></canvas></div>
+              <div class="app-usage-chart-head">
+                <div><span id="appUsageChartTitle">近 30 天安装趋势</span><small>累计安装 / 新增安装</small></div>
+                <div class="app-usage-range" role="group" aria-label="统计范围">
+                  <button type="button" class="active" data-range="30d" onclick="setAppUsageRange('30d')">近 30 天</button>
+                  <button type="button" data-range="month" onclick="setAppUsageRange('month')">本月</button>
+                  <button type="button" data-range="year" onclick="setAppUsageRange('year')">本年</button>
+                </div>
+              </div>
+              <div class="app-usage-chart-canvas"><canvas id="appUsageChart" aria-label="App 安装趋势折线图"></canvas></div>
             </div>
           </section>
           <div class="admin-card" style="margin-top:1rem;">
@@ -1278,7 +1285,7 @@
     </div>
   </div>
 
-  <script src="/admin/js/admin.js?v=20261214a"></script>
+  <script src="/admin/js/admin.js?v=20261214b"></script>
   <script src="/admin/js/admin-work-editor.js?v=20261202b"></script>
 <script src="/js/tag-categories.js"></script>
 </body>

@@ -1306,3 +1306,5 @@
 .app-usage-metrics strong { display: block; margin-top: 0.2rem; color: var(--ink); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 
 .app-usage-chart{margin-top:1rem;padding:0.9rem 0.9rem 0.5rem;border:1px solid var(--line);border-radius:8px;background:var(--card)}.app-usage-chart-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:0.65rem}.app-usage-chart-head span{font-size:0.82rem;font-weight:600;color:var(--ink)}.app-usage-chart-head small{font-size:0.72rem;color:var(--muted)}.app-usage-chart-canvas{position:relative;height:240px}
+
+.app-usage-range{display:flex;align-items:center;gap:3px;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}.app-usage-range button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:0.28rem 0.55rem;font-size:0.72rem;cursor:pointer}.app-usage-range button:hover{color:var(--ink)}.app-usage-range button.active{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.08);font-weight:600}

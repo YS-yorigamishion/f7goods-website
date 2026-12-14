@@ -440,15 +440,21 @@ async function loadAppRelease() {
   }
 }
 
-async function loadAppUsage() {
+let appUsageRange = '30d';
+
+async function loadAppUsage(range = appUsageRange) {
+  appUsageRange = ['30d', 'month', 'year'].includes(range) ? range : '30d';
   const summary = document.getElementById('appUsageSummary');
   if (!summary) return;
   const button = document.getElementById('appUsageRefresh');
   if (button.disabled) return;
   button.disabled = true;
   summary.textContent = '加载活跃统计…';
+  document.querySelectorAll('.app-usage-range button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.range === appUsageRange);
+  });
   try {
-    const data = await adminAPI('GET', '/api/admin/app-usage');
+    const data = await adminAPI('GET', '/api/admin/app-usage?range=' + encodeURIComponent(appUsageRange));
     if (!data || data.error) throw new Error(data?.error || '读取活跃统计失败');
     const number = value => Number(value).toLocaleString('zh-CN');
     const versions = Array.isArray(data.versions) ? data.versions : [];
@@ -461,8 +467,10 @@ async function loadAppUsage() {
       <thead><tr><th>近 30 天最后使用的版本</th><th>活跃安装</th></tr></thead>
       <tbody>${versions.map(item => `<tr><td>${escText(item.versionName)}</td><td>${number(item.count)}</td></tr>`).join('')}</tbody>
     </table>` : '<p>还没有安装上报活跃记录。</p>'}`;
+    const title = document.getElementById('appUsageChartTitle');
+    if (title) title.textContent = { '30d': '近 30 天安装趋势', month: '本月安装趋势', year: '本年安装趋势' }[appUsageRange];
     await ensureChartJs();
-    renderAppUsageChart(data.daily);
+    renderAppUsageChart(data.daily, appUsageRange);
   } catch (e) {
     summary.textContent = e.message || '读取活跃统计失败';
   } finally {
@@ -470,7 +478,13 @@ async function loadAppUsage() {
   }
 }
 
-function renderAppUsageChart(daily) {
+function setAppUsageRange(range) {
+  if (range === appUsageRange) return;
+  appUsageRange = range;
+  loadAppUsage(range);
+}
+
+function renderAppUsageChart(daily, range = '30d') {
   const canvas = document.getElementById('appUsageChart');
   if (!canvas || typeof Chart === 'undefined') return;
   const rows = Array.isArray(daily) ? daily : [];
@@ -478,7 +492,10 @@ function renderAppUsageChart(daily) {
   canvas.__chart = new Chart(canvas, {
     type: 'line',
     data: {
-      labels: rows.map(item => String(item.date || '').slice(5)),
+      labels: rows.map(item => {
+        const date = String(item.date || '');
+        return range === 'year' ? date : date.slice(5);
+      }),
       datasets: [
         {
           label: '累计安装',
