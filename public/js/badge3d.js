@@ -351,6 +351,7 @@ export async function mount(container, options = {}) {
     }
 
     root.add(bodyGroup);
+    window._badgeDebug = { bodyGroup, front, body, geo, camera, scene, root };
     if (old) {
       root.remove(old);
       disposeObject(old);
@@ -401,6 +402,5 @@ export async function mount(container, options = {}) {
   await setImage(options.image || '');
   return viewer;
 }
-
 
 
