@@ -319,6 +319,7 @@ export async function mount(container, options = {}) {
     const bodyBounds = geo.boundingBox;
     const frontPlaneZ = bodyBounds.max.z + 0.004;
     const backPlaneZ = bodyBounds.min.z - 0.004;
+    const recessZ = bodyBounds.min.z - 0.0005;
     const body = new THREE.Mesh(geo, isStandee ? [acrylic, acrylicSide] : [metal, sideMetal]);
     bodyGroup.add(body);
 
@@ -380,7 +381,6 @@ export async function mount(container, options = {}) {
     }
 
     if (!isStandee) {
-      const recessZ = bodyBounds.min.z - 0.0005;
       const backMetal = new THREE.MeshStandardMaterial({
         color: 0xcbd3da, metalness: 0.82, roughness: 0.28, side: THREE.DoubleSide
       });
