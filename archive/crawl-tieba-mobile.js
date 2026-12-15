@@ -9,9 +9,11 @@ const DEFAULT_FORUM = '永远的7日之都';
 const PAGE_SIZE = 100;
 const HOME_REFRESH_PAGES = 50;
 const DATE_SOURCE = 'tieba-mobile-create-time';
+const MODES = new Set(['reply', 'created', 'good']);
 
-function keyFor(forum) {
-  return `tieba-mobile:v1:${forum}:${PAGE_SIZE}`;
+function keyFor(forum, mode) {
+  const base = `tieba-mobile:v1:${forum}:${PAGE_SIZE}`;
+  return mode === 'reply' ? base : `${base}:${mode}`;
 }
 
 function readState(key) {
@@ -34,17 +36,19 @@ function threadId(thread) {
   return /^[1-9]\d*$/.test(id) ? id : null;
 }
 
-function normalizeThread(thread, id, forum) {
+function normalizeThread(thread, id, forum, mode) {
   const publishedAt = timestamp(thread.create_time);
   const title = typeof thread.title === 'string' ? thread.title : '';
+  const isGood = mode === 'good' || Boolean(Number(thread.is_good));
   return {
     source: 'tieba', sourceId: id, type: 'thread', title,
     summary: Array.isArray(thread.abstract) ? thread.abstract.map(part => part?.text || '').join(' ') : '',
     author: thread.author?.name_show || thread.author?.name || '',
-    publishedAt, url: `https://tieba.baidu.com/p/${id}`, tags: ['贴吧', forum],
+    publishedAt, url: `https://tieba.baidu.com/p/${id}`, tags: isGood ? ['贴吧', forum, '精品'] : ['贴吧', forum],
     extra: {
       forum, replyCount: Number(thread.reply_num) || 0,
       lastReplyAt: timestamp(thread.last_time_int), isTop: Boolean(Number(thread.is_top)),
+      ...(isGood ? { isGood } : {}),
       ...(publishedAt ? { dateSource: DATE_SOURCE } : {}),
     },
   };
@@ -57,9 +61,13 @@ function hasSamePosts(ids, reference) {
   return overlap >= Math.ceil(Math.max(ids.length, reference.length) * 0.8);
 }
 
-async function fetchPage(forum, page) {
+async function fetchPage(forum, page, mode) {
   const url = new URL('https://tieba.baidu.com/mg/f/getFrsData');
-  url.search = new URLSearchParams({ kw: forum, pn: page, rn: PAGE_SIZE, sort_type: 0 });
+  url.searchParams.set('kw', forum);
+  url.searchParams.set('pn', page);
+  url.searchParams.set('rn', PAGE_SIZE);
+  url.searchParams.set('sort_type', mode === 'created' ? '1' : '0');
+  if (mode === 'good') url.searchParams.set('is_good', '1');
   const response = await fetch(url, {
     headers: { Accept: 'application/json' }, redirect: 'manual', signal: AbortSignal.timeout(15000),
   });
@@ -88,7 +96,7 @@ function inspectPage(data, forum, page) {
   return { threads, ids: [...threads.keys()], meta: data.page };
 }
 
-function createWriter(database, key, forum) {
+function createWriter(database, key, forum, mode) {
   database.exec(`
     CREATE TABLE IF NOT EXISTS tieba_mobile_seen (
       crawl_key TEXT NOT NULL,
@@ -103,12 +111,16 @@ function createWriter(database, key, forum) {
     const next = { ...state, pages: state.pages + 1, nextPage: pn + 1, lastPage: pn, stop: null };
     const additions = [];
     for (const [id, thread] of page.threads) {
-      const item = normalizeThread(thread, id, forum);
+      const item = normalizeThread(thread, id, forum, mode);
       const existing = find.get(id);
       if (!existing) {
         // A missing or invalid title should leave no half-created archive item.
         if (!item.title.trim() || !item.title.replace(/<[^>]+>/g, '').trim()) {
           next.skipped++;
+          continue;
+        }
+        if (mode !== 'reply' && item.publishedAt === null) {
+          next.skippedMissingDate = (next.skippedMissingDate || 0) + 1;
           continue;
         }
         additions.push(item);
@@ -132,18 +144,19 @@ function createWriter(database, key, forum) {
   });
 }
 
-function report(forum, state) {
+function report(forum, mode, state) {
   const { homepage, earliest, ...progress } = state;
-  return { forum, ...progress, earliest: earliest === null ? null : new Date(earliest).toISOString() };
+  return { forum, mode, ...progress, earliest: earliest === null ? null : new Date(earliest).toISOString() };
 }
 
-async function crawlMobileTieba({ forum = DEFAULT_FORUM, maxPages = Infinity, sleepMs = 1250, getPage = fetchPage } = {}) {
+async function crawlMobileTieba({ forum = DEFAULT_FORUM, mode = 'reply', maxPages = Infinity, sleepMs = 1250, getPage = fetchPage } = {}) {
+  if (!MODES.has(mode)) throw new Error('--mode 必须为 reply、created 或 good');
   const database = archive.open();
   database.pragma('busy_timeout = 5000');
-  const key = keyFor(forum);
+  const key = keyFor(forum, mode);
   let state = readState(key);
-  if (state.done) return report(forum, state);
-  const write = createWriter(database, key, forum);
+  if (state.done) return report(forum, mode, state);
+  const write = createWriter(database, key, forum, mode);
   let previousRequestAt = 0;
   let lastGoodIds = [];
   const request = async (pn) => {
@@ -152,7 +165,7 @@ async function crawlMobileTieba({ forum = DEFAULT_FORUM, maxPages = Infinity, sl
       if (wait > 0) await sleep(wait);
       previousRequestAt = Date.now();
       try {
-        return inspectPage(await getPage(forum, pn), forum, pn);
+        return inspectPage(await getPage(forum, pn, mode), forum, pn);
       } catch (error) {
         const transportFailure = error.name === 'TimeoutError' ||
           (error.name === 'TypeError' && error.message === 'fetch failed');
@@ -165,7 +178,7 @@ async function crawlMobileTieba({ forum = DEFAULT_FORUM, maxPages = Infinity, sl
   const stop = (reason, done = false) => {
     state = { ...state, stop: reason, done };
     archive.setMeta(key, JSON.stringify(state));
-    return report(forum, state);
+    return report(forum, mode, state);
   };
 
   let home;
@@ -193,32 +206,34 @@ async function crawlMobileTieba({ forum = DEFAULT_FORUM, maxPages = Infinity, sl
       }
       state = write.immediate(page, { ...state, homepage: state.homepage.length ? state.homepage : home.ids }, pn);
       lastGoodIds = page.ids;
-      if (pn % 25 === 0 || pn <= 2) console.log('[tieba-mobile]', JSON.stringify(report(forum, state)));
+      if (pn % 25 === 0 || pn <= 2) console.log('[tieba-mobile]', JSON.stringify(report(forum, mode, state)));
     }
   } catch (error) {
     stop(`paused: ${error.message}`);
     throw error;
   }
-  return state.done ? report(forum, state) : stop('page-budget');
+  return state.done ? report(forum, mode, state) : stop('page-budget');
 }
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const forum = String(args.forum || DEFAULT_FORUM).trim();
+  const mode = String(args.mode || 'reply');
   if (args.help) {
-    console.log('用法：node archive/crawl-tieba-mobile.js [--forum 吧名] [--max-pages 每次页数] [--status]');
+    console.log('用法：node archive/crawl-tieba-mobile.js [--forum 吧名] [--mode reply|created|good] [--max-pages 每次页数] [--status]');
     return;
   }
   if (!forum) throw new Error('缺少贴吧名');
+  if (!MODES.has(mode)) throw new Error('--mode 必须为 reply、created 或 good');
   if (args.status) {
-    console.log(JSON.stringify(report(forum, readState(keyFor(forum)))));
+    console.log(JSON.stringify(report(forum, mode, readState(keyFor(forum, mode)))));
     return;
   }
   const maxPages = Number(args['max-pages'] ?? Infinity);
   if (args['max-pages'] === true || (maxPages !== Infinity && (!Number.isSafeInteger(maxPages) || maxPages < 1))) {
     throw new Error('--max-pages 必须为正整数');
   }
-  console.log(JSON.stringify(await crawlMobileTieba({ forum, maxPages })));
+  console.log(JSON.stringify(await crawlMobileTieba({ forum, mode, maxPages })));
 }
 
 if (require.main === module) {
