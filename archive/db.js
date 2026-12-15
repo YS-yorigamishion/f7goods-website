@@ -312,18 +312,19 @@ function search(query, options = {}) {
   if (ftsEnabled && terms.length === 1 && q.length >= 3) {
     try {
       const match = `"${q.replace(/"/g, '""')}"`;
+      // Start with the FTS matches even when a source filter is present.
       const countRow = db.prepare(`
         SELECT COUNT(*) AS total
         FROM items_fts
-        JOIN items i ON i.rowid = items_fts.rowid
-        WHERE items_fts MATCH @match ${sourceClause} ${dateClause}
+        CROSS JOIN items i
+        WHERE i.rowid = items_fts.rowid AND items_fts MATCH @match ${sourceClause} ${dateClause}
       `).get({ match, ...sourceParams, ...dateParams });
       const total = countRow ? countRow.total : 0;
       const rows = db.prepare(`
         SELECT i.*
         FROM items_fts
-        JOIN items i ON i.rowid = items_fts.rowid
-        WHERE items_fts MATCH @match ${sourceClause} ${dateClause}
+        CROSS JOIN items i
+        WHERE i.rowid = items_fts.rowid AND items_fts MATCH @match ${sourceClause} ${dateClause}
         ORDER BY bm25(items_fts), COALESCE(i.published_at, 0) DESC
         LIMIT @limit OFFSET @offset
       `).all({ match, limit, offset, ...sourceParams, ...dateParams });
