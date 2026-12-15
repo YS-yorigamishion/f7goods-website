@@ -25,6 +25,8 @@
     .calendar-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
     .calendar-head strong { font-size:14px; font-weight:600; }
     .calendar-nav { width:30px; height:30px; border:1px solid var(--line); border-radius:50%; background:#fffdf9; color:var(--ink); cursor:pointer; font-size:17px; line-height:1; }
+    .calendar-jump { display:flex; align-items:center; justify-content:center; gap:6px; margin:0 0 10px; color:var(--muted); font-size:12px; }
+    .calendar-jump select { height:28px; border:1px solid var(--line); border-radius:7px; background:#fffdf9; color:var(--ink); padding:0 6px; font:inherit; font-size:12px; cursor:pointer; }
     .calendar-week, .calendar-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
     .calendar-week { color:var(--muted); font-size:11px; text-align:center; margin-bottom:5px; }
     .calendar-day { min-height:50px; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--ink); cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font:inherit; }
@@ -91,6 +93,13 @@
         <strong id="calMonth"></strong>
         <button type="button" class="calendar-nav" id="calNext" aria-label="下个月">›</button>
       </div>
+      <div class="calendar-jump">
+        <span>跳转</span>
+        <select id="calYear" aria-label="年份"></select>
+        <span>年</span>
+        <select id="calMonthSelect" aria-label="月份"></select>
+        <span>月</span>
+      </div>
       <div class="calendar-week">
         <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
       </div>
@@ -127,6 +136,8 @@
       const calNext = document.getElementById('calNext');
       const calSelected = document.getElementById('calSelected');
       const clearDate = document.getElementById('clearDate');
+      const calYear = document.getElementById('calYear');
+      const calMonthSelect = document.getElementById('calMonthSelect');
 
       const PAGE = 20;
       let source = '';
@@ -158,6 +169,27 @@
         const map = {};
         for (const part of parts) if (part.type !== 'literal') map[part.type] = part.value;
         return `${map.year}-${map.month}-${map.day}`;
+      };
+      const populateCalendarPickers = () => {
+        const currentYear = Number(shanghaiDateKey().slice(0, 4)) || new Date().getFullYear();
+        const lastYear = Math.max(currentYear + 1, 2027);
+        for (let year = 2016; year <= lastYear; year += 1) {
+          const option = document.createElement('option');
+          option.value = String(year);
+          option.textContent = `${year}年`;
+          calYear.appendChild(option);
+        }
+        for (let month = 1; month <= 12; month += 1) {
+          const option = document.createElement('option');
+          option.value = String(month);
+          option.textContent = `${month}月`;
+          calMonthSelect.appendChild(option);
+        }
+      };
+      const syncCalendarPickers = () => {
+        const [year, month] = calendarMonth.split('-');
+        if (year && calYear.querySelector(`option[value="${year}"]`)) calYear.value = year;
+        if (month) calMonthSelect.value = String(Number(month));
       };
       const text = (tag, value, className) => {
         const el = document.createElement(tag);
@@ -236,6 +268,7 @@
       function renderCalendar(days) {
         const [year, month] = calendarMonth.split('-').map(Number);
         calMonth.textContent = `${year}年${month}月`;
+        syncCalendarPickers();
         calSelected.textContent = selectedDate ? `已选择：${selectedDate}` : '按发布日期浏览';
         clearDate.hidden = !selectedDate;
         const firstDay = new Date(Date.UTC(year, month - 1, 1));
@@ -351,6 +384,16 @@
       });
       calPrev.addEventListener('click', () => changeCalendarMonth(-1));
       calNext.addEventListener('click', () => changeCalendarMonth(1));
+      const jumpCalendar = () => {
+        const target = `${calYear.value}-${String(calMonthSelect.value).padStart(2, '0')}`;
+        if (target === calendarMonth) return;
+        calendarMonth = target;
+        selectedDate = '';
+        loadCalendar();
+        search(true);
+      };
+      calYear.addEventListener('change', jumpCalendar);
+      calMonthSelect.addEventListener('change', jumpCalendar);
       calDays.addEventListener('click', (event) => {
         const button = event.target.closest('[data-date]');
         if (!button) return;
@@ -380,6 +423,8 @@
       const initialDate = initial.get('date') || '';
       selectedDate = /^\d{4}-\d{2}-\d{2}$/.test(initialDate) ? initialDate : '';
       calendarMonth = selectedDate ? selectedDate.slice(0, 7) : shanghaiDateKey().slice(0, 7);
+      populateCalendarPickers();
+      syncCalendarPickers();
       for (const el of filters.querySelectorAll('.chip')) el.classList.toggle('active', (el.dataset.source || '') === source);
       loadStatus();
       loadCalendar();
