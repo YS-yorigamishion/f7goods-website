@@ -20,17 +20,21 @@ function captureTime(stamp) {
 }
 
 function normalizeCandidates(rows) {
-  if (!Array.isArray(rows) || !rows.length) throw new Error('快照清单必须是非空 JSON 数组');
+  if (!Array.isArray(rows) || !rows.length) throw new Error('补档清单必须是非空 JSON 数组');
   const merged = new Map();
   for (const row of rows) {
     const id = String(row?.id ?? '');
     const captures = Array.isArray(row?.captures) ? row.captures : [];
-    if (!/^[1-9]\d*$/.test(id) || !captures.length || captures.some(stamp => typeof stamp !== 'string' || captureTime(stamp) === null)) {
-      throw new Error('快照清单中有无效的帖子 ID 或快照时间');
+    const references = Array.isArray(row?.references) ? row.references : [];
+    if (!/^[1-9]\d*$/.test(id) || (!captures.length && !references.length) ||
+      captures.some(stamp => typeof stamp !== 'string' || captureTime(stamp) === null) ||
+      references.some(value => typeof value !== 'string' || !/^https?:\/\//i.test(value) || !URL.canParse(value))) {
+      throw new Error('补档清单中有无效的帖子 ID、快照时间或引用链接');
     }
-    const archiveTitle = typeof row.archiveTitle === 'string' ? row.archiveTitle.trim() : '';
+    const archiveTitle = captures.length && typeof row.archiveTitle === 'string' ? row.archiveTitle.trim() : '';
     const saved = merged.get(id);
     merged.set(id, { id, captures: [...new Set([...(saved?.captures || []), ...captures])].sort(),
+      references: [...new Set([...(saved?.references || []), ...references])].sort(),
       archiveTitle: saved?.archiveTitle || archiveTitle });
   }
   return [...merged.values()].sort((a, b) => a.id.localeCompare(b.id));
@@ -53,7 +57,7 @@ async function fetchDetail(id) {
 }
 
 function verify(payload, candidate, forum) {
-  const { id, captures } = candidate;
+  const { id, captures, references } = candidate;
   const code = Number(payload.errno ?? payload.error_code);
   if (code === 350008) return { reason: 'deleted-by-tieba' };
   if (code === 2820106) return { reason: 'tieba-2820106' };
@@ -67,15 +71,19 @@ function verify(payload, candidate, forum) {
   const liveTitle = [thread.title, first?.title].find(value => typeof value === 'string' && value.replace(/<[^>]+>/g, '').trim());
   const title = liveTitle || candidate.archiveTitle;
   if (!title) return { reason: 'missing-title' };
-  if (!Number.isSafeInteger(published) || published <= 0 || Number(first?.time) !== published || published * 1000 > captureTime(captures[0])) {
+  const publishedAt = published * 1000;
+  const latestPossible = captures.length ? captureTime(captures[0]) : Date.now();
+  if (!Number.isSafeInteger(published) || published <= 0 || Number(first?.time) !== published || publishedAt > latestPossible) {
     return { reason: 'unverified-first-floor-date' };
   }
+  const discovery = captures.length ? 'wayback-forum-list' : 'external-reference';
   return {
     item: {
       source: 'tieba', sourceId: id, type: 'thread', title: title.trim(),
       author: thread.author?.name_show || thread.author?.name || first.author?.name_show || first.author?.name || '',
-      publishedAt: published * 1000, url: `https://tieba.baidu.com/p/${id}`, tags: ['贴吧', forum],
-      extra: { forum, dateSource: DATE_SOURCE, discovery: 'wayback-forum-list', captures,
+      publishedAt, url: `https://tieba.baidu.com/p/${id}`, tags: ['贴吧', forum],
+      extra: { forum, dateSource: DATE_SOURCE, discovery,
+        ...(captures.length ? { captures } : {}), ...(references.length ? { references } : {}),
         ...(liveTitle ? {} : { titleSource: 'wayback-forum-list' }) },
     },
   };
@@ -93,7 +101,8 @@ function summarize(forum, candidates, state) {
 
 async function importSnapshots(rows, { forum = DEFAULT_FORUM, maxItems = Infinity, sleepMs = 4000, getDetail = fetchDetail, statusOnly = false } = {}) {
   const candidates = normalizeCandidates(rows);
-  const identity = candidates.map(({ id, captures }) => ({ id, captures }));
+  const identity = candidates.map(({ id, captures, references }) =>
+    references.length ? { id, captures, references } : { id, captures });
   const hash = createHash('sha256').update(JSON.stringify([forum, identity])).digest('hex');
   const key = `tieba-wayback:v2:${hash}`;
   const saved = archive.getMeta(key);
@@ -167,10 +176,10 @@ async function importSnapshots(rows, { forum = DEFAULT_FORUM, maxItems = Infinit
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
-    console.log('用法：node archive/import-tieba-snapshots.js --input 快照清单.json [--max-items 每次条数] [--status]');
+    console.log('用法：node archive/import-tieba-snapshots.js --input 补档清单.json [--max-items 每次条数] [--status]');
     return;
   }
-  if (typeof args.input !== 'string') throw new Error('缺少 --input 快照清单文件');
+  if (typeof args.input !== 'string') throw new Error('缺少 --input 补档清单文件');
   const maxItems = Number(args['max-items'] ?? Infinity);
   if (args['max-items'] === true || (maxItems !== Infinity && (!Number.isSafeInteger(maxItems) || maxItems < 1))) {
     throw new Error('--max-items 必须为正整数');
