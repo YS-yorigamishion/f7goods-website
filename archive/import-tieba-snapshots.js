@@ -52,6 +52,7 @@ async function fetchDetail(id) {
 function verify(payload, candidate, forum) {
   const { id, captures } = candidate;
   const code = Number(payload.errno ?? payload.error_code);
+  if (code === 350008) return { reason: 'deleted-by-tieba' };
   if (code === 2820106) return { reason: 'tieba-2820106' };
   if (code !== 0) throw new Error(`帖子 ${id} 的详情接口返回异常错误码 ${code}`);
 
@@ -60,14 +61,14 @@ function verify(payload, candidate, forum) {
   if (data?.forum?.name !== forum || String(thread?.id ?? '') !== id) return { reason: 'forum-or-id-mismatch' };
   const first = Array.isArray(data.post_list) ? data.post_list.find(post => Number(post?.floor) === 1) : null;
   const published = Number(thread.create_time);
-  const title = typeof thread.title === 'string' ? thread.title.trim() : '';
-  if (!title || !title.replace(/<[^>]+>/g, '').trim()) return { reason: 'missing-title' };
+  const title = [thread.title, first?.title].find(value => typeof value === 'string' && value.replace(/<[^>]+>/g, '').trim());
+  if (!title) return { reason: 'missing-title' };
   if (!Number.isSafeInteger(published) || published <= 0 || Number(first?.time) !== published || published * 1000 > captureTime(captures[0])) {
     return { reason: 'unverified-first-floor-date' };
   }
   return {
     item: {
-      source: 'tieba', sourceId: id, type: 'thread', title,
+      source: 'tieba', sourceId: id, type: 'thread', title: title.trim(),
       author: thread.author?.name_show || thread.author?.name || first.author?.name_show || first.author?.name || '',
       publishedAt: published * 1000, url: `https://tieba.baidu.com/p/${id}`, tags: ['贴吧', forum],
       extra: { forum, dateSource: DATE_SOURCE, discovery: 'wayback-forum-list', captures },
@@ -88,7 +89,7 @@ function summarize(forum, candidates, state) {
 async function importSnapshots(rows, { forum = DEFAULT_FORUM, maxItems = Infinity, sleepMs = 1250, getDetail = fetchDetail, statusOnly = false } = {}) {
   const candidates = normalizeCandidates(rows);
   const hash = createHash('sha256').update(JSON.stringify([forum, candidates])).digest('hex');
-  const key = `tieba-wayback:v1:${hash}`;
+  const key = `tieba-wayback:v2:${hash}`;
   const saved = archive.getMeta(key);
   let state = saved ? JSON.parse(saved) : initialState();
   if (statusOnly || state.next >= candidates.length) return summarize(forum, candidates, state);
