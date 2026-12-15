@@ -169,6 +169,7 @@ async function crawlMobileTieba({ forum = DEFAULT_FORUM, maxPages = Infinity, sl
   };
 
   let home;
+  const repeatsHome = (ids) => hasSamePosts(ids, home.ids) || hasSamePosts(ids, state.homepage);
   try {
     home = await request(1);
     if (!home.ids.length) throw new Error('首页没有可读数据');
@@ -178,11 +179,13 @@ async function crawlMobileTieba({ forum = DEFAULT_FORUM, maxPages = Infinity, sl
         const fresh = await request(1);
         if (fresh.ids.length) home = fresh;
       }
-      const page = pn === 1 ? home : await request(pn);
-      if (pn > 1 && (hasSamePosts(page.ids, home.ids) || hasSamePosts(page.ids, state.homepage))) {
-        return stop('repeated-homepage', true);
+      let page = pn === 1 ? home : await request(pn);
+      if (pn > 1 && repeatsHome(page.ids)) return stop('repeated-homepage', true);
+      if (hasSamePosts(page.ids, lastGoodIds)) {
+        page = await request(pn);
+        if (repeatsHome(page.ids)) return stop('repeated-homepage', true);
+        if (hasSamePosts(page.ids, lastGoodIds)) return stop('repeated-previous-page');
       }
-      if (pn > 1 && hasSamePosts(page.ids, lastGoodIds)) return stop('repeated-previous-page');
       if (Number(page.meta.current_page) !== pn) throw new Error(`请求第 ${pn} 页，接口报告第 ${page.meta.current_page} 页`);
       if (!page.ids.length) {
         if (Number(page.meta.has_more) === 0) return stop('end-of-list', true);
