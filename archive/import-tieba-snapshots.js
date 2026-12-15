@@ -28,9 +28,12 @@ function normalizeCandidates(rows) {
     if (!/^[1-9]\d*$/.test(id) || !captures.length || captures.some(stamp => typeof stamp !== 'string' || captureTime(stamp) === null)) {
       throw new Error('快照清单中有无效的帖子 ID 或快照时间');
     }
-    merged.set(id, new Set([...(merged.get(id) || []), ...captures]));
+    const archiveTitle = typeof row.archiveTitle === 'string' ? row.archiveTitle.trim() : '';
+    const saved = merged.get(id);
+    merged.set(id, { id, captures: [...new Set([...(saved?.captures || []), ...captures])].sort(),
+      archiveTitle: saved?.archiveTitle || archiveTitle });
   }
-  return [...merged].sort(([a], [b]) => a.localeCompare(b)).map(([id, set]) => ({ id, captures: [...set].sort() }));
+  return [...merged.values()].sort((a, b) => a.id.localeCompare(b.id));
 }
 
 async function fetchDetail(id) {
@@ -61,7 +64,8 @@ function verify(payload, candidate, forum) {
   if (data?.forum?.name !== forum || String(thread?.id ?? '') !== id) return { reason: 'forum-or-id-mismatch' };
   const first = Array.isArray(data.post_list) ? data.post_list.find(post => Number(post?.floor) === 1) : null;
   const published = Number(thread.create_time);
-  const title = [thread.title, first?.title].find(value => typeof value === 'string' && value.replace(/<[^>]+>/g, '').trim());
+  const liveTitle = [thread.title, first?.title].find(value => typeof value === 'string' && value.replace(/<[^>]+>/g, '').trim());
+  const title = liveTitle || candidate.archiveTitle;
   if (!title) return { reason: 'missing-title' };
   if (!Number.isSafeInteger(published) || published <= 0 || Number(first?.time) !== published || published * 1000 > captureTime(captures[0])) {
     return { reason: 'unverified-first-floor-date' };
@@ -71,7 +75,8 @@ function verify(payload, candidate, forum) {
       source: 'tieba', sourceId: id, type: 'thread', title: title.trim(),
       author: thread.author?.name_show || thread.author?.name || first.author?.name_show || first.author?.name || '',
       publishedAt: published * 1000, url: `https://tieba.baidu.com/p/${id}`, tags: ['贴吧', forum],
-      extra: { forum, dateSource: DATE_SOURCE, discovery: 'wayback-forum-list', captures },
+      extra: { forum, dateSource: DATE_SOURCE, discovery: 'wayback-forum-list', captures,
+        ...(liveTitle ? {} : { titleSource: 'wayback-forum-list' }) },
     },
   };
 }
@@ -86,9 +91,10 @@ function summarize(forum, candidates, state) {
     unavailable, earliest: earliest === null ? null : new Date(earliest).toISOString() };
 }
 
-async function importSnapshots(rows, { forum = DEFAULT_FORUM, maxItems = Infinity, sleepMs = 1250, getDetail = fetchDetail, statusOnly = false } = {}) {
+async function importSnapshots(rows, { forum = DEFAULT_FORUM, maxItems = Infinity, sleepMs = 4000, getDetail = fetchDetail, statusOnly = false } = {}) {
   const candidates = normalizeCandidates(rows);
-  const hash = createHash('sha256').update(JSON.stringify([forum, candidates])).digest('hex');
+  const identity = candidates.map(({ id, captures }) => ({ id, captures }));
+  const hash = createHash('sha256').update(JSON.stringify([forum, identity])).digest('hex');
   const key = `tieba-wayback:v2:${hash}`;
   const saved = archive.getMeta(key);
   let state = saved ? JSON.parse(saved) : initialState();
