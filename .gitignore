@@ -19,6 +19,7 @@ data.bak/
 data.bak.*/
 data/*.tmp
 app-usage-data/
+data/archive/
 output/
 *.log
 tmp-server-out.txt

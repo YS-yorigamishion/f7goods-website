@@ -4121,6 +4121,55 @@ function registerBatchApprovalRoutes(typeKey) {
 ['works', 'events', 'projects', 'updates'].forEach(registerBatchApprovalRoutes);
 
 // ===== Public API =====
+// Unified archive search (Bilibili / Tieba / own site data). The index is
+// built separately by `node archive/crawl.js ...` and read lazily on first use.
+let archiveStore = null;
+let archiveLoadError = null;
+function loadArchiveStore() {
+  if (archiveStore === false) return null;
+  if (archiveStore) return archiveStore;
+  try {
+    archiveStore = require('./archive/db');
+    return archiveStore;
+  } catch (err) {
+    archiveStore = false;
+    archiveLoadError = err.message;
+    console.warn('[archive] index unavailable:', err.message);
+    return null;
+  }
+}
+
+app.get('/api/archive/status', (req, res) => {
+  const store = loadArchiveStore();
+  if (!store) return res.status(503).json({ error: '归档索引暂不可用', detail: archiveLoadError });
+  try {
+    res.set('Cache-Control', 'no-store').json(store.stats());
+  } catch (err) {
+    res.status(500).json({ error: '归档索引读取失败' });
+  }
+});
+
+app.get('/api/archive/search', (req, res) => {
+  const store = loadArchiveStore();
+  if (!store) return res.status(503).json({ error: '归档索引暂不可用', detail: archiveLoadError });
+  const q = String(req.query.q || '').trim();
+  if (!q) return res.status(400).json({ error: '缺少 q' });
+  if (q.length > 200) return res.status(400).json({ error: '关键词过长' });
+  const sourceParam = String(req.query.source || '').trim();
+  const sources = sourceParam
+    ? sourceParam.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
+    : [];
+  const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 50);
+  const offset = Math.min(Math.max(Number(req.query.offset) || 0, 0), 100000);
+  try {
+    const result = store.search(q, { sources, limit, offset });
+    res.set('Cache-Control', 'no-store').json({ ...result, limit, offset });
+  } catch (err) {
+    console.error('[archive] search failed:', err && err.stack ? err.stack : err);
+    res.status(500).json({ error: '归档检索失败' });
+  }
+});
+
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, uptime: Math.round(process.uptime()), version: '1.0.0', time: new Date().toISOString() });
 });

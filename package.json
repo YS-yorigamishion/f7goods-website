@@ -7,6 +7,9 @@
     "start": "node server.js",
     "dev": "node server.js",
     "build": "echo 'No build step required'",
+    "archive:own": "node archive/crawl.js own",
+    "archive:bilibili": "node archive/crawl.js bilibili",
+    "archive:search": "node archive/search.js",
     "check": "node --check server.js && node --check admin/js/admin.js && node --check public/js/main.js"
   },
   "overrides": {
@@ -16,6 +19,7 @@
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^12.6.2",
     "compression": "^1.8.2",
     "cors": "^2.8.5",
     "d3-contour": "^4.0.2",
