@@ -47,7 +47,7 @@ async function fetchDetail(id) {
     headers: { Accept: 'application/json' }, redirect: 'manual', signal: AbortSignal.timeout(12000),
   });
   if (!response.ok) {
-    const error = new Error(`百度详情返回 HTTP ${response.status}`);
+    const error = new Error(`帖子 ${id} 的百度详情返回 HTTP ${response.status}`);
     error.retryable = response.status >= 500;
     throw error;
   }
@@ -60,6 +60,7 @@ function verify(payload, candidate, forum) {
   const { id, captures, references } = candidate;
   const code = Number(payload.errno ?? payload.error_code);
   if (code === 350008) return { reason: 'deleted-by-tieba' };
+  if (code === 320002) return { reason: 'thread-not-found' };
   if (code === 2820106) return { reason: 'tieba-2820106' };
   if (code !== 0) throw new Error(`帖子 ${id} 的详情接口返回异常错误码 ${code}`);
 
