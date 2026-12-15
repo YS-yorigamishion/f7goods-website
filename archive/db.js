@@ -231,6 +231,39 @@ function escapeLike(value) {
   return String(value).replace(/[\\%_]/g, (ch) => `\\${ch}`);
 }
 
+// published_at is stored as an epoch-millisecond value. Calendar days are
+// grouped in China Standard Time so the archive page and the crawler agree
+// on dates such as 2026-12-15.
+const ARCHIVE_TZ_OFFSET_MS = 8 * 60 * 60 * 1000;
+
+function monthRange(month) {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(String(month || ''));
+  if (!match) return null;
+  const year = Number(match[1]);
+  const mon = Number(match[2]);
+  return {
+    month: `${year}-${String(mon).padStart(2, '0')}`,
+    start: Date.UTC(year, mon - 1, 1) - ARCHIVE_TZ_OFFSET_MS,
+    end: Date.UTC(year, mon, 1) - ARCHIVE_TZ_OFFSET_MS,
+  };
+}
+
+function dayRange(day) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || ''));
+  if (!match) return null;
+  const year = Number(match[1]);
+  const mon = Number(match[2]);
+  const date = Number(match[3]);
+  const check = new Date(Date.UTC(year, mon - 1, date));
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== mon - 1 || check.getUTCDate() !== date) return null;
+  const start = Date.UTC(year, mon - 1, date) - ARCHIVE_TZ_OFFSET_MS;
+  return {
+    date: `${year}-${String(mon).padStart(2, '0')}-${String(date).padStart(2, '0')}`,
+    start,
+    end: start + 24 * 60 * 60 * 1000,
+  };
+}
+
 function hydrate(row) {
   if (!row) return null;
   let tags = [];
@@ -257,7 +290,9 @@ function search(query, options = {}) {
   const q = cleanText(query, 200);
   const limit = Math.min(Math.max(Number(options.limit) || 20, 1), 50);
   const offset = Math.min(Math.max(Number(options.offset) || 0, 0), 100000);
-  if (!q) return { query: '', total: 0, items: [], fts: ftsEnabled };
+  const date = options.date ? dayRange(options.date) : null;
+  if (options.date && !date) throw new Error('invalid date');
+  if (!q && !date) return { query: '', date: null, total: 0, items: [], fts: ftsEnabled };
   open();
 
   const sources = Array.isArray(options.sources)
@@ -268,6 +303,8 @@ function search(query, options = {}) {
     : '';
   const sourceParams = {};
   sources.forEach((source, i) => { sourceParams[`s${i}`] = source; });
+  const dateClause = date ? ' AND i.published_at >= @dateStart AND i.published_at < @dateEnd' : '';
+  const dateParams = date ? { dateStart: date.start, dateEnd: date.end } : {};
 
   // FTS5 trigram needs at least three characters; short queries (e.g. "七都")
   // fall through to a LIKE scan, which is fine at this archive's size.
@@ -279,18 +316,18 @@ function search(query, options = {}) {
         SELECT COUNT(*) AS total
         FROM items_fts
         JOIN items i ON i.rowid = items_fts.rowid
-        WHERE items_fts MATCH @match ${sourceClause}
-      `).get({ match, ...sourceParams });
+        WHERE items_fts MATCH @match ${sourceClause} ${dateClause}
+      `).get({ match, ...sourceParams, ...dateParams });
       const total = countRow ? countRow.total : 0;
       const rows = db.prepare(`
         SELECT i.*
         FROM items_fts
         JOIN items i ON i.rowid = items_fts.rowid
-        WHERE items_fts MATCH @match ${sourceClause}
+        WHERE items_fts MATCH @match ${sourceClause} ${dateClause}
         ORDER BY bm25(items_fts), COALESCE(i.published_at, 0) DESC
         LIMIT @limit OFFSET @offset
-      `).all({ match, limit, offset, ...sourceParams });
-      return { query: q, total, items: rows.map(hydrate), fts: true };
+      `).all({ match, limit, offset, ...sourceParams, ...dateParams });
+      return { query: q, date: date ? date.date : null, total, items: rows.map(hydrate), fts: true };
     } catch (err) {
       // Malformed FTS queries are rare, but never let them take down search.
       console.warn('[archive] FTS query failed, retrying LIKE:', err.message);
@@ -304,23 +341,58 @@ function search(query, options = {}) {
     return `(i.title LIKE @${key} ESCAPE '\\' OR i.summary LIKE @${key} ESCAPE '\\'
       OR i.author LIKE @${key} ESCAPE '\\' OR i.tags LIKE @${key} ESCAPE '\\')`;
   });
+  const likeClause = likeClauses.length ? `(${likeClauses.join(' AND ')})` : '1=1';
   const where = `
-    (${likeClauses.join(' AND ')})
+    ${likeClause}
     ${sourceClause}
+    ${dateClause}
   `;
   const countRow = db.prepare(`SELECT COUNT(*) AS total FROM items i WHERE ${where}`)
-    .get({ ...likeParams, ...sourceParams });
+    .get({ ...likeParams, ...sourceParams, ...dateParams });
   const rows = db.prepare(`
     SELECT i.* FROM items i
     WHERE ${where}
     ORDER BY COALESCE(i.published_at, 0) DESC, i.updated_at DESC
     LIMIT @limit OFFSET @offset
-  `).all({ ...likeParams, limit, offset, ...sourceParams });
+  `).all({ ...likeParams, limit, offset, ...sourceParams, ...dateParams });
   return {
     query: q,
+    date: date ? date.date : null,
     total: countRow ? countRow.total : 0,
     items: rows.map(hydrate),
     fts: false,
+  };
+}
+
+function calendar(month, options = {}) {
+  const range = monthRange(month);
+  if (!range) throw new Error('invalid month');
+  open();
+  const sources = Array.isArray(options.sources)
+    ? options.sources.map((s) => String(s).trim().toLowerCase()).filter(Boolean)
+    : [];
+  const sourceClause = sources.length
+    ? ` AND source IN (${sources.map((_, i) => `@s${i}`).join(',')})`
+    : '';
+  const sourceParams = {};
+  sources.forEach((source, i) => { sourceParams[`s${i}`] = source; });
+  const rows = db.prepare(`
+    SELECT strftime('%Y-%m-%d', published_at / 1000, 'unixepoch', '+8 hours') AS day,
+           COUNT(*) AS count
+    FROM items
+    WHERE published_at IS NOT NULL
+      AND published_at >= @start
+      AND published_at < @end
+      ${sourceClause}
+    GROUP BY day
+    ORDER BY day
+  `).all({ start: range.start, end: range.end, ...sourceParams });
+  const days = rows.map((row) => ({ date: row.day, count: row.count }));
+  return {
+    month: range.month,
+    timezone: 'Asia/Shanghai',
+    total: days.reduce((sum, row) => sum + row.count, 0),
+    days,
   };
 }
 
@@ -364,6 +436,7 @@ module.exports = {
   normalizeItem,
   upsertItems,
   search,
+  calendar,
   stats,
   setMeta,
   getMeta,

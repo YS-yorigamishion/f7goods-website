@@ -4149,12 +4149,35 @@ app.get('/api/archive/status', (req, res) => {
   }
 });
 
+app.get('/api/archive/calendar', (req, res) => {
+  const store = loadArchiveStore();
+  if (!store) return res.status(503).json({ error: '归档索引暂不可用', detail: archiveLoadError });
+  const month = String(req.query.month || '').trim();
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+    return res.status(400).json({ error: 'month 格式应为 YYYY-MM' });
+  }
+  const sourceParam = String(req.query.source || '').trim();
+  const sources = sourceParam
+    ? sourceParam.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
+    : [];
+  try {
+    res.set('Cache-Control', 'no-store').json(store.calendar(month, { sources }));
+  } catch (err) {
+    console.error('[archive] calendar failed:', err && err.stack ? err.stack : err);
+    res.status(500).json({ error: '归档日历读取失败' });
+  }
+});
+
 app.get('/api/archive/search', (req, res) => {
   const store = loadArchiveStore();
   if (!store) return res.status(503).json({ error: '归档索引暂不可用', detail: archiveLoadError });
   const q = String(req.query.q || '').trim();
-  if (!q) return res.status(400).json({ error: '缺少 q' });
+  const date = String(req.query.date || '').trim();
+  if (!q && !date) return res.status(400).json({ error: '缺少 q' });
   if (q.length > 200) return res.status(400).json({ error: '关键词过长' });
+  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return res.status(400).json({ error: 'date 格式应为 YYYY-MM-DD' });
+  }
   const sourceParam = String(req.query.source || '').trim();
   const sources = sourceParam
     ? sourceParam.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
@@ -4162,7 +4185,7 @@ app.get('/api/archive/search', (req, res) => {
   const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 50);
   const offset = Math.min(Math.max(Number(req.query.offset) || 0, 0), 100000);
   try {
-    const result = store.search(q, { sources, limit, offset });
+    const result = store.search(q, { sources, limit, offset, date: date || undefined });
     res.set('Cache-Control', 'no-store').json({ ...result, limit, offset });
   } catch (err) {
     console.error('[archive] search failed:', err && err.stack ? err.stack : err);
