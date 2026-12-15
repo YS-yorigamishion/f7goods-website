@@ -365,7 +365,7 @@ async function crawlBilibili(options = {}) {
 
   if (!options.dryRun) {
     // Never move the incremental watermark past failed or skipped windows.
-    if (rangeComplete && stats.failedWindows === 0) {
+    if (rangeComplete && stats.failedWindows === 0 && stats.truncatedWindows === 0) {
       setMeta('bilibili:lastEndSec', String(toSec));
     }
     setMeta('bilibili:lastRunAt', new Date().toISOString());
